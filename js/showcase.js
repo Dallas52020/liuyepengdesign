@@ -2,11 +2,11 @@
    首页 · 单屏卡片墙
    ------------------------------------------------------------
    1) 页面锁死在 100dvh：body / .page 均 overflow:hidden，无页面级滚动条
-   2) 卡片墙用 JS 依据视口宽高算出固定行列数（--cols / --rows 写入 CSS 变量），
-      grid 轨道为 minmax(0,1fr) —— 槽位尺寸恒定，换卡不跳动、不重排
-   3) 行列数必须先过「内容装得下」这一关：离屏量出该卡宽下池子里最高的卡需要多少
-      像素高（needFor），ch / need < FIT_MIN 的组合直接淘汰；
-      落地后再用 --fit 把文字块等比缩放到刚好装下 —— 卡片内部**不出现任何滚动条**
+   2) 卡片边长固定 CARD_SIZE（正方形 1:1），窗口缩放只改变行列数（放几张卡），
+      卡片本身尺寸永远不变；grid 轨道用固定卡宽，槽位尺寸恒定，换卡不跳动、不重排
+   3) 离屏量出固定卡宽下池子里最高的卡需要多少文字高（needFor），
+      落地后用 --fit 把文字块等比缩放到刚好装下 —— 卡片内部**不出现任何滚动条**；
+      图片框恒为 16:9 满铺，永不隐藏
    4) 每隔数秒整批轮换卡片：槽位 DOM 节点保持不变，只替换内层内容，
       配合 opacity 过渡做平滑切换
    5) 卡片内的项目链接是真实 <a>，Tab / Enter / Ctrl+点击 全部保留
@@ -20,6 +20,8 @@
     var MAX_TILT = 7;        // 最大倾斜角度（deg）
     var ROTATE_MS = 15000;   // 整批轮换间隔（进度条走满即切换，两者共用这一个值）
     var SWAP_MS = 230;       // 淡出时长（淡入由 CSS transition 接管）
+    var CARD_SIZE = 260;     // 卡片固定边长（正方形 1:1）——不随视口变化，须与 CSS 的 --card-size 一致
+    var MAX_COLS = 4;        // 最多显示 4 列（用户指定）：窗口再宽也不增加列数，只改变行数/卡片数量
 
     var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -89,14 +91,24 @@
         return '' +
             '<a class="wall-hit" href="project/' + esc(w.slug) + '.html" data-slug="' + esc(w.slug) + '"' +
             ' aria-haspopup="dialog" aria-label="' + esc(label) + '">' +
+            /* 图片容器：横向辅助线锚定在图片最下沿往下 100px，不随卡片在网格/层叠里的垂直位置漂移 */
+            '<span class="work-card__thumbwrap">' +
             '<span class="work-card__thumb">' +
             '<img data-ph data-label="' + esc(w.title) + ' 缩略图" src="images/projects/' + esc(w.slug) + '.jpg" alt="" loading="lazy" decoding="async">' +
             '</span>' +
+            '<span class="work-card__guideline" aria-hidden="true"></span>' +
+            /* 标题两行（大标题 W7 + 小标题 W4）移出被 --fit 缩放的文字块，放进图片容器
+               并绝对定位到辅助线下沿，这样每张卡的大标题上沿都与辅助线对齐、字号统一。 */
+            '<span class="work-card__titles">' +
+            '<span class="work-card__title">' + esc(w.mainTitle || w.title) + '</span>' +
+            (w.subTitle ? '<span class="work-card__subtitle">' + esc(w.subTitle) + '</span>' : '') +
+            '</span>' +
+            '</span>' +
             '<span class="wall-scroll"><span class="work-card__body">' +
             '<span class="work-card__cat">' + esc(c.label || '') + '</span>' +
-            '<span class="work-card__title">' + esc(w.title) + '</span>' +
-            '<span class="work-card__tags">' + tags + '</span>' +
             '</span></span>' +
+            /* 关键词框同样移出缩放块，绝对定位贴辅助框左下角，高度/字号统一。 */
+            '<span class="work-card__tags">' + tags + '</span>' +
             '</a>';
     }
 
@@ -170,47 +182,30 @@
         return fit;
     }
 
-    /* ---------- 依据视口宽高挑选行列数 ---------- */
+    /* ---------- 依据视口宽高挑选行列数（正方形卡片：卡高 = 卡宽） ---------- */
     function gapPx() {
         var g = parseFloat(window.getComputedStyle(wall).rowGap);
         return isNaN(g) ? 14 : g;
     }
 
-    var FIT_MIN = 0.68;    // 文字最多等比缩到 75%，再小就宁可少放几张卡
-    var FIT_FLOOR = 0.62;  // 缩放下限；触底还装不下就砍掉缩略图把高度全给文字
+    var FIT_FLOOR = 0.62;  // 缩放下限（文字最多等比缩到这个比例）
 
+    /* 卡片边长固定为 CARD_SIZE（正方形），窗口缩放只改变能放下几张（行列数），
+       卡片本身尺寸永远不变。行列数 = 墙宽/墙高各能容纳几个「固定卡 + 间距」。 */
     function pickLayout(w, h, maxCells, nothumb) {
         var gap = gapPx();
-        // 最小卡片尺寸随可用空间自适应：空间越小，允许的下限越低
-        var minW = Math.max(148, Math.min(240, w / 4.4));
-        var minH = Math.max(120, Math.min(195, h / 4.6));
-        var best = null;
-        for (var cols = 1; cols <= 6; cols++) {
-            var cw = (w - gap * (cols - 1)) / cols;
-            if (cw < minW) continue;
-            var need = needFor(cw, nothumb);                  // 这个卡宽下内容需要的高度
-            for (var rows = 1; rows <= 5; rows++) {
-                if (cols * rows > maxCells) continue;     // 同一批内不出现重复卡片
-                var ch = (h - gap * (rows - 1)) / rows;
-                if (ch < minH) continue;
-
-                var fit = fitFor(need, ch);                   // >1 = 有富余，<1 = 需要缩小
-                if (fit < FIT_MIN) continue;                  // 装不下 → 淘汰这个行列组合
-
-                var r = ch / cw, pen = 0;
-                pen += Math.abs(cw / 300 - 1) * 0.7;                        // 卡片宽度贴近 300px 最舒服
-                if (r < 0.68) pen += 0.8 * (0.68 - r) / 0.68 * 0.6;         // 太扁
-                else if (r > 1.35) pen += 0.8 * (r - 1.35) / 1.35 * 0.6;    // 太瘦高
-                if (ch < 230) pen += (230 - ch) / 230 * 1.6;                // 过矮会挤压内容，权重加大
-                else if (ch > 345) pen += 0.5 * (ch - 345) / 345;
-                if (fit < 1) pen += (1 - fit) * 1.2;                        // 需要缩放就扣分
-                if (ch > need.max) pen += 0.45 * (ch / need.max - 1);       // 高度浪费：有富余不如多放一张
-                pen -= cols * rows * 0.02;                                  // 同等条件下倾向多放几张
-
-                if (!best || pen < best.pen) best = { cols: cols, rows: rows, pen: pen, fit: Math.min(1, fit) };
-            }
-        }
-        return best;                                          // 没有任何组合装得下 → null
+        var cs = CARD_SIZE;
+        var cols = Math.floor((w + gap) / (cs + gap));
+        if (cols > MAX_COLS) cols = MAX_COLS;   // 列数封顶 4：窗口再宽也只加行、不加列
+        var rows = Math.floor((h + gap) / (cs + gap));
+        if (cols < 1) cols = 1;
+        if (rows < 1) rows = 1;
+        // 同一批内不重复：总量不超过池子大小，优先减行、再减列
+        while (cols * rows > maxCells && rows > 1) rows--;
+        while (cols * rows > maxCells && cols > 1) cols--;
+        var need = needFor(cs, false);                    // 固定卡宽下内容需要的高度
+        var fit = fitFor(need, cs);                        // >1 富余，<1 需由 --fit 缩小文字
+        return { cols: cols, rows: rows, pen: 0, fit: Math.min(1, fit) };
     }
 
     /* ---------- 让文字块刚好装下：--fit 等比缩放（不再需要任何滚动条） ---------- */
@@ -293,26 +288,15 @@
         deck.built = true;
     }
 
-    /* 依据可用空间算卡片尺寸：宽度留出两侧露边，高度 = 16:9 图 + 文字区 */
+    /* 卡片边长固定为 CARD_SIZE（正方形），不随视口宽高变化。
+       图片框恒为 16:9 满铺、永不隐藏；窗口缩放只改变露出的相邻卡数量，卡本身不变。 */
     function deckMeasure() {
         if (!deck.stage) return;
         var r = deck.stage.getBoundingClientRect();
         if (r.width < 40) return;
-        var stageH = Math.max(160, r.height);
-        var maxW = Math.min(r.width - 88, 380);            // 两侧各留 44px 露出下一张
-        if (maxW > r.width - 24) maxW = r.width - 24;
-        if (maxW < 160) maxW = Math.max(140, r.width - 24);
-        var w = maxW;
-        // 高度不够时先把卡片收窄，让「16:9 缩略图 + 文字」仍然装得下；
-        // 实在收不动了才整墙砍图把高度全留给文字（沿用网格模式同一条原则）
-        var useThumb = stageH >= Math.round(w * 0.5625) + 132;
-        if (!useThumb) {
-            var fitW = Math.floor((stageH - 132) / 0.5625);
-            if (fitW >= Math.min(190, maxW)) { w = fitW; useThumb = true; }
-        }
-        wall.classList.toggle('wall--nothumb', !useThumb);
-        var h = useThumb ? Math.min(stageH, Math.round(w * 0.5625 + 152)) : Math.min(stageH, 240);
-        if (h < 170) h = 170;
+        var w = CARD_SIZE;
+        wall.classList.remove('wall--nothumb');
+        var h = w;
         deck.w = Math.round(w);
         deck.h = Math.round(h);
         deck.step = Math.max(60, deck.w - DECK_OVERLAP);
@@ -475,16 +459,11 @@
             return;
         }
 
-        // 先按「保留 16:9 缩略图」排；极端矮视口怎么排都装不下时，
-        // 整墙切换为无图模式再排一次 —— 宁可这一屏不显示图，也不让文字缩到看不清。
-        var L = pickLayout(rect.width, rect.height, pool.length, false);
-        var nothumb = false;
-        if (!L) {
-            nothumb = true;
-            L = pickLayout(rect.width, rect.height, pool.length, true) ||
-                { cols: 1, rows: 1, pen: 999, fit: 1 };
-        }
-        wall.classList.toggle('wall--nothumb', nothumb);
+        // 正方形卡片：图片框恒为 16:9 满铺、永不隐藏（用户明确要求），
+        // 只让文字区随可用高度等比缩放。极端矮视口退化为单列，也不砍图。
+        var L = pickLayout(rect.width, rect.height, pool.length, false) ||
+            { cols: 1, rows: 1, pen: 999, fit: 1 };
+        wall.classList.remove('wall--nothumb');
 
         if (L.cols === state.cols && L.rows === state.rows) { fitCards(); return; }  // 尺寸变了也要重算
         state.cols = L.cols;
@@ -498,9 +477,26 @@
     var swapTimer = null;      // 待落地的换批定时器
     var swapCancelled = false; // 淡出期间被暂停 → 放弃这批
 
+    /* 换新一批卡片时，让这一批的文字也走一次 ASCII 解码出现
+       （复用 nav.js 暴露的 window.__lpfAscii.reveal；每张卡、每行稍微错开）。
+       只解文字，不动图片、徽标与辅助线。 */
+    function decodeCards() {
+        if (reduceMotion) return;
+        var api = window.__lpfAscii;
+        if (!api || typeof api.reveal !== 'function') return;
+        var cards = document.querySelectorAll('.wall-card');
+        Array.prototype.forEach.call(cards, function (card, i) {
+            var els = card.querySelectorAll('.work-card__cat, .work-card__title, .work-card__subtitle, .work-card__tags li');
+            Array.prototype.forEach.call(els, function (el, j) {
+                api.reveal(el, 380, i * 55 + j * 30);
+            });
+        });
+    }
+
     function rotate() {
         if (deck.on) {                       // 卡组：一次只推进一张，仍走同一套计时/暂停逻辑
             deckAdvance(1);
+            decodeCards();
             clock.elapsed = 0;
             paintProgress();
             return;
@@ -525,6 +521,7 @@
             if (swapCancelled) { swapCancelled = false; return; }
             advance();
             paintAll();
+            decodeCards();
             clock.elapsed = 0;     // 新一批开始计时
             paintProgress();
         }, SWAP_MS);

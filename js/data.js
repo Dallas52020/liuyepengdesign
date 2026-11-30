@@ -17,6 +17,7 @@
         {
             slug: 'shougang-urban-renewal',
             title: '首钢中关村科幻创业产业中心改造',
+            mainTitle: '夸父逐日', subTitle: '首钢中关村科幻创业产业中心改造',
             loc: null,
             status: null,
             cat: '城市更新与建筑',
@@ -34,6 +35,7 @@
         {
             slug: 'graduation-project',
             title: '向沙漠学习',
+            mainTitle: '向沙漠学习', subTitle: '本科毕业设计《土壤城市》',
             loc: null,
             status: null,
             cat: '城市更新与建筑',
@@ -51,8 +53,9 @@
         {
             slug: 'arcteryx-retail',
             title: '始祖鸟商业展示设计',
-            loc: null,
-            status: null,
+            mainTitle: '始祖鸟商业展示设计', subTitle: '',
+            loc: '北京·朝阳',
+            status: '',
             cat: '商业展示与美陈',
             recent: true,
             period: 20220926, start: 202209, end: null,
@@ -68,6 +71,7 @@
         {
             slug: 'mixed-scene-study',
             title: '复合功能场景研究-场景城市视域下滨河公共空间柔性边界的构建机制研究',
+            mainTitle: '场景城市视域下滨河公共空间柔性边界的构建机制研究', subTitle: '',
             loc: '廊坊燕郊',
             status: null,
             cat: '商业展示与美陈',
@@ -85,6 +89,7 @@
         {
             slug: 'robot-brand-identity',
             title: '银河通用机器人会议室设计',
+            mainTitle: '银河通用机器人会议室设计', subTitle: '',
             loc: '北京',
             status: '已建成',
             cat: '品牌与视觉',
@@ -102,6 +107,7 @@
         {
             slug: 'ai-workshop',
             title: '傀儡暗码-闽南提线木偶沉浸剧场',
+            mainTitle: '傀儡暗码', subTitle: '闽南提线木偶沉浸剧场',
             loc: null,
             status: null,
             cat: '研究与工作坊',
@@ -119,6 +125,7 @@
         {
             slug: 'future-ruins',
             title: '未来遗迹之旅',
+            mainTitle: '未来遗迹之旅', subTitle: '全信息艺术设计',
             loc: '敦煌鸣沙山',
             status: null,
             cat: '其他作品',
@@ -136,6 +143,7 @@
         {
             slug: 'emei-mountain',
             title: '峨眉山溪谷听泉·巨海智慧书院建筑设计',
+            mainTitle: '峨眉山溪谷听泉·巨海智慧', subTitle: '书院民宿建筑设计',
             loc: '四川·峨眉山',
             status: '已建成',
             cat: '其他作品',
@@ -153,6 +161,7 @@
         {
             slug: 'qilong-mountain',
             title: '骑龙山度假小镇美食山建筑设计',
+            mainTitle: '骑龙山度假小镇美食山建筑设计', subTitle: '',
             loc: '重庆·彭水',
             status: '建设中',
             cat: '其他作品',
@@ -170,6 +179,7 @@
         {
             slug: 'metro-station',
             title: '深圳15号线地铁站空间设计',
+            mainTitle: '深圳15号线地铁站空间设计', subTitle: '',
             loc: '广东·深圳',
             status: null,
             cat: '其他作品',
@@ -187,6 +197,7 @@
         {
             slug: 'miyake',
             title: '三宅一生品牌叙事展示',
+            mainTitle: '三宅一生', subTitle: '品牌叙事展示设计',
             loc: null,
             status: null,
             cat: '其他作品',
@@ -204,6 +215,7 @@
         {
             slug: 'taian-park',
             title: '泰园熙地——泰安潍百集团商业园区建筑设计',
+            mainTitle: '泰园熙地', subTitle: '泰安潍百集团商业园区建筑设计',
             loc: '山东·泰安',
             status: '已建成',
             cat: '其他作品',
@@ -221,6 +233,7 @@
         {
             slug: 'mojiang-temple',
             title: '儒风滇南——云南墨江文庙展示设计',
+            mainTitle: '儒风滇南', subTitle: '云南墨江文庙展示设计',
             loc: '云南·墨江',
             status: '已建成',
             cat: '其他作品',
@@ -238,6 +251,7 @@
         {
             slug: 'kaifeng-iqiyi-park',
             title: '河南开封爱奇艺乐园设计',
+            mainTitle: '爱奇艺乐园设计', subTitle: '',
             loc: '河南·开封',
             status: '已建成',
             cat: '城市更新与建筑',
@@ -255,6 +269,7 @@
         {
             slug: 'cafa-visual',
             title: '中央美术学院视觉设计',
+            mainTitle: '中央美术学院视觉设计', subTitle: '',
             loc: '北京',
             status: null,
             cat: '品牌与视觉',
@@ -272,6 +287,7 @@
         {
             slug: 'erbao-village-committee',
             title: '二堡茶话-二堡村委会改造',
+            mainTitle: '二堡茶话', subTitle: '二堡村委会改造',
             loc: '天津',
             status: '已建成',
             cat: '商业展示与美陈',
@@ -289,6 +305,7 @@
         {
             slug: 'shijiazhuang-beiguo-lights',
             title: '石家庄北国商城跨年灯饰设计方案',
+            mainTitle: '北国商城跨年灯饰设计方案', subTitle: '',
             loc: '河北·石家庄',
             status: '已建成',
             cat: '商业展示与美陈',
@@ -306,6 +323,7 @@
         {
             slug: 'figure03-robot-visual',
             title: 'Figure03机器人品牌视觉',
+            mainTitle: 'Figure03机器人品牌视觉', subTitle: '新兴产业品牌设计',
             loc: null,
             status: null,
             cat: '品牌与视觉',
@@ -323,6 +341,7 @@
         {
             slug: 'fanshe-apartment',
             title: '梵舍公寓改造项目',
+            mainTitle: '梵舍公寓改造项目', subTitle: '',
             loc: '北京',
             status: '已建成',
             cat: '城市更新与建筑',
@@ -340,6 +359,7 @@
         {
             slug: 'zhuzhou-beidou-expo',
             title: '株洲北斗会展设计',
+            mainTitle: '株洲北斗会展设计', subTitle: '',
             loc: '湖南·株洲',
             status: '已建成',
             cat: '商业展示与美陈',
@@ -357,6 +377,7 @@
         {
             slug: 'qianshou-guanyin-immersive',
             title: '千手观音沉浸式展演空间设计',
+            mainTitle: '千手观音沉浸式展演空间设计', subTitle: '',
             loc: null,
             status: null,
             cat: '商业展示与美陈',
@@ -374,6 +395,7 @@
         {
             slug: 'langyuan-youyou-shop',
             title: '朗园呦呦商店改造',
+            mainTitle: '朗园呦呦商店改造', subTitle: '',
             loc: '北京',
             status: null,
             cat: '商业展示与美陈',
@@ -391,6 +413,7 @@
         {
             slug: 'modular-homestay',
             title: '模块化民宿项目',
+            mainTitle: '模块化民宿项目', subTitle: '',
             loc: null,
             status: null,
             cat: '研究与工作坊',
@@ -408,6 +431,7 @@
         {
             slug: 'ziyue-mansion-interior',
             title: '紫悦首府室内设计',
+            mainTitle: '紫悦首府室内设计', subTitle: '',
             loc: null,
             status: '已建成',
             cat: '城市更新与建筑',
@@ -425,6 +449,7 @@
         {
             slug: 'shouyuan-micro-museum',
             title: '根深叶茂·首院风华——北京首开首院企业文化微展馆',
+            mainTitle: '根深叶茂·首院风华', subTitle: '北京首开首院企业文化微展馆',
             loc: '北京',
             status: '已建成',
             cat: '商业展示与美陈',
@@ -442,6 +467,7 @@
         {
             slug: 'weilai-zhixing-robot-expo',
             title: '未来之形机器人策展设计',
+            mainTitle: '未来之形', subTitle: '机器人策展设计',
             loc: null,
             status: null,
             cat: '商业展示与美陈',

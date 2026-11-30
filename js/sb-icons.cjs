@@ -15,6 +15,8 @@ module.exports = {
   '其他作品': ico('<path d="M2.8 5.6h12.4v3H2.8z"/><path d="M4.2 8.6v6.2h9.6V8.6"/><path d="M7.4 11.6h3.2"/>'),
   about: ico('<circle cx="9" cy="6.4" r="2.7"/><path d="M3.8 15.4c0-3.2 2.4-5 5.2-5s5.2 1.8 5.2 5"/>'),
   contact: ico('<rect x="2.6" y="4.8" width="12.8" height="8.4"/><path d="M2.6 5.7 9 10.4l6.4-4.7"/>'),
+  admin: ico('<rect x="2.6" y="3.2" width="12.8" height="4.6"/><rect x="2.6" y="9.4" width="5.6" height="5.4"/><rect x="9.8" y="9.4" width="5.6" height="5.4"/>'),
+  settings: ico('<circle cx="9" cy="9" r="5"/><circle cx="9" cy="9" r="1.9"/><path d="M9 4V2.6M9 14v1.4M4 9H2.6M14 9h1.4M5.5 5.5 4.5 4.5M12.5 12.5l1 1M12.5 5.5l1-1M5.5 12.5l-1 1"/>'),
   top: ico('<path d="M9 14.6V3.9"/><path d="M4.7 8.2 9 3.9l4.3 4.3"/>'),
   chev: ico('<path d="M11 4.4 6.8 9l4.2 4.6"/>')
 };

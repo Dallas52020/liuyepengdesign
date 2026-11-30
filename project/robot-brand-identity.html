@@ -7,9 +7,10 @@
     <meta name="description" content="银河通用机器人会议室设计 — 品牌｜视觉。面向消费级机器人品牌的平面与视觉系统设计。从运动轨迹中提炼基础图形，建立一套可随产品迭代生长的标识规则，覆盖线上物料、展会平面与产品界面三个层级。">
     <meta name="theme-color" content="#F4F1E9">
     <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/style.css?v=49">
+    <link rel="stylesheet" href="../css/style.css?v=134">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
-        try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
+        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'ascii');}catch(e){}})();
+try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             !window.matchMedia('(max-width: 1000px)').matches) {
             document.documentElement.classList.add('sb-collapsed');
         } } catch (e) {}
@@ -20,16 +21,22 @@
     <aside class="sidebar" id="sidebar">
         <div class="sb-inner">
             <a class="sb-brand" href="../index.html" aria-label="刘业鹏个人作品集 首页">
-                <span class="brand-dot" aria-hidden="true"></span>
                 <span class="sb-brand-txt">
                     <span class="brand-name">刘业鹏</span>
                     <span class="brand-en">Portfolio</span>
+<span class="brand-ver"><span class="brand-ver-num">0.11.81</span><span class="brand-ver-tag">（正式版）</span></span>
                 </span>
             </a>
-            <button type="button" class="sb-collapse" id="sbCollapse" aria-expanded="true"
+            <form class="sb-search" id="sbSearchForm" role="search" autocomplete="off">
+                            <span class="sb-search-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8.2" cy="8.2" r="5"/><path d="M11.9 11.9 15.4 15.4"/></svg></span>
+                            <input class="sb-search-input" id="sbSearchInput" type="search" placeholder="搜索作品" aria-label="搜索作品" autocomplete="off" spellcheck="false">
+                            <button class="sb-search-clear" id="sbSearchClear" type="button" aria-label="清空搜索" hidden><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5.4 5.4 12.6 12.6M12.6 5.4 5.4 12.6"/></svg></button>
+                            <div class="sb-search-results" id="sbSearchResults" role="listbox" aria-label="搜索结果" hidden></div>
+                        </form>
+                                    <button type="button" class="sb-collapse" id="sbCollapse" aria-expanded="true"
                     aria-controls="sidebar" aria-label="收起导航栏" title="收起导航栏">
                 <span class="sb-collapse-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.4 6.8 9l4.2 4.6"/></svg></span>
-                <span class="sb-collapse-txt">收起导航</span>
+                
             </button>
 
             <nav class="sb-group" aria-label="主导航">
@@ -105,13 +112,18 @@
                             <span class="sb-link-txt"><span class="sb-link-lb">联系</span></span>
                         </a>
                     </li>
-                    <li class="sb-item sb-item--spacer" aria-hidden="true"><span class="sb-link sb-link--spacer">&nbsp;</span></li>
-                    <li class="sb-item">
-                        <button type="button" class="sb-link" id="backTop">
-                            <span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14.6V3.9"/><path d="M4.7 8.2 9 3.9l4.3 4.3"/></svg></span>
-                            <span class="sb-link-txt"><span class="sb-link-lb">回到顶部</span></span>
-                        </button>
+                    <li class="sb-item" data-nav="settings">
+                        <a class="sb-link" href="#settings">
+                            <span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5"/><circle cx="9" cy="9" r="1.9"/><path d="M9 4V2.6M9 14v1.4M4 9H2.6M14 9h1.4M5.5 5.5 4.5 4.5M12.5 12.5l1 1M12.5 5.5l1-1M5.5 12.5l-1 1"/></svg></span>
+                            <span class="sb-link-txt"><span class="sb-link-lb">设置</span></span>
+                        </a>
                     </li>
+                <li class="sb-item" data-nav="admin">
+                    <a class="sb-link" href="../admin.html">
+                        <span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.6" y="3.2" width="12.8" height="4.6"/><rect x="2.6" y="9.4" width="5.6" height="5.4"/><rect x="9.8" y="9.4" width="5.6" height="5.4"/></svg></span>
+                        <span class="sb-link-txt"><span class="sb-link-lb">后台管理</span></span>
+                    </a>
+                </li>
                 </ul>
             </nav>
 
@@ -128,6 +140,13 @@
         </div>
     </aside>
 
+
+    <!-- 回到顶部：独立于导航栏的悬浮按钮 -->
+    <button type="button" class="back-top-fab" id="backTop" aria-label="回到顶部" title="回到顶部">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14.6V3.9"/><path d="M4.7 8.2 9 3.9l4.3 4.3"/></svg>
+        <span class="back-top-fab-lb">回到顶部</span>
+    </button>
+
     <!-- 分类飞出面板（桌面端悬停 / 聚焦展开） -->
     <div class="sb-flyout" id="sbFlyout" role="group" aria-label="项目快速导航">
         <div class="sb-flyout-inner" id="flyInner"></div>
@@ -137,6 +156,98 @@
     <button class="sb-menu-btn" id="sbMenuBtn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
         <span class="bars" aria-hidden="true">≡</span><span class="x" aria-hidden="true">✕</span>
     </button>
+
+    <!-- 设置面板：从右侧滑出，左侧导航栏保持原样 -->
+    <aside class="settings-panel" id="settingsPanel" aria-label="设置" aria-hidden="true">
+        <div class="settings-head">
+            <p class="settings-title">设置</p>
+            <button type="button" class="settings-close" id="settingsClose" aria-label="关闭设置" title="关闭设置">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4.6 4.6l8.8 8.8M13.4 4.6l-8.8 8.8"/></svg>
+            </button>
+        </div>
+        <div class="settings-body">
+            <section class="settings-section">
+                <p class="settings-section-title">背景</p>
+                <div class="bg-picker">
+                    <button type="button" class="bg-arrow" id="bgPrev" aria-label="上一张">‹</button>
+                    <div class="bg-track" id="bgTrack" role="listbox" aria-label="背景预设"></div>
+                    <button type="button" class="bg-arrow" id="bgNext" aria-label="下一张">›</button>
+                </div>
+                <div class="bg-actions">
+                    <p class="bg-current" id="bgCurrent">当前：云雾</p>
+                    <button type="button" class="bg-apply" id="bgApply">应用这张</button>
+                </div>
+                <p class="settings-note">左右切换预览，选中的那张会描边高亮；点「应用这张」才生效，选择记在这台设备上。</p>
+            </section>
+                        <section class="settings-section">
+                <p class="settings-section-title">卡片</p>
+                <div class="settings-row">
+                    <div class="settings-row-main">
+                        <span class="settings-row-lb">卡片透明度</span>
+                        <span class="settings-row-hint">只调首页卡片的玻璃白底，图片与文字不变</span>
+                    </div>
+                    <div class="settings-range-wrap">
+                        <input class="settings-range" id="cardAlpha" type="range" min="0" max="100" step="1" value="55" aria-label="首页卡片透明度" />
+                        <span class="settings-range-val" id="cardAlphaVal">55%</span>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-main">
+                        <span class="settings-row-lb">导航栏透明度</span>
+                        <span class="settings-row-hint">只调左侧导航栏的磨砂白底</span>
+                    </div>
+                    <div class="settings-range-wrap">
+                        <input class="settings-range" id="navAlpha" type="range" min="0" max="100" step="1" value="55" aria-label="导航栏透明度" />
+                        <span class="settings-range-val" id="navAlphaVal">55%</span>
+                    </div>
+                </div>
+            </section>
+<section class="settings-section">
+                <p class="settings-section-title">开发者</p>
+                <button type="button" class="settings-entry" id="devModeEntry">
+                    <span class="settings-entry-lb">开发者模式</span>
+                    <span class="settings-entry-arrow" aria-hidden="true">›</span>
+                </button>
+            </section>
+        </div>
+        <div class="settings-gate" id="settingsGate" hidden>
+            <button type="button" class="settings-back" id="gateBack">← 返回设置</button>
+            <form class="settings-gate-form" id="gateForm" novalidate>
+            <p class="settings-title">开发者模式</p>
+            <p class="settings-note">请输入密码后进入，仅用于开发调试。</p>
+            <input class="settings-gate-input" id="gateInput" name="devpass" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="12" placeholder="密码" aria-label="开发者模式密码" />
+            <p class="settings-gate-error" id="gateError" role="alert" hidden>密码不正确</p>
+            <button type="submit" class="settings-gate-btn">进入</button>
+            </form>
+        </div>
+        <div class="settings-dev" id="settingsDev" hidden>
+            <div class="settings-dev-head">
+                <button type="button" class="settings-back" id="devBack">← 返回设置</button>
+                <p class="settings-title">开发者模式</p>
+            </div>
+            <div class="settings-dev-list" id="devList">
+                    <div class="settings-row">
+                    <div class="settings-row-main">
+                    <span class="settings-row-lb">开发工具轮盘</span>
+                    <span class="settings-row-hint">是否显示全局开发工具轮盘</span>
+                </div>
+                    <button type="button" class="settings-switch" id="devWheelSwitch" role="switch" aria-checked="false" aria-label="是否显示开发工具轮盘">
+                    <span class="settings-switch-knob" aria-hidden="true"></span>
+                </button>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-main">
+                        <span class="settings-row-lb">后台入口</span>
+                        <span class="settings-row-hint">是否在左侧导航栏显示后台管理</span>
+                    </div>
+                    <button type="button" class="settings-switch" id="devBackendSwitch" role="switch" aria-checked="false" aria-label="是否在左侧导航栏显示后台管理">
+                        <span class="settings-switch-knob" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <p class="settings-note">开发者专用入口将在这里逐步加入。</p>
+            </div>
+        </div>
+    </aside>
     <div class="sb-backdrop" id="sbBackdrop"></div>
     <nav class="breadcrumb" aria-label="面包屑">
         <a href="../index.html">首页</a><span class="sep">›</span><a href="../category/brand.html">品牌｜视觉</a><span class="sep">›</span><span class="current">银河通用机器人会议室设计</span>
@@ -181,8 +292,21 @@
             <a class="next" href="../project/cafa-visual.html">下一项目 →</a>
         </nav>
     </main>
-    <script src="../js/data.js?v=8"></script>
-    <script src="../js/nav.js?v=5"></script>
+<div class="dev-wheel" id="devWheel" hidden>
+<div class="dev-wheel-ring" id="devWheelRing">
+<button type="button" class="dev-wheel-item" data-tool="guides" role="menuitem">辅助线</button>
+<button type="button" class="dev-wheel-item" data-tool="grid" role="menuitem">网格</button>
+<button type="button" class="dev-wheel-item" data-tool="outline" role="menuitem">描边</button>
+</div>
+<button type="button" class="dev-wheel-toggle" id="devWheelToggle" aria-expanded="false" aria-label="开发工具轮盘" title="开发工具轮盘">
+<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="9" cy="9" r="2.2"></circle>
+<path d="M9 1.8v2.2M9 14v2.2M1.8 9h2.2M14 9h2.2M3.9 3.9l1.6 1.6M12.5 12.5l1.6 1.6M12.5 5.5l1.6-1.6M3.9 14.1l1.6-1.6"></path>
+</svg>
+</button>
+</div>
+    <script src="../js/data.js?v=10"></script>
+    <script src="../js/nav.js?v=41"></script>
     <script src="../js/site.js?v=2"></script>
 </body>
 </html>
