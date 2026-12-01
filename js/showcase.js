@@ -94,7 +94,7 @@
             /* 图片容器：横向辅助线锚定在图片最下沿往下 100px，不随卡片在网格/层叠里的垂直位置漂移 */
             '<span class="work-card__thumbwrap">' +
             '<span class="work-card__thumb">' +
-            '<img data-ph data-label="' + esc(w.title) + ' 缩略图" src="images/projects/' + esc(w.slug) + '.jpg" alt="" loading="lazy" decoding="async">' +
+            '<img data-ph data-label="' + esc(w.title) + ' 缩略图" src="images/projects/card/' + esc(w.slug) + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'images/projects/' + esc(w.slug) + '.jpg\'">' +
             '</span>' +
             '<span class="work-card__guideline" aria-hidden="true"></span>' +
             /* 标题两行（大标题 W7 + 小标题 W4）移出被 --fit 缩放的文字块，放进图片容器
