@@ -3925,3 +3925,22 @@ html.m-bottom-nav .m-botnav__host .m-tab-face svg {
     width: 28px;
     height: 28px;
 }
+
+/* 设置页只允许上下滑动：关掉横向滚动与横向手势 */
+html.m-bottom-nav .settings-panel {
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+}
+html.m-bottom-nav .settings-panel .sg-body {
+    overflow-x: hidden !important;
+    touch-action: pan-y;
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: contain;
+}
+html.m-bottom-nav .settings-panel .sg-body > * {
+    max-width: 100%;
+}
+html.m-bottom-nav .settings-panel .sg-panel,
+html.m-bottom-nav .settings-panel .sg-root {
+    overflow-x: hidden !important;
+}
