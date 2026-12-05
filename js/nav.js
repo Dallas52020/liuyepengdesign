@@ -10,6 +10,72 @@
     var works = window.SITE_WORKS || [];
     var catMeta = window.SITE_CAT || {};
 
+    /* ---------- 悬浮版式：按需加载 Glisse 玻璃导航（js/nav-glass.js） ---------- */
+    (function loadNavGlass() {
+        var html = document.documentElement;
+        var me = document.currentScript;
+        var src = me ? (me.getAttribute('src') || '') : '';
+        var hit = src.match(/[?&]v=([^&]+)/);
+        var q = hit ? '?v=' + hit[1] : '';
+        var loaded = false;
+        function want() {
+            return html.getAttribute('data-nav') === 'float' && window.innerWidth > 1000;
+        }
+        function ensure() {
+            if (!want() || loaded || !document.body) return;
+            loaded = true;
+            var s = document.createElement('script');
+            s.src = BASE + 'js/nav-glass.js' + q;
+            s.defer = true;
+            document.body.appendChild(s);
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', ensure);
+        } else {
+            ensure();
+        }
+        new MutationObserver(ensure).observe(html, { attributes: true, attributeFilter: ['data-nav'] });
+        var rt = 0;
+        window.addEventListener('resize', function () {
+            clearTimeout(rt);
+            rt = setTimeout(ensure, 180);
+        });
+    })();
+
+    /* ---------- 设置面板：按需加载 Glisse 玻璃设置（js/settings-glass.js） ---------- */
+    (function loadSettingsGlass() {
+        var me = document.currentScript;
+        var src = me ? (me.getAttribute('src') || '') : '';
+        var hit = src.match(/[?&]v=([^&]+)/);
+        var q = hit ? '?v=' + hit[1] : '';
+        var loaded = false;
+        function ensure() {
+            if (loaded || !document.body) return;
+            var panel = document.getElementById('settingsPanel');
+            if (!panel) return;
+            loaded = true;
+            var s = document.createElement('script');
+            s.src = BASE + 'js/settings-glass.js' + q;
+            s.defer = true;
+            document.body.appendChild(s);
+        }
+        document.addEventListener('click', function (e) {
+            var t = e.target;
+            if (t && t.closest && t.closest('.sb-item[data-nav="settings"]')) ensure();
+        }, true);
+        document.addEventListener('mouseover', function (e) {
+            var t = e.target;
+            if (t && t.closest && t.closest('.sb-item[data-nav="settings"]')) ensure();
+        }, true);
+        var setPanel = document.getElementById('settingsPanel');
+        if (setPanel) {
+            new MutationObserver(function () {
+                if (setPanel.classList.contains('is-open')) ensure();
+            }).observe(setPanel, { attributes: true, attributeFilter: ['class'] });
+        }
+        window.__lpfLoadSettingsGlass = ensure;
+    })();
+
     var sidebar = document.getElementById('sidebar');
     var fly = document.getElementById('sbFlyout');
     var flyInner = document.getElementById('flyInner');
@@ -497,12 +563,91 @@ window.addEventListener('storage', function (e) {
             guideLayer.setAttribute('aria-hidden', 'true');
             document.body.appendChild(guideLayer);
         }
+        /* ---------- 参考线图层：参考海报上的红色网格 ---------- */
+        /* 从图上量出来的位置，按画框宽高归一化；0 与 1 是外框两条边 */
+        var REF_V = [0, 0.0688, 0.1384, 0.2769, 0.3818, 0.6182, 0.7644, 0.9149, 1];
+        var REF_H = [0, 0.382, 0.4466, 0.5126, 0.6433, 0.7374, 0.7921, 0.8834, 1];
+        var REF_RATIO = 1163 / 712;
+        /* H1（图框上沿）距窗口顶沿的固定距离，大鹏定 48px（对齐开发者网格 2 格） */
+        var REF_TOP = 48;
+        /* V1 距窗口左沿 REF_LEFT 像素：大鹏定 5 个单位 = 5 × 24px = 120px */
+        var REF_LEFT = 120;
+        /* V9 贴窗口右沿 REF_RIGHT 像素（= 开发者网格 2 格） */
+        var REF_RIGHT = 48;
+        /* H9 贴窗口底沿 REF_BOTTOM 像素（= 开发者网格 2 格） */
+        var REF_BOTTOM = 48;
+        var refWrap = document.createElement('div');
+        refWrap.className = 'gl-ref';
+        refWrap.setAttribute('aria-hidden', 'true');
+        REF_V.forEach(function (f) {
+            var el = document.createElement('i');
+            el.className = 'v';
+            /* 首末两条贴着画框内沿：末条用 right 定位，避免 1px 线宽把线推到框外 */
+            if (f === 0) { el.style.left = '0'; }
+            else if (f === 1) { el.style.right = '0'; }
+            else { el.style.left = (f * 100) + '%'; }
+            refWrap.appendChild(el);
+        });
+        REF_H.forEach(function (f) {
+            var el = document.createElement('i');
+            el.className = 'h';
+            if (f === 0) { el.style.top = '0'; }
+            else if (f === 1) { el.style.bottom = '0'; }
+            else { el.style.top = (f * 100) + '%'; }
+            refWrap.appendChild(el);
+        });
+        /* 每条线一个编号（V1…V9 竖线、H1…H9 横线），方便口头指定要挪哪一条 */
+        REF_V.forEach(function (f, i) {
+            var tag = document.createElement('span');
+            tag.className = 'gl-tag v' + (i === 0 ? ' is-first' : (i === REF_V.length - 1 ? ' is-last' : ''));
+            tag.textContent = 'V' + (i + 1);
+            tag.style.left = (f * 100) + '%';
+            refWrap.appendChild(tag);
+        });
+        REF_H.forEach(function (f, i) {
+            var tag = document.createElement('span');
+            tag.className = 'gl-tag h' + (i === 0 ? ' is-first' : (i === REF_H.length - 1 ? ' is-last' : ''));
+            tag.textContent = 'H' + (i + 1);
+            tag.style.top = (f * 100) + '%';
+            refWrap.appendChild(tag);
+        });
+        guideLayer.appendChild(refWrap);
+        var refOn = null;
+        function paintRefLines(on) {
+            if (on === refOn) return;
+            refOn = on;
+            refWrap.style.display = on ? 'block' : 'none';
+            layoutRefLines();
+        }
+        function layoutRefLines() {
+            if (!refOn) return;
+            var side = document.querySelector('.sidebar');
+            var left = side ? Math.round(side.getBoundingClientRect().right) : 0;
+            var boxW = Math.max(0, window.innerWidth - left);
+            var boxH = window.innerHeight;
+            /* H1 贴窗口顶沿往下 REF_TOP 像素（= 开发者网格 2 格），不再垂直居中；高度按这层可用空间反算 */
+            var availH = Math.max(80, boxH - REF_TOP - 24); /* 仅用于兜底高度参考 */
+            var winW = window.innerWidth || boxW; /* 含滚动条，按窗口右沿算 */
+            var winH = window.innerHeight || boxH;
+            /* 四边各留 REF_* 像素：左右 48、上下 48；比例随窗口走，不再锁 1.633 */
+            var w = Math.max(200, Math.round(winW - REF_LEFT - REF_RIGHT));
+            var h = Math.max(120, Math.round(winH - REF_TOP - REF_BOTTOM));
+            refWrap.style.left = Math.round(REF_LEFT) + 'px';
+            refWrap.style.top = Math.round(REF_TOP) + 'px';
+            refWrap.style.width = Math.round(w) + 'px';
+            refWrap.style.height = Math.round(h) + 'px';
+        }
+        window.addEventListener('resize', layoutRefLines);
+        window.addEventListener('lpf:guides', function () {
+            paintRefLines(!document.body.classList.contains('guides-hidden'));
+        });
         var guidePool = [];
         var guideSig = '';
         function paintCardGuides() {
-            var on = !document.body.classList.contains('guides-hidden') &&
-                     document.body.classList.contains('homepage');
-            guideLayer.style.display = on ? 'block' : 'none';
+            var guidesOn = !document.body.classList.contains('guides-hidden');
+            var on = guidesOn && document.body.classList.contains('homepage');
+            guideLayer.style.display = guidesOn ? 'block' : 'none';
+            paintRefLines(guidesOn);
             if (!on) return;
             var deck = document.querySelector('body.homepage .wall--deck');
             var cards = Array.prototype.filter.call(
@@ -631,54 +776,84 @@ window.addEventListener('storage', function (e) {
         if (open && settingsClose) settingsClose.focus();
     }
     if (settingsPanel) {
-        // 卡片透明度：只调首页卡片的玻璃白底浓度（--card-alpha），图片与文字不受影响
-        var CARD_ALPHA_KEY = 'lpf.card.alpha';
-        var cardAlphaEl = document.getElementById('cardAlpha');
-        var cardAlphaValEl = document.getElementById('cardAlphaVal');
-        function applyCardAlpha(v) {
-            var n = Math.max(0, Math.min(100, Number(v)));
-            if (isNaN(n)) n = 55;
-            document.documentElement.style.setProperty('--card-alpha', (n / 100).toFixed(2));
-            // 往透明端拖时同步收模糊与饱和：55% 及以上保持原来的 22px / 150%，
-            // 低于 55% 按比例退到 0，卡片才会真的透出来。
-            var k = Math.min(1, n / 55);
-            document.documentElement.style.setProperty('--card-blur', (22 * k).toFixed(1) + 'px');
-            document.documentElement.style.setProperty('--card-sat', (100 + 50 * k).toFixed(0) + '%');
-            if (cardAlphaValEl) cardAlphaValEl.textContent = Math.round(n) + '%';
-            if (cardAlphaEl) cardAlphaEl.value = String(Math.round(n));
-        }
-        if (cardAlphaEl) {
-            var savedAlpha = localStorage.getItem(CARD_ALPHA_KEY);
-            applyCardAlpha(savedAlpha === null ? 55 : savedAlpha);
-            cardAlphaEl.addEventListener('input', function () {
-                applyCardAlpha(cardAlphaEl.value);
-                try { localStorage.setItem(CARD_ALPHA_KEY, String(cardAlphaEl.value)); } catch (e) {}
-            });
-        }
+        // 透明度：卡片与左侧导航栏共用一条滑块（--card-alpha / --nav-alpha 同步写入）
+        // 模糊强度：五档分段（--card-blur / --nav-blur），饱和随档位一起走，关档即完全不虚化
+        var GLASS_ALPHA_KEY = 'lpf.glass.alpha';
+        var GLASS_BLUR_KEY = 'lpf.glass.blur';
+        var BLUR_STEPS = [0, 10, 22, 34, 46];
+        var glassAlphaEl = document.getElementById('glassAlpha');
+        var glassAlphaValEl = document.getElementById('glassAlphaVal');
+        var glassBlurEl = document.getElementById('glassBlur');
 
-        // 导航栏透明度：只调左侧侧栏的磨砂白底浓度（--nav-alpha），与卡片滑块同一套映射
-        var NAV_ALPHA_KEY = 'lpf.nav.alpha';
-        var navAlphaEl = document.getElementById('navAlpha');
-        var navAlphaValEl = document.getElementById('navAlphaVal');
-        function applyNavAlpha(v) {
+        function applyGlassAlpha(v) {
             var n = Math.max(0, Math.min(100, Number(v)));
             if (isNaN(n)) n = 55;
             var r = document.documentElement.style;
+            r.setProperty('--card-alpha', (n / 100).toFixed(2));
             r.setProperty('--nav-alpha', (n / 100).toFixed(2));
-            var k = Math.min(1, n / 55);
-            r.setProperty('--nav-blur', (22 * k).toFixed(1) + 'px');
-            r.setProperty('--nav-sat', (100 + 50 * k).toFixed(0) + '%');
-            if (navAlphaValEl) navAlphaValEl.textContent = Math.round(n) + '%';
-            if (navAlphaEl) navAlphaEl.value = String(Math.round(n));
+            if (glassAlphaValEl) glassAlphaValEl.textContent = Math.round(n) + '%';
+            if (glassAlphaEl) glassAlphaEl.value = String(Math.round(n));
         }
-        if (navAlphaEl) {
-            var savedNavAlpha = localStorage.getItem(NAV_ALPHA_KEY);
-            applyNavAlpha(savedNavAlpha === null ? 55 : savedNavAlpha);
-            navAlphaEl.addEventListener('input', function () {
-                applyNavAlpha(navAlphaEl.value);
-                try { localStorage.setItem(NAV_ALPHA_KEY, String(navAlphaEl.value)); } catch (e) {}
+
+        function applyGlassBlur(px) {
+            var val = Number(px);
+            if (isNaN(val)) val = 22;
+            var idx = 0;
+            var best = Infinity;
+            for (var i = 0; i < BLUR_STEPS.length; i++) {
+                var d = Math.abs(BLUR_STEPS[i] - val);
+                if (d < best) { best = d; idx = i; }
+            }
+            var use = BLUR_STEPS[idx];
+            var sat = (100 + 50 * (use / BLUR_STEPS[BLUR_STEPS.length - 1])).toFixed(0) + '%';
+            var r = document.documentElement.style;
+            r.setProperty('--card-blur', use + 'px');
+            r.setProperty('--nav-blur', use + 'px');
+            r.setProperty('--card-sat', sat);
+            r.setProperty('--nav-sat', sat);
+            if (glassBlurEl) {
+                var btns = glassBlurEl.querySelectorAll('.settings-seg-btn');
+                for (var b = 0; b < btns.length; b++) {
+                    btns[b].classList.toggle('is-on', Number(btns[b].getAttribute('data-blur')) === use);
+                }
+            }
+        }
+
+        // 旧版本存过卡片/导航栏两个透明度，迁移时取其中一个继续用
+        function readGlassAlpha() {
+            try {
+                var v = localStorage.getItem(GLASS_ALPHA_KEY);
+                if (v !== null) return v;
+                var old = localStorage.getItem('lpf.card.alpha') || localStorage.getItem('lpf.nav.alpha');
+                return old === null ? 55 : old;
+            } catch (e) { return 55; }
+        }
+        function readGlassBlur() {
+            try {
+                var v = localStorage.getItem(GLASS_BLUR_KEY);
+                return v === null ? 22 : Number(v);
+            } catch (e) { return 22; }
+        }
+
+        applyGlassAlpha(readGlassAlpha());
+        applyGlassBlur(readGlassBlur());
+
+        if (glassAlphaEl) {
+            glassAlphaEl.addEventListener('input', function () {
+                applyGlassAlpha(glassAlphaEl.value);
+                try { localStorage.setItem(GLASS_ALPHA_KEY, String(glassAlphaEl.value)); } catch (e) { }
             });
         }
+        if (glassBlurEl) {
+            glassBlurEl.addEventListener('click', function (ev) {
+                var btn = ev.target.closest ? ev.target.closest('.settings-seg-btn') : null;
+                if (!btn) return;
+                var px = Number(btn.getAttribute('data-blur'));
+                applyGlassBlur(px);
+                try { localStorage.setItem(GLASS_BLUR_KEY, String(px)); } catch (e) { }
+            });
+        }
+
         /* 开发者模式：设置面板内切到开发者入口列表，可返回设置主视图 */
         var settingsBody = settingsPanel.querySelector('.settings-body');
         var settingsDev = document.getElementById('settingsDev');
@@ -743,8 +918,185 @@ window.addEventListener('storage', function (e) {
         }
         if (gateBack) gateBack.addEventListener('click', function () { showGate(false); });
 
+        /* 首页版本：设置 → 首页 → 版本，两版之间来回切，只记本机 */
+        (function () {
+            var group = document.getElementById('homeVer');
+            if (!group) return;
+            var KEY = 'lpf.home.version';
+            var btns = group.querySelectorAll('.settings-seg-btn');
+            function current() {
+                var v = '2';
+            try { v = localStorage.getItem(KEY) === '1' ? '1' : '2'; } catch (e) {}
+                return v;
+            }
+            function apply(v) {
+                document.documentElement.classList.toggle('home-v2', v === '2');
+                for (var i = 0; i < btns.length; i++) {
+                    var on = btns[i].getAttribute('data-ver') === v;
+                    btns[i].classList.toggle('is-on', on);
+                    btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+                }
+            }
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].addEventListener('click', function () {
+                    var v = this.getAttribute('data-ver');
+                    try { localStorage.setItem(KEY, v); } catch (e) {}
+                    apply(v);
+                });
+            }
+            apply(current());
+        })();
+
+        /* 更新日志：设置面板里切到版本记录，内容取自 js/changelog.js 的 SITE_CHANGELOG */
+        (function () {
+            var entry = document.getElementById('changelogEntry');
+            var panel = document.getElementById('settingsCl');
+            var back = document.getElementById('clBack');
+            var list = document.getElementById('clList');
+            if (!entry || !panel) return;
+            var bodyEl = settingsPanel.querySelector('.settings-body');
+
+            function esc(v) {
+                return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+                });
+            }
+            function render() {
+                if (!list || list.getAttribute('data-ready') === '1') return;
+                var data = window.SITE_CHANGELOG || [];
+                var html = '';
+                for (var i = 0; i < data.length; i++) {
+                    var row = data[i] || {};
+                    var items = row.items || [];
+                    var lis = '';
+                    for (var k = 0; k < items.length; k++) lis += '<li>' + esc(items[k]) + '</li>';
+                    html += '<article class="cl-item">'
+                        + '<div class="cl-head">'
+                        + '<span class="cl-ver">' + esc(row.version) + '</span>'
+                        + (row.latest ? '<span class="cl-tag">最新</span>' : '')
+                        + '<span class="cl-date">' + esc(row.date) + '</span>'
+                        + '</div>'
+                        + (row.title ? '<p class="cl-title">' + esc(row.title) + '</p>' : '')
+                        + '<ul class="cl-items">' + lis + '</ul>'
+                        + '</article>';
+                }
+                list.innerHTML = html || '<p class="settings-note">还没有记录。</p>';
+                list.setAttribute('data-ready', '1');
+            }
+            function clShow(on) {
+                if (on) render();
+                panel.hidden = !on;
+                if (bodyEl) bodyEl.hidden = !!on;
+                if (on && list) list.scrollTop = 0;
+            }
+            function clReset() {
+                panel.hidden = true;
+                if (bodyEl) bodyEl.hidden = false;
+            }
+
+            entry.addEventListener('click', function () { clShow(true); });
+            if (back) back.addEventListener('click', function () { clShow(false); });
+            if (settingsClose) settingsClose.addEventListener('click', clReset);
+            if (settingsLink) settingsLink.addEventListener('click', clReset);
+        })();
+
+        /* 反馈：设置面板里切到反馈表单，提交写入本地服务的 feedback.json，后台管理页统一查看 */
+        (function () {
+            var entry = document.getElementById('feedbackEntry');
+            var panel = document.getElementById('settingsFb');
+            var back = document.getElementById('fbBack');
+            var form = document.getElementById('fbForm');
+            var typeEl = document.getElementById('fbType');
+            var textEl = document.getElementById('fbText');
+            var contactEl = document.getElementById('fbContact');
+            var errEl = document.getElementById('fbError');
+            var okEl = document.getElementById('fbOk');
+            var submitBtn = document.getElementById('fbSubmit');
+            if (!entry || !panel) return;
+
+            var bodyEl = settingsPanel.querySelector('.settings-body');
+
+            function fbShow(on) {
+                panel.hidden = !on;
+                if (bodyEl) bodyEl.hidden = !!on;
+                if (on) {
+                    if (errEl) errEl.hidden = true;
+                    if (okEl) okEl.hidden = true;
+                    if (textEl) textEl.focus();
+                } else if (entry) {
+                    entry.focus();
+                }
+            }
+            function fbReset() {
+                panel.hidden = true;
+                if (bodyEl) bodyEl.hidden = false;
+            }
+
+            entry.addEventListener('click', function () { fbShow(true); });
+            if (back) back.addEventListener('click', function () { fbShow(false); });
+            if (settingsClose) settingsClose.addEventListener('click', fbReset);
+            if (settingsLink) settingsLink.addEventListener('click', fbReset);
+
+            if (!form) return;
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var text = textEl ? textEl.value.trim() : '';
+                if (!text) {
+                    if (okEl) okEl.hidden = true;
+                    if (errEl) { errEl.textContent = '先写点内容再提交'; errEl.hidden = false; }
+                    if (textEl) textEl.focus();
+                    return;
+                }
+                if (errEl) errEl.hidden = true;
+                if (okEl) okEl.hidden = true;
+                if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '提交中…'; }
+
+                function restore() {
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '提交反馈'; }
+                }
+                var payload = {
+                    type: typeEl ? typeEl.value : 'other',
+                    text: text,
+                    contact: contactEl ? contactEl.value.trim() : '',
+                    page: location.pathname,
+                    ua: navigator.userAgent
+                };
+                fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).then(function (r) {
+                    if (!r.ok) throw new Error('status ' + r.status);
+                    return r.json();
+                }).then(function (res) {
+                    if (!res || !res.ok) throw new Error((res && res.error) || 'failed');
+                    if (textEl) textEl.value = '';
+                    if (contactEl) contactEl.value = '';
+                    restore();
+                    if (okEl) { okEl.textContent = '已收到，谢谢。后台管理页可以看到这条反馈。'; okEl.hidden = false; }
+                }).catch(function () {
+                    restore();
+                    if (errEl) { errEl.textContent = '提交失败：需要本地预览服务在运行（localhost:8080）。'; errEl.hidden = false; }
+                });
+            });
+        })();
+
         /* 开发工具轮盘：开发者模式里开关控制全局显隐，点圆钮工具沿弧线散出 */
-        var devWheelSwitch = document.getElementById('devWheelSwitch');
+        var glassDarkSwitch = document.getElementById('glassDarkSwitch');
+    var GLASS_KEY = 'lpf.glass.dark';
+    function applyGlassDark(on) {
+        document.documentElement.classList.toggle('glass-dark', !!on);
+        if (glassDarkSwitch) glassDarkSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    try { applyGlassDark(localStorage.getItem(GLASS_KEY) === '1'); } catch (e) { }
+    if (glassDarkSwitch) {
+        glassDarkSwitch.addEventListener('click', function () {
+            var on = !document.documentElement.classList.contains('glass-dark');
+            applyGlassDark(on);
+            try { localStorage.setItem(GLASS_KEY, on ? '1' : '0'); } catch (e) { }
+        });
+    }
+    var devWheelSwitch = document.getElementById('devWheelSwitch');
         var devWheel = document.getElementById('devWheel');
         var devWheelToggle = document.getElementById('devWheelToggle');
         var devWheelRing = document.getElementById('devWheelRing');
@@ -948,12 +1300,16 @@ window.addEventListener('storage', function (e) {
         var brand = document.querySelector('.sb-brand');
         var head = document.querySelector('.screen-head');
         var inner = document.querySelector('.sb-inner');
-        if (!brand || !head) return;
+        if (!brand) return;
+        /* 分隔线固定落在 129px：此前首页跟着页头横线走，而页头高度随视口变化
+           （如 1280×700 只有 94px），换页时整个导航会上下跳；现在所有页面同一常数，
+           1440×900 下与页头横线正好重合，小视口也保持导航位置不变 */
+        var FALLBACK_BOTTOM = 129;
         function align() {
             brand.style.paddingBottom = '';
             brand.style.minHeight = '';
             if (inner) inner.style.paddingTop = '';
-            var target = head.getBoundingClientRect().bottom;
+            var target = FALLBACK_BOTTOM;
             var bottom = brand.getBoundingClientRect().bottom;
             if (bottom > target && inner) {
                 var baseTop = parseFloat(getComputedStyle(inner).paddingTop) || 26;
@@ -963,7 +1319,9 @@ window.addEventListener('storage', function (e) {
             }
             var base = parseFloat(getComputedStyle(brand).paddingBottom) || 22;
             if (bottom < target) {
-                brand.style.paddingBottom = Math.round(base + (target - bottom)) + 'px';
+                /* 只补实际差值，且最多补 24px：防字体未就绪时测得偏短、内距被越加越大 */
+                var add = Math.min(24, Math.max(0, Math.round(target - bottom)));
+                brand.style.paddingBottom = Math.round(base + add) + 'px';
             }
             /* 收尾微调：把亚像素差补掉，保证分隔线与页头横线严格重合 */
             var rest = target - brand.getBoundingClientRect().bottom;
@@ -987,16 +1345,22 @@ window.addEventListener('storage', function (e) {
         if (!track) return;
         var KEY = 'lpf.bg.preset';
         var PRESETS = [
+            { id: 'crease', label: '皱纸' },
             { id: 'ascii', label: '云雾' },
             { id: 'paper', label: '纯白' },
             { id: 'warm', label: '米白' },
             { id: 'grid', label: '细网格' },
             { id: 'glow', label: '柔光' },
+            { id: 'papergrain', label: '纸纹' },
+            { id: 'linen', label: '亚麻' },
+            { id: 'bloom', label: '光晕' },
+            { id: 'mist', label: '冷雾' },
+            { id: 'hills', label: '山雾' },
             { id: 'cloud', label: '字符云' }
         ];
-        var current = 'ascii';
-        try { current = localStorage.getItem(KEY) || 'ascii'; } catch (e) { }
-        if (!PRESETS.some(function (p) { return p.id === current; })) current = 'ascii';
+        var current = 'crease';
+        try { current = localStorage.getItem(KEY) || 'crease'; } catch (e) { }
+        if (!PRESETS.some(function (p) { return p.id === current; })) current = 'crease';
         var pending = current;
         var currentLb = document.getElementById('bgCurrent');
         var applyBtn = document.getElementById('bgApply');
@@ -1034,6 +1398,37 @@ window.addEventListener('storage', function (e) {
             var w = item ? item.getBoundingClientRect().width + 10 : 110;
             track.scrollBy({ left: dir * w * 2, behavior: 'smooth' });
         }
+        /* 鼠标停在「背景」区块任意位置时，滚轮改为横向浏览：
+           每滚动一格只前进/后退一张（按缩略图实际步距对齐，不会一下跳过好几张），
+           滚到两端自动绕回另一端；切换仍然只认点击。 */
+        var picker = document.querySelector('.bg-picker');
+        var wheelZone = (picker && picker.closest) ? (picker.closest('.settings-section') || picker) : picker;
+        var wheelAcc = 0, wheelLast = 0;
+        if (wheelZone) wheelZone.addEventListener('wheel', function (e) {
+            var raw = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+            if (!raw) return;
+            e.preventDefault();
+            var now = Date.now();
+            if (now - wheelLast < 140) { wheelAcc = 0; return; }
+            var unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? track.clientWidth : 1);
+            wheelAcc += Math.abs(raw) * unit;
+            if (wheelAcc < 12) return;
+            wheelAcc = 0;
+            wheelLast = now;
+            var thumbs = track.querySelectorAll('.bg-thumb');
+            if (thumbs.length < 2) return;
+            var r0 = thumbs[0].getBoundingClientRect();
+            var r1 = thumbs[1].getBoundingClientRect();
+            var stride = r1.left - r0.left;
+            if (!stride || stride < 8) stride = r0.width + 10;
+            var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+            var maxIdx = Math.max(0, Math.round(maxScroll / stride));
+            var idx = Math.round(track.scrollLeft / stride);
+            var target = idx + (raw > 0 ? 1 : -1);
+            if (target < 0) target = maxIdx;
+            else if (target > maxIdx) target = 0;
+            track.scrollTo({ left: Math.min(maxScroll, Math.max(0, target * stride)), behavior: 'smooth' });
+        }, { passive: false });
         if (prev) prev.addEventListener('click', function () { step(-1); });
         if (next) next.addEventListener('click', function () { step(1); });
         /* 字符云是独立的动效页，用全屏 iframe 承载；首次选中才加载，避免平时白跑动画 */
@@ -1063,3 +1458,32 @@ window.addEventListener('storage', function (e) {
         if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
     })();
 })();
+
+    /* ---------- 导航栏样式（开发者模式）：标准 / 紧凑 / 极简 ---------- */
+    (function navStyle() {
+        var KEY = 'lpf.nav.style';
+        var list = ['standard', 'compact', 'minimal', 'float'];
+        function read() {
+            try {
+                var v = localStorage.getItem(KEY);
+                return list.indexOf(v) >= 0 ? v : 'float';
+            } catch (e) { return 'float'; }
+        }
+        function paint(v) {
+            document.documentElement.setAttribute('data-nav', v);
+            var btns = document.querySelectorAll('#navStyleSeg .settings-seg-btn[data-nav-style]');
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].classList.toggle('is-on', btns[i].getAttribute('data-nav-style') === v);
+            }
+        }
+        paint(read());
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('#navStyleSeg .settings-seg-btn[data-nav-style]') : null;
+            if (!btn) return;
+            var v = btn.getAttribute('data-nav-style');
+            if (list.indexOf(v) < 0) return;
+            try { localStorage.setItem(KEY, v); } catch (err) {}
+            paint(v);
+            window.dispatchEvent(new Event('resize'));
+        });
+    })();
