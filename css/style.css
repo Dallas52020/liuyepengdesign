@@ -3825,12 +3825,18 @@ html.m-bottom-nav .settings-panel {
     left: 12px !important;
     right: 12px !important;
     width: auto !important;
-    height: auto;
-    top: max(12px, env(safe-area-inset-top));
-    bottom: calc(88px + env(safe-area-inset-bottom));
+    height: min(78svh, 660px) !important;
+    top: auto !important;
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
     border-radius: 26px;
     border-left: 0;
     overflow: hidden;
+    transform: translate3d(0, calc(100% + 120px), 0) !important;
+    transition: transform .38s cubic-bezier(.22, .8, .2, 1) !important;
+    will-change: transform;
+}
+html.m-bottom-nav .settings-panel.is-open {
+    transform: translate3d(0, 0, 0) !important;
 }
 html.m-bottom-nav .settings-panel .settings-head {
     display: none;
