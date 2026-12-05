@@ -3685,14 +3685,43 @@ html.glass-dark .update-note__ok { background: rgba(255, 255, 255, .92); color: 
     left: 6px;
     width: calc((100% - 12px) / 5);
     border-radius: 999px;
-    background: rgba(16, 16, 16, .11);
-    transition: transform .34s cubic-bezier(.32, .72, 0, 1);
-    will-change: transform;
+    background: linear-gradient(166deg, rgba(255, 255, 255, .70) 0%, rgba(255, 255, 255, .44) 50%, rgba(255, 255, 255, .30) 100%), radial-gradient(120% 80% at 50% -20%, rgba(255, 255, 255, .55), transparent 62%);
+    -webkit-backdrop-filter: blur(9px) saturate(2) brightness(1.03);
+    backdrop-filter: blur(9px) saturate(2) brightness(1.03);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .98), inset 0 -1px 0 rgba(255, 255, 255, .5), inset 0 0 0 .5px rgba(255, 255, 255, .55), 0 0 0 .5px rgba(16, 16, 16, .06), 0 4px 10px -6px rgba(16, 16, 16, .22);
+    transform-origin: center center;
+    scale: 1 1;
+    transition: transform .34s cubic-bezier(.32, .72, 0, 1), scale .3s cubic-bezier(.2, .8, .2, 1), box-shadow .2s linear;
+    will-change: transform, scale;
+}
+.m-botnav__pill::before,
+.m-botnav__pill::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    border-radius: 999px;
+}
+.m-botnav__pill::before {
+    left: 1px;
+    right: 1px;
+    top: 1px;
+    height: 48%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0));
+    opacity: .9;
+}
+.m-botnav__pill::after {
+    left: 4px;
+    right: 4px;
+    bottom: 1px;
+    height: 42%;
+    background: linear-gradient(0deg, rgba(16, 16, 16, .10), rgba(16, 16, 16, 0));
+    filter: blur(1px);
 }
 .m-botnav__pill.is-dragging {
     transition: none;
-    background: rgba(16, 16, 16, .13);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 8px 18px -8px rgba(16, 16, 16, .35);
+    scale: 1 1.06;
+    background: linear-gradient(166deg, rgba(255, 255, 255, .86) 0%, rgba(255, 255, 255, .52) 50%, rgba(255, 255, 255, .36) 100%), radial-gradient(120% 80% at 50% -20%, rgba(255, 255, 255, .6), transparent 62%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 .5px rgba(255, 255, 255, .7), 0 0 0 .5px rgba(16, 16, 16, .08), 0 12px 22px -10px rgba(16, 16, 16, .34);
 }
 .m-botnav {
     touch-action: none;
