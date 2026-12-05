@@ -11,8 +11,8 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=242">
-    <link rel="stylesheet" href="css/nav-float.css?v=242">
+    <link rel="stylesheet" href="css/style.css?v=243">
+    <link rel="stylesheet" href="css/nav-float.css?v=243">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -493,7 +493,7 @@
 
     <script src="js/changelog.js?v=3"></script>
     <script src="js/nav.js?v=159"></script>
-<script src="js/nav-float.js?v=242"></script>
+<script src="js/nav-float.js?v=243"></script>
     <script src="js/main.js?v=11"></script>
     <script src="js/showcase.js?v=20"></script>
     <script src="js/bg.js?v=8"></script>
@@ -518,6 +518,7 @@
     el.addEventListener("click", function () { paint(i); });
   });
   paint(0);
+  window.__mBotPaint = paint;
 })();
 </script>
 <script>
@@ -547,6 +548,69 @@
     if (!box.classList.contains("is-open")) return;
     if (!box.contains(e.target)) shut();
   }, true);
+})();
+</script>
+<script>
+/* 底部导航：选中块可拖动，松手吸附到最近一项（测试版，只换高亮不跳转） */
+(function () {
+  var nav = document.getElementById("mBotnav");
+  var pill = document.getElementById("mBotnavPill");
+  if (!nav || !pill) return;
+  var items = Array.prototype.slice.call(nav.querySelectorAll(".m-botnav__item"));
+  var drag = false;
+  var moved = false;
+  var startX = 0;
+  var baseI = 0;
+  var pillW = 1;
+  var trackLeft = 0;
+  var offset = 0;
+  function current() {
+    for (var i = 0; i < items.length; i++) { if (items[i].classList.contains("is-on")) return i; }
+    return 0;
+  }
+  function measure() {
+    var nb = nav.getBoundingClientRect();
+    pillW = (nb.width - 12) / items.length;
+    trackLeft = nb.left + 6;
+  }
+  function apply(f) { pill.style.transform = "translate3d(" + (f * 100).toFixed(3) + "%,0,0)"; }
+  function snap(i) {
+    pill.classList.remove("is-dragging");
+    if (window.__mBotPaint) { window.__mBotPaint(i); } else { apply(i); }
+  }
+  nav.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    measure();
+    var pb = pill.getBoundingClientRect();
+    drag = true;
+    moved = false;
+    startX = e.clientX;
+    baseI = current();
+    offset = e.clientX - (pb.left + pb.width / 2);
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) < 6) return;
+    if (!moved) { moved = true; pill.classList.add("is-dragging"); }
+    var center = e.clientX - offset;
+    var f = (center - (trackLeft + pillW / 2)) / pillW;
+    f = Math.max(0, Math.min(items.length - 1, f));
+    apply(f);
+    e.preventDefault();
+  }, { passive: false });
+  function end(e) {
+    if (!drag) return;
+    drag = false;
+    if (!moved) return;
+    var center = (e.clientX || startX) - offset;
+    var f = Math.round((center - (trackLeft + pillW / 2)) / pillW);
+    f = Math.max(0, Math.min(items.length - 1, f));
+    moved = false;
+    snap(f);
+  }
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", function () { if (!drag) return; drag = false; if (moved) { moved = false; snap(baseI); } });
 })();
 </script>
 </body>
