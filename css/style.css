@@ -3629,7 +3629,7 @@ html[data-nav="minimal"] .sidebar .sb-foot { padding-top: 12px; }
 }
 .update-note.is-on { opacity: 1; transform: none; }
 .update-note__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.update-note__ver { font-size: 10.5px; letter-spacing: .16em; color: var(--muted); }
+.update-note__ver { font-size: 10px; letter-spacing: .16em; color: var(--muted); }
 .update-note__close { flex: 0 0 auto; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
 .update-note__close:hover { background: rgba(16, 16, 16, .06); color: var(--ink); }
 .update-note__title { margin: 8px 0 13px; font-size: 13.5px; line-height: 1.55; color: var(--ink); }
@@ -3683,7 +3683,7 @@ html.glass-dark .update-note__ok { background: rgba(255, 255, 255, .92); color: 
     top: 6px;
     bottom: 6px;
     left: 6px;
-    width: calc((100% - 12px) / 4);
+    width: calc((100% - 12px) / 5);
     border-radius: 999px;
     background: rgba(16, 16, 16, .09);
     transition: transform .34s cubic-bezier(.32, .72, 0, 1);
