@@ -781,7 +781,7 @@ window.addEventListener('storage', function (e) {
         // 模糊强度：五档分段（--card-blur / --nav-blur），饱和随档位一起走，关档即完全不虚化
         var GLASS_ALPHA_KEY = 'lpf.glass.alpha';
         var GLASS_BLUR_KEY = 'lpf.glass.blur';
-        var BLUR_STEPS = [0, 10, 22, 34, 46];
+        var BLUR_STEPS = [0, 10, 22, 34];
         var glassAlphaEl = document.getElementById('glassAlpha');
         var glassAlphaValEl = document.getElementById('glassAlphaVal');
         var glassBlurEl = document.getElementById('glassBlur');
