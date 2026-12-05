@@ -3858,3 +3858,48 @@ html.m-bottom-nav .settings-panel .sg-panel {
 .m-botnav__item.is-on span {
     font-weight: 500;
 }
+
+/* 底部导航改用 Glisse 分段控件（设置页「模糊强度」同款） */
+html.m-bottom-nav .m-botnav--react {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+    padding: 0;
+    height: auto;
+    min-height: 64px;
+}
+html.m-bottom-nav .m-botnav--react [data-mb-legacy] { display: none !important; }
+html.m-bottom-nav .m-botnav__host {
+    width: 100%;
+    display: block;
+}
+html.m-bottom-nav .m-botnav__host .lg-segmented {
+    --lg-tab-width: calc((100vw - 24px) / 5);
+    --lg-lens-grow-x: 0px;
+    --lg-lens-grow-y: 0px;
+    --lg-tab-height: 40px;
+    --lg-foreground: #101010;
+    --lg-segment-label: rgba(16, 16, 16, .55);
+    --lg-tab-selected: #101010;
+    --lg-segment-thumb: #ffffff;
+    --lg-segment-track: rgba(118, 118, 128, .12);
+    --lg-segment-lens: transparent;
+    --lg-glass: rgba(252, 252, 252, .5);
+    --lg-field-glass: rgba(252, 252, 252, .5);
+    --lg-fill: #101010;
+    --lg-tint: #101010;
+}
+html.m-bottom-nav .m-botnav__host .lg-segmented { width: 100%; }
+html.m-bottom-nav .m-botnav__host .lg-segmented .lg-segment { flex: 1 1 0; }
+html.m-bottom-nav .m-botnav__host .m-tab-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    line-height: 1;
+    font-size: 10px;
+    letter-spacing: .02em;
+}
+html.m-bottom-nav .m-botnav__host .m-tab-face i { font-style: normal; }
