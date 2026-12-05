@@ -11,8 +11,8 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=248">
-    <link rel="stylesheet" href="css/nav-float.css?v=248">
+    <link rel="stylesheet" href="css/style.css?v=250">
+    <link rel="stylesheet" href="css/nav-float.css?v=250">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -493,27 +493,84 @@
 
     <script src="js/changelog.js?v=3"></script>
     <script src="js/nav.js?v=159"></script>
-<script src="js/nav-float.js?v=248"></script>
+<script src="js/nav-float.js?v=250"></script>
     <script src="js/main.js?v=11"></script>
     <script src="js/showcase.js?v=20"></script>
     <script src="js/bg.js?v=8"></script>
     <script src="js/ascii-bg.js?v=11"></script>
     <script src="js/update-note.js?v=2"></script>
 <script>
-/* 底部导航：只切换高亮，不跳转（测试版） */
+/* 底部导航：Glisse 分段控件手感（弹簧 1296/72）——点选滑动、按下回弹、可拖动吸附 */
 (function () {
   var nav = document.getElementById("mBotnav");
   if (!nav) return;
   var pill = document.getElementById("mBotnavPill");
   var items = Array.prototype.slice.call(nav.querySelectorAll(".m-botnav__item"));
-  function paint(i) {
+  if (!pill || !items.length) return;
+
+  var STIFF = 1296, DAMP = 72;
+  var index = 0, pos = 0, vel = 0, target = 0;
+  var raf = 0, lastT = 0;
+  var dragging = false, moved = false, startX = 0, grabOffset = 0;
+
+  function itemW() {
+    var b = pill.getBoundingClientRect();
+    return b.width || 1;
+  }
+
+  function draw() {
+    var stretch = Math.min(0.13, Math.abs(vel) / 12000);
+    pill.style.transform = "translate3d(" + pos.toFixed(2) + "px,0,0)";
+    pill.style.scale = (1 + stretch).toFixed(4) + " " + (1 - stretch * 0.5).toFixed(4);
+  }
+
+  function step(now) {
+    var elapsed = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
+    lastT = now;
+    var rest = elapsed;
+    while (rest > 0) {
+      var dt = Math.min(1 / 240, rest);
+      rest -= dt;
+      var a = -STIFF * (pos - target) - DAMP * vel;
+      vel += a * dt;
+      pos += vel * dt;
+    }
+    if (Math.abs(pos - target) < 0.25 && Math.abs(vel) < 8) {
+      pos = target;
+      vel = 0;
+      draw();
+      raf = 0;
+      lastT = 0;
+      return;
+    }
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  function settle(instant) {
+    target = index * itemW();
+    if (instant) {
+      pos = target;
+      vel = 0;
+      draw();
+      return;
+    }
+    if (!raf) {
+      lastT = 0;
+      raf = requestAnimationFrame(step);
+    }
+  }
+
+  function paint(i, instant) {
+    index = i;
     items.forEach(function (el, k) {
       el.classList.toggle("is-on", k === i);
       if (k === i) { el.setAttribute("aria-current", "page"); } else { el.removeAttribute("aria-current"); }
     });
-    if (pill) pill.style.transform = "translate3d(" + (i * 100) + "%,0,0)";
+    settle(instant);
     if (navigator.vibrate) { try { navigator.vibrate(6); } catch (e) {} }
   }
+
   function openSettings() {
     if (window.__lpfLoadSettingsGlass) { try { window.__lpfLoadSettingsGlass(); } catch (e) {} }
     var legacy = document.querySelector(".sb-item[data-nav=\"settings\"] .sb-link");
@@ -521,106 +578,66 @@
     var panel = document.getElementById("settingsPanel");
     if (panel) { panel.classList.add("is-open"); }
   }
+
   items.forEach(function (el, i) {
+    el.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var pb = pill.getBoundingClientRect();
+      startX = e.clientX;
+      moved = false;
+      dragging = true;
+      grabOffset = e.clientX - (pb.left + pb.width / 2);
+      el.classList.add("is-press");
+    });
+    el.addEventListener("pointerup", function () { el.classList.remove("is-press"); });
+    el.addEventListener("pointercancel", function () { el.classList.remove("is-press"); });
+    el.addEventListener("pointerleave", function () { el.classList.remove("is-press"); });
     el.addEventListener("click", function () {
-      paint(i);
+      if (moved) { moved = false; return; }
+      paint(i, false);
       if (el.getAttribute("data-mock") === "settings") { openSettings(); }
     });
   });
-  paint(0);
-  window.__mBotPaint = paint;
-})();
-</script>
-<script>
-/* 手机端左上角搜索：只做展开/收起与输入的样子，不接真实搜索（测试版） */
-(function () {
-  var box = document.getElementById("mSearch");
-  if (!box) return;
-  var btn = document.getElementById("mSearchBtn");
-  var input = document.getElementById("mSearchInput");
-  var close = document.getElementById("mSearchClose");
-  function open() {
-    box.setAttribute("data-open", "true");
-    box.classList.add("is-open");
-    btn.setAttribute("aria-expanded", "true");
-    window.setTimeout(function () { try { input.focus(); } catch (e) {} }, 240);
-  }
-  function shut() {
-    box.setAttribute("data-open", "false");
-    box.classList.remove("is-open");
-    btn.setAttribute("aria-expanded", "false");
-    input.blur();
-  }
-  btn.addEventListener("click", open);
-  close.addEventListener("click", function (e) { e.stopPropagation(); shut(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") shut(); });
-  document.addEventListener("pointerdown", function (e) {
-    if (!box.classList.contains("is-open")) return;
-    if (!box.contains(e.target)) shut();
-  }, true);
-})();
-</script>
-<script>
-/* 底部导航：选中块可拖动，松手吸附到最近一项（测试版，只换高亮不跳转） */
-(function () {
-  var nav = document.getElementById("mBotnav");
-  var pill = document.getElementById("mBotnavPill");
-  if (!nav || !pill) return;
-  var items = Array.prototype.slice.call(nav.querySelectorAll(".m-botnav__item"));
-  var drag = false;
-  var moved = false;
-  var startX = 0;
-  var baseI = 0;
-  var pillW = 1;
-  var trackLeft = 0;
-  var offset = 0;
-  function current() {
-    for (var i = 0; i < items.length; i++) { if (items[i].classList.contains("is-on")) return i; }
-    return 0;
-  }
-  function measure() {
-    var nb = nav.getBoundingClientRect();
-    pillW = (nb.width - 12) / items.length;
-    trackLeft = nb.left + 6;
-  }
-  function apply(f) { pill.style.transform = "translate3d(" + (f * 100).toFixed(3) + "%,0,0)"; }
-  function snap(i) {
-    pill.classList.remove("is-dragging");
-    if (window.__mBotPaint) { window.__mBotPaint(i); } else { apply(i); }
-  }
-  nav.addEventListener("pointerdown", function (e) {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    measure();
-    var pb = pill.getBoundingClientRect();
-    drag = true;
-    moved = false;
-    startX = e.clientX;
-    baseI = current();
-    offset = e.clientX - (pb.left + pb.width / 2);
-  });
+
   window.addEventListener("pointermove", function (e) {
-    if (!drag) return;
+    if (!dragging) return;
     var dx = e.clientX - startX;
     if (!moved && Math.abs(dx) < 6) return;
-    if (!moved) { moved = true; pill.classList.add("is-dragging"); }
-    var center = e.clientX - offset;
-    var f = (center - (trackLeft + pillW / 2)) / pillW;
-    f = Math.max(0, Math.min(items.length - 1, f));
-    apply(f);
+    if (!moved) {
+      moved = true;
+      pill.classList.add("is-dragging");
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+    var center = e.clientX - grabOffset;
+    var w = itemW();
+    var left = nav.getBoundingClientRect().left + 6;
+    pos = Math.max(0, Math.min((items.length - 1) * w, center - (left + w / 2)));
+    target = pos;
+    vel = 0;
+    draw();
     e.preventDefault();
   }, { passive: false });
-  function end(e) {
-    if (!drag) return;
-    drag = false;
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
     if (!moved) return;
-    var center = (e.clientX || startX) - offset;
-    var f = Math.round((center - (trackLeft + pillW / 2)) / pillW);
+    moved = true;
+    pill.classList.remove("is-dragging");
+    var w = itemW();
+    var left = nav.getBoundingClientRect().left + 6;
+    var center = (e.clientX || startX) - grabOffset;
+    var f = Math.round((center - (left + w / 2)) / w);
     f = Math.max(0, Math.min(items.length - 1, f));
-    moved = false;
-    snap(f);
+    paint(f, false);
   }
-  window.addEventListener("pointerup", end);
-  window.addEventListener("pointercancel", function () { if (!drag) return; drag = false; if (moved) { moved = false; snap(baseI); } });
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+
+  window.addEventListener("resize", function () { settle(true); });
+
+  paint(0, true);
+  window.__mBotPaint = paint;
 })();
 </script>
 </body>

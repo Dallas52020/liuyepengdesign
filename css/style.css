@@ -3691,7 +3691,7 @@ html.glass-dark .update-note__ok { background: rgba(255, 255, 255, .92); color: 
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .98), inset 0 -1px 0 rgba(255, 255, 255, .5), inset 0 0 0 .5px rgba(255, 255, 255, .55), 0 0 0 .5px rgba(16, 16, 16, .06), 0 4px 10px -6px rgba(16, 16, 16, .22);
     transform-origin: center center;
     scale: 1 1;
-    transition: transform .34s cubic-bezier(.32, .72, 0, 1), scale .3s cubic-bezier(.2, .8, .2, 1), box-shadow .2s linear;
+    transition: box-shadow .2s linear;
     will-change: transform, scale;
 }
 .m-botnav__pill::before,
@@ -3853,4 +3853,18 @@ html.m-bottom-nav .settings-panel .sg-panel {
     width: 100% !important;
     height: 100% !important;
     border-radius: 26px !important;
+}
+
+/* 分段控件手感：按下的那枚图标先缩一下再回弹 */
+.m-botnav__item > svg {
+    transition: transform .24s cubic-bezier(.22, .8, .2, 1);
+}
+.m-botnav__item.is-press > svg {
+    transform: scale(.86);
+    transition-duration: .1s;
+}
+
+/* 与设置页的分段控件一致：选中项字重 500 */
+.m-botnav__item.is-on span {
+    font-weight: 500;
 }
