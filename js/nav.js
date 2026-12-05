@@ -19,7 +19,8 @@
         var q = hit ? '?v=' + hit[1] : '';
         var loaded = false;
         function want() {
-            return html.getAttribute('data-nav') === 'float' && window.innerWidth > 1000;
+            var poster = html.classList.contains('home-v2');
+            return html.getAttribute('data-nav') === 'float' && (window.innerWidth > 1000 || poster);
         }
         function ensure() {
             if (!want() || loaded || !document.body) return;

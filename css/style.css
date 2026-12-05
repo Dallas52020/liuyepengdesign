@@ -741,6 +741,7 @@ html.home-v2, html.home-v2 body { overflow: hidden; }
     margin-top: 1.5cqw;
     background: var(--pv-ink);
 }
+.pv-pair { display: contents; }
 .pv-lines {
     flex: 1 1 auto;
     display: grid;
@@ -802,17 +803,32 @@ html.home-v2, html.home-v2 body { overflow: hidden; }
 html.home-v2 .back-top-fab { display: none !important; }
 
 @media (max-width: 1000px) {
-    .home-v2-view { padding: 22px 18px 16px; }
-    .pv-lines { display: block; padding-top: 6px; }
-    .pv-line { font-size: 14.6cqw; }
+    /* 手机/竖屏平板：五行仍按等分网格铺满一屏，行距随视口高度分布，黑条贴着各行右下 */
+    .home-v2-view { height: 100svh; min-height: 0; padding: max(18px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom)); }
+    .pv-lines { display: grid; grid-template-rows: calc(min(17.4cqw, 12.6svh) * .92 + 2px) calc(min(17.4cqw, 12.6svh) * .92 + 2px) calc(min(17.4cqw, 12.6svh) * .92 + 36px) auto auto; align-content: start; padding: 2px 0 0; }
+    .pv-pair { display: flex; flex-direction: column; align-items: stretch; }
+    .pv-p4 { justify-content: flex-start; margin-top: 4px; }
+    .pv-p5 { justify-content: flex-start; margin-top: 4px; }
+    .pv-pair .pv-bar { margin: 6px 0 0; width: 100%; max-width: 100%; text-align: right; }
+    .pv-pair .pv-bar--tag { white-space: nowrap; }
+    .pv-pair .pv-bar--mail { white-space: nowrap; }
+    /* 大字按可用宽度撑满：以最长的 LIU YEPENG 恰好贴住右缘来定字号，再用 svh 兜住矮窗口 */
+    .pv-line { font-size: min(17.4cqw, 12.6svh); line-height: .88; }
     .pv-bar {
-        justify-self: auto;
+        justify-self: end;
+        align-self: start;
         width: auto;
-        margin: 6px 0 2px;
-        padding: 5px 7px;
-        font-size: 9.5px;
+        max-width: 88%;
+        margin: calc(min(17.4cqw, 12.6svh) * .88 + 6px) 0 0;
+        padding: 3px 6px;
+        font-size: 8.8px;
+        line-height: 1.26;
     }
-    .pv-foot { margin-top: 10px; flex-wrap: wrap; font-size: 9.5px; }
+    .pv-bar--tag, .pv-bar--stmt, .pv-bar--mail { width: auto; }
+    .pv-foot { margin-top: 8px; flex-wrap: wrap; gap: .7em; font-size: 9px; padding-top: 6px; }
+    .pv-mark { font-size: 8.6px; }
+    .pv-studio { font-size: 8.6px; padding: 3px 7px; }
+    .pv-rule { margin-top: 8px; }
 }
 
 /* 更新日志：设置面板里切到版本记录视图，按版本倒序列出 */
@@ -3633,4 +3649,14 @@ html.glass-dark .update-note__more:hover { background: rgba(255, 255, 255, .12);
 html.glass-dark .update-note__ok { background: rgba(255, 255, 255, .92); color: #101010; }
 @media (max-width: 640px) {
   .update-note { left: 16px; right: 16px; bottom: 84px; width: auto; padding: 14px 16px 12px; }
+}
+/* 手机端：开发者工具轮盘会浮在正文上，移动端不显示 */
+@media (max-width: 640px) {
+    .dev-wheel { display: none !important; }
+    .home-v2-view .pv-foot p { white-space: normal; }
+}
+
+/* 小屏手机（如 iPhone SE）：行高更紧，黑条再缩一档，保证五行仍然等距 */
+@media (max-width: 400px) and (max-height: 720px) {
+    .pv-bar { font-size: 8.2px; line-height: 1.22; max-width: 92%; padding: 3px 5px; }
 }
