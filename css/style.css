@@ -3829,3 +3829,17 @@ html.m-bottom-nav.home-v2 .home-v2-view { padding-bottom: calc(88px + env(safe-a
 }
 html.m-bottom-nav.home-v2 .m-search { display: block; }
 html.m-bottom-nav.home-v2 .pv-head { padding-left: 50px; }
+
+/* 手机端底部导航模式下，设置面板按整屏宽度收，底部导航条之上 */
+html.m-bottom-nav .settings-panel {
+    width: min(404px, calc(100vw - 24px)) !important;
+    height: auto;
+    top: max(12px, env(safe-area-inset-top));
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    border-radius: 26px;
+    border-left: 0;
+    overflow: hidden;
+}
+html.m-bottom-nav .settings-panel .settings-head {
+    display: none;
+}
