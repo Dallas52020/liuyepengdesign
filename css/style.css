@@ -3825,9 +3825,9 @@ html.m-bottom-nav .settings-panel {
     left: 12px !important;
     right: 12px !important;
     width: auto !important;
-    height: min(78svh, 660px) !important;
+    height: min(86svh, 760px) !important;
     top: auto !important;
-    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+    bottom: 0 !important;
     border-radius: 26px;
     border-left: 0;
     overflow: hidden;
@@ -3879,6 +3879,9 @@ html.m-bottom-nav .m-botnav--react {
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+}
+html.m-bottom-nav .m-botnav--react {
+    z-index: 1500;
 }
 html.m-bottom-nav .m-botnav--react [data-mb-legacy] { display: none !important; }
 html.m-bottom-nav .m-botnav__host {
@@ -3932,6 +3935,7 @@ html.m-bottom-nav .settings-panel {
     overscroll-behavior: contain;
 }
 html.m-bottom-nav .settings-panel .sg-body {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
     overflow-x: hidden !important;
     touch-action: pan-y;
     overscroll-behavior-x: none;
