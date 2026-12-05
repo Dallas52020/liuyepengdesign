@@ -11,8 +11,8 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=236">
-    <link rel="stylesheet" href="css/nav-float.css?v=236">
+    <link rel="stylesheet" href="css/style.css?v=237">
+    <link rel="stylesheet" href="css/nav-float.css?v=237">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -33,6 +33,17 @@
             document.documentElement.classList.add('home-v2');
         } } catch (e) {}
     </script>
+<script>
+/* 手机端底部导航：测试开关。?nav=bottom 开启，?nav=side 关闭，选择记在本地 */
+(function () {
+  try {
+    var q = location.search || "";
+    if (q.indexOf("nav=bottom") >= 0) localStorage.setItem("lpf.navbottom", "1");
+    if (q.indexOf("nav=side") >= 0) localStorage.removeItem("lpf.navbottom");
+    if (localStorage.getItem("lpf.navbottom") === "1") document.documentElement.classList.add("m-bottom-nav");
+  } catch (e) {}
+})();
+</script>
 </head>
 <body class="homepage">
 
@@ -431,6 +442,26 @@
         <div class="modal__panel"></div>
     </div>
 
+
+<nav class="m-botnav" id="mBotnav" aria-label="手机端底部导航（测试版，暂无实际功能）">
+  <span class="m-botnav__pill" id="mBotnavPill" aria-hidden="true"></span>
+  <button type="button" class="m-botnav__item is-on" data-mock="home" aria-current="page">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>
+    <span>首页</span>
+  </button>
+  <button type="button" class="m-botnav__item" data-mock="works">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+    <span>作品</span>
+  </button>
+  <button type="button" class="m-botnav__item" data-mock="about">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.4a7.2 7.2 0 0 1 14.4 0"/></svg>
+    <span>关于</span>
+  </button>
+  <button type="button" class="m-botnav__item" data-mock="contact">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="5.4" width="17.6" height="13.2" rx="2.2"/><path d="m4.4 7 7.6 5.6L19.6 7"/></svg>
+    <span>联系</span>
+  </button>
+</nav>
 <div class="dev-wheel" id="devWheel" hidden>
 <div class="dev-wheel-ring" id="devWheelRing">
 <button type="button" class="dev-wheel-item" data-tool="guides" role="menuitem">辅助线</button>
@@ -448,11 +479,32 @@
 
     <script src="js/changelog.js?v=3"></script>
     <script src="js/nav.js?v=159"></script>
-<script src="js/nav-float.js?v=236"></script>
+<script src="js/nav-float.js?v=237"></script>
     <script src="js/main.js?v=11"></script>
     <script src="js/showcase.js?v=20"></script>
     <script src="js/bg.js?v=8"></script>
     <script src="js/ascii-bg.js?v=11"></script>
     <script src="js/update-note.js?v=2"></script>
+<script>
+/* 底部导航：只切换高亮，不跳转（测试版） */
+(function () {
+  var nav = document.getElementById("mBotnav");
+  if (!nav) return;
+  var pill = document.getElementById("mBotnavPill");
+  var items = Array.prototype.slice.call(nav.querySelectorAll(".m-botnav__item"));
+  function paint(i) {
+    items.forEach(function (el, k) {
+      el.classList.toggle("is-on", k === i);
+      if (k === i) { el.setAttribute("aria-current", "page"); } else { el.removeAttribute("aria-current"); }
+    });
+    if (pill) pill.style.transform = "translate3d(" + (i * 100) + "%,0,0)";
+    if (navigator.vibrate) { try { navigator.vibrate(6); } catch (e) {} }
+  }
+  items.forEach(function (el, i) {
+    el.addEventListener("click", function () { paint(i); });
+  });
+  paint(0);
+})();
+</script>
 </body>
 </html>
