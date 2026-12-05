@@ -3743,7 +3743,7 @@ html.glass-dark .update-note__ok { background: rgba(255, 255, 255, .92); color: 
 html.m-bottom-nav.home-v2 .m-botnav { display: flex; }
 html.m-bottom-nav.home-v2 .lpf-root,
 html.m-bottom-nav .lpf-setfab { display: none !important; }
-html.m-bottom-nav.home-v2 .home-v2-view { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+html.m-bottom-nav.home-v2 .home-v2-view { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 
 /* ===== 手机端左上角搜索（测试版，只做样子）===== */
 .m-search {
@@ -3885,7 +3885,7 @@ html.m-bottom-nav .m-botnav__host .lg-segmented {
     --lg-lens-grow-y: 0px;
     --lg-glass: transparent;
     --lg-field-glass: transparent;
-    --lg-tab-height: 88px;
+    --lg-tab-height: 64px;
     --lg-foreground: #101010;
     --lg-segment-label: rgba(16, 16, 16, .55);
     --lg-tab-selected: #101010;
