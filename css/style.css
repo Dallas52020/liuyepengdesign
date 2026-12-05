@@ -3716,3 +3716,78 @@ html.m-bottom-nav.home-v2 .m-botnav { display: flex; }
 html.m-bottom-nav.home-v2 .lpf-root,
 html.m-bottom-nav .lpf-setfab { display: none !important; }
 html.m-bottom-nav.home-v2 .home-v2-view { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+/* ===== 手机端左上角搜索（测试版，只做样子）===== */
+.m-search {
+    display: none;
+    position: fixed;
+    left: 12px;
+    top: max(12px, env(safe-area-inset-top));
+    z-index: 950;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(252, 252, 252, .52);
+    -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.04);
+    backdrop-filter: blur(14px) saturate(1.9) brightness(1.04);
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, .02), 0 0 0 .5px rgba(0, 0, 0, .07), 0 14px 34px -16px rgba(0, 0, 0, .38);
+    transition: width .34s cubic-bezier(.32, .72, 0, 1);
+}
+.m-search.is-open {
+    width: calc(100vw - 24px);
+}
+.m-search__btn {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: none;
+    color: #101010;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.m-search__panel {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px 0 14px;
+}
+.m-search.is-open .m-search__btn { display: none; }
+.m-search.is-open .m-search__panel { display: flex; }
+.m-search__ico { display: flex; color: rgba(16, 16, 16, .45); }
+.m-search__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    border: 0;
+    background: none;
+    color: #101010;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.m-search__input::placeholder { color: rgba(16, 16, 16, .42); }
+.m-search__input::-webkit-search-cancel-button { display: none; }
+.m-search__close {
+    display: flex;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(16, 16, 16, .07);
+    color: #101010;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+html.m-bottom-nav.home-v2 .m-search { display: block; }
+html.m-bottom-nav.home-v2 .pv-head { padding-left: 50px; }
