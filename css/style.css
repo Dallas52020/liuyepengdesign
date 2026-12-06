@@ -390,7 +390,7 @@ button { font: inherit; color: inherit; }
     height: 34px;
     border: 1px solid rgba(16, 16, 16, .16);
     border-radius: 6px;
-    background: rgba(255, 255, 255, .62);
+    background: rgba(255, 255, 255, var(--card-alpha, .62));
     transition: border-color .18s ease, background .18s ease;
 }
 .sb-search:focus-within { border-color: rgba(16, 16, 16, .46); background: #fff; }
@@ -481,7 +481,7 @@ html.sb-collapsed .sb-collapse { margin-top: 24px; }
     display: grid; place-items: center;
     padding: 0;
     color: var(--ink);
-    background: rgba(252, 252, 252, .5);
+    background: rgba(252, 252, 252, var(--card-alpha, .55));
     border: 0;
     border-radius: 50%;
     box-shadow: inset 0 4px 10px rgba(0, 0, 0, .02), 0 0 0 .5px rgba(0, 0, 0, .06), 1.5px 0 0 -.5px rgba(0, 0, 0, .07), -1.5px 0 0 -.5px rgba(0, 0, 0, .07), 0 1px 3px rgba(0, 0, 0, .06);
@@ -526,7 +526,7 @@ body.guides-hidden .work-card__guideline { display: none; }
     z-index: 1400;
     display: flex;
     flex-direction: column;
-    background: rgba(255, 255, 255, .88);
+    background: rgba(255, 255, 255, calc(var(--card-alpha, .55) + .22));
     -webkit-backdrop-filter: blur(26px) saturate(150%);
     backdrop-filter: blur(26px) saturate(150%);
     border-left: 1px solid rgba(16, 16, 16, .10);
@@ -1144,7 +1144,7 @@ html.sb-swapping .sidebar { overflow: hidden; }
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 16px 18px;
-    background: rgba(255, 255, 255, .55);
+    background: rgba(255, 255, 255, var(--card-alpha, .55));
     -webkit-backdrop-filter: blur(22px) saturate(150%);
     backdrop-filter: blur(22px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, .6);
@@ -3711,7 +3711,7 @@ html.glass-dark .update-note__ok { background: rgba(255, 255, 255, .92); color: 
     height: 64px;
     padding: 6px;
     border-radius: 999px;
-    background: rgba(252, 252, 252, .5);
+    background: rgba(252, 252, 252, var(--card-alpha, .55));
     -webkit-backdrop-filter: blur(3px) saturate(1.95) brightness(1);
     backdrop-filter: blur(3px) saturate(1.95) brightness(1);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 4px 10px rgba(0, 0, 0, .02), 0 0 0 .5px rgba(0, 0, 0, .06), 1.5px 0 0 -.5px rgba(0, 0, 0, .07), -1.5px 0 0 -.5px rgba(0, 0, 0, .07), 0 1px 3px rgba(0, 0, 0, .06), 0 18px 44px -24px rgba(16, 16, 16, .40);
@@ -3795,7 +3795,7 @@ html.m-bottom-nav.home-v2 .home-v2-view { padding-bottom: calc(88px + env(safe-a
     height: 48px;
     border-radius: 999px;
     overflow: hidden;
-    background: rgba(252, 252, 252, .5);
+    background: rgba(252, 252, 252, var(--card-alpha, .55));
     -webkit-backdrop-filter: blur(3px) saturate(1.95) brightness(1);
     backdrop-filter: blur(3px) saturate(1.95) brightness(1);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 4px 10px rgba(0, 0, 0, .02), 0 0 0 .5px rgba(0, 0, 0, .06), 1.5px 0 0 -.5px rgba(0, 0, 0, .07), -1.5px 0 0 -.5px rgba(0, 0, 0, .07), 0 1px 3px rgba(0, 0, 0, .06), 0 18px 44px -24px rgba(16, 16, 16, .40);
@@ -3937,11 +3937,11 @@ html.m-bottom-nav .m-botnav__host .lg-segmented {
     --lg-foreground: #101010;
     --lg-segment-label: rgba(16, 16, 16, .55);
     --lg-tab-selected: #101010;
-    --lg-segment-thumb: #ffffff;
+    --lg-segment-thumb: rgba(255, 255, 255, var(--card-alpha, .55));
     --lg-segment-track: rgba(118, 118, 128, .12);
     --lg-segment-lens: transparent;
-    --lg-glass: rgba(252, 252, 252, .5);
-    --lg-field-glass: rgba(252, 252, 252, .5);
+    --lg-glass: rgba(252, 252, 252, var(--card-alpha, .55));
+    --lg-field-glass: rgba(252, 252, 252, var(--card-alpha, .55));
     --lg-fill: #101010;
     --lg-tint: #101010;
 }
@@ -3986,4 +3986,28 @@ html.m-bottom-nav .settings-panel .sg-body > * {
 html.m-bottom-nav .settings-panel .sg-panel,
 html.m-bottom-nav .settings-panel .sg-root {
     overflow-x: hidden !important;
+}
+
+/* 设置面板自身也是一层液态玻璃，跟随「液态玻璃透明度」滑块 */
+html.m-bottom-nav .settings-panel .sg-panel,
+html:not(.m-bottom-nav) .settings-panel .sg-panel {
+    --lg-glass: rgba(252, 252, 252, var(--card-alpha, .55));
+    --lg-field-glass: rgba(252, 252, 252, var(--card-alpha, .55));
+}
+
+/* Glisse 组件（设置钮、收起钮、底部导航玻璃条）默认底色写死 .5，统一挂到滑块上 */
+:root {
+    --lg-glass: rgba(252, 252, 252, var(--card-alpha, .55));
+    --lg-field-glass: rgba(252, 252, 252, var(--card-alpha, .55));
+}
+
+/* 这些组件把 --lg-field-glass 声明在 [data-theme] 容器上，父级令牌收不到，需要按主题容器覆盖 */
+[data-theme="light"] {
+    --lg-field-glass: rgba(252, 252, 252, var(--card-alpha, .55));
+    --lg-field-glass-active: rgba(236, 236, 240, var(--card-alpha, .72));
+}
+.lg-button.lpf-setbtn,
+.lg-button.lpf-collapse {
+    --lg-field-glass: rgba(252, 252, 252, var(--card-alpha, .55)) !important;
+    --lg-glass: rgba(252, 252, 252, var(--card-alpha, .55)) !important;
 }
