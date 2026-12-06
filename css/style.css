@@ -4098,7 +4098,9 @@ html.m-bottom-nav .m-botnav__host .lg-segmented-thumb {
 }
 html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-segmented-thumb,
 html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-segmented-thumb {
-    scale: 1.06;
+    scale: 1.14;
+    filter: brightness(1.08) saturate(1.05);
+    box-shadow: 0 6px 16px -6px rgba(16, 16, 16, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-tab,
 html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-tab[data-selected] {
