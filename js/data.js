@@ -495,11 +495,6 @@
             en: 'Retail & Exhibition',
             desc: '围绕品牌零售与临时展陈的空间设计，从道具系统到动线组织，兼顾落地效率与场景质感。'
         },
-        '品牌与视觉': {
-            slug: 'brand', no: '03', title: '品牌与视觉', label: '品牌｜视觉',
-            en: 'Brand & Visual',
-            desc: '品牌标识与平面系统的构建，把抽象的品牌性格转译成可执行的视觉规则。'
-        },
         '研究与工作坊': {
             slug: 'research', no: '04', title: '研究与工作坊', label: '研究｜工作坊',
             en: 'Research & Workshop',
