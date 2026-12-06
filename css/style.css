@@ -4136,40 +4136,47 @@ html.m-bottom-nav .m-botnav__host .m-tabwrap.is-releasing .lg-tab-lens {
     scale: 1;
     transition: opacity .28s cubic-bezier(.22, .8, .2, 1), scale .32s cubic-bezier(.22, .8, .2, 1) !important;
 }
-/* 液态玻璃色散：边缘红/蓝分离的细光边 + 极淡的棱镜光泽（lpf-disperse） */
+
+/* 色散（真实采样）：三层各自用不同偏移重采样背景，再按 R/G/B 通道相乘合成，颜色全部来自镜片下方的真实内容 */
 html.m-bottom-nav .m-botnav__host .lg-tab-lens {
     overflow: hidden;
     isolation: isolate;
 }
-html.m-bottom-nav .m-botnav__host .lg-tab-lens::before,
-html.m-bottom-nav .m-botnav__host .lg-tab-lens::after {
-    content: "";
+html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp {
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    overflow: hidden;
     pointer-events: none;
     opacity: 0;
     transition: opacity .16s linear;
+    z-index: 2;
+    mix-blend-mode: normal;
 }
-/* 红侧：贴边内侧的红光，模拟不同波长折射角差 */
-html.m-bottom-nav .m-botnav__host .lg-tab-lens::before {
-    box-shadow: inset 1.2px 0 3px rgba(255, 92, 92, .55), inset -1.2px 0 3px rgba(255, 158, 92, .30), inset 0 0 0 1px rgba(255, 255, 255, .55);
+html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp > i {
+    position: absolute;
+    inset: -18%;
+    border-radius: 999px;
+    backdrop-filter: blur(.6px) saturate(1.25);
+    -webkit-backdrop-filter: blur(.6px) saturate(1.25);
     mix-blend-mode: screen;
+    will-change: transform;
 }
-/* 蓝侧：反向偏移的蓝紫光边，与红侧叠成色散 */
-html.m-bottom-nav .m-botnav__host .lg-tab-lens::after {
-    box-shadow: inset -1.2px 0 3px rgba(92, 140, 255, .55), inset 1.2px 0 3px rgba(150, 92, 255, .30);
-    background: linear-gradient(115deg, rgba(255, 96, 96, .06), rgba(255, 255, 255, 0) 42%, rgba(96, 132, 255, .07));
-    mix-blend-mode: screen;
+/* 红通道：向右多采一点 */
+html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp > i:nth-child(1) {
+    background: #ff0000;
+    transform: translateX(1.6px) scaleX(1.015);
 }
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens::before,
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens::after {
+/* 绿通道：居中参考 */
+html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp > i:nth-child(2) {
+    background: #00ff00;
+    transform: none;
+}
+/* 蓝通道：向左多采一点 */
+html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp > i:nth-child(3) {
+    background: #0000ff;
+    transform: translateX(-1.6px) scaleX(.985);
+}
+html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens .lpf-disp {
     opacity: 1;
-}
-html.glass-dark .m-bottom-nav .m-botnav__host .lg-tab-lens::before {
-    box-shadow: inset 1.2px 0 4px rgba(255, 110, 110, .60), inset -1.2px 0 4px rgba(255, 170, 110, .28), inset 0 0 0 1px rgba(255, 255, 255, .26);
-}
-html.glass-dark .m-bottom-nav .m-botnav__host .lg-tab-lens::after {
-    box-shadow: inset -1.2px 0 4px rgba(110, 150, 255, .60), inset 1.2px 0 4px rgba(160, 110, 255, .28);
-    background: linear-gradient(115deg, rgba(255, 110, 110, .07), rgba(255, 255, 255, 0) 42%, rgba(110, 150, 255, .08));
 }
