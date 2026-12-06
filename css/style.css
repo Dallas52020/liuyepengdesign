@@ -3909,9 +3909,9 @@ html.m-bottom-nav .settings-panel {
     left: 12px !important;
     right: 12px !important;
     width: auto !important;
-    height: min(86svh, 760px) !important;
+    height: min(78svh, 700px) !important;
     top: auto !important;
-    bottom: 0 !important;
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
     border-radius: 26px;
     border-left: 0;
     overflow: hidden;
@@ -4019,7 +4019,7 @@ html.m-bottom-nav .settings-panel {
     overscroll-behavior: contain;
 }
 html.m-bottom-nav .settings-panel .sg-body {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    padding-bottom: 14px;
     overflow-x: hidden !important;
     touch-action: pan-y;
     overscroll-behavior-x: none;
@@ -4223,7 +4223,7 @@ html.m-bottom-nav .m-catsheet {
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: 0;
+    bottom: calc(88px + env(safe-area-inset-bottom));
     z-index: 1400;
     height: auto;
     max-height: min(58svh, 520px);
