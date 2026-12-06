@@ -4011,3 +4011,39 @@ html:not(.m-bottom-nav) .settings-panel .sg-panel {
     --lg-field-glass: rgba(252, 252, 252, var(--card-alpha, .55)) !important;
     --lg-glass: rgba(252, 252, 252, var(--card-alpha, .55)) !important;
 }
+
+/* 「模糊强度」四档统一作用到全站液态玻璃：以 --card-blur 为基准，按各层尺度等比换算 */
+:root { --glass-blur: var(--card-blur, 22px); }
+html.m-bottom-nav .m-botnav,
+html.m-bottom-nav .m-search,
+.lpf-setbtn,
+.lpf-collapse {
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * .15)) saturate(1.95) brightness(1) !important;
+    backdrop-filter: blur(calc(var(--glass-blur) * .15)) saturate(1.95) brightness(1) !important;
+}
+.sb-flyout {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%) !important;
+    backdrop-filter: blur(var(--glass-blur)) saturate(150%) !important;
+}
+.back-top-fab,
+.update-note {
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * .6)) saturate(140%) !important;
+    backdrop-filter: blur(calc(var(--glass-blur) * .6)) saturate(140%) !important;
+}
+.settings-panel {
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(150%) !important;
+    backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(150%) !important;
+}
+/* Glisse 组件读 --lg-blur，同样接到这个基准上 */
+html.m-bottom-nav .m-botnav__host,
+html.m-bottom-nav .m-botnav .lg-tab-bar-glass {
+    --lg-blur: calc(var(--glass-blur) * .2) !important;
+}
+.settings-panel .sg-panel,
+.settings-panel .sg-root {
+    --lg-blur: var(--glass-blur) !important;
+}
+.lpf-panel,
+.lpf-searchbox {
+    --lg-blur: calc(var(--glass-blur) * 2) !important;
+}
