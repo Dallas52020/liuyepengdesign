@@ -11,8 +11,8 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=304">
-    <link rel="stylesheet" href="css/nav-float.css?v=304">
+    <link rel="stylesheet" href="css/style.css?v=305">
+    <link rel="stylesheet" href="css/nav-float.css?v=305">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -494,7 +494,7 @@
 
     <script src="js/changelog.js?v=3"></script>
     <script src="js/nav.js?v=164"></script>
-<script src="js/nav-float.js?v=304"></script>
+<script src="js/nav-float.js?v=305"></script>
     <script src="js/main.js?v=11"></script>
     <script src="js/showcase.js?v=20"></script>
     <script src="js/bg.js?v=8"></script>
@@ -681,5 +681,59 @@
     <feComposite in="rg" in2="oB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rgb" />
   </filter>
 </svg>
+<script>
+/* 搜索：点圆形先微微放大，再展开成胶囊；点空白处收起回圆形 */
+(function () {
+  var box = document.getElementById("mSearch");
+  if (!box) return;
+  window.__mSearchWired = 1;
+  var btn = document.getElementById("mSearchBtn");
+  var input = document.getElementById("mSearchInput");
+  var closeBtn = document.getElementById("mSearchClose");
+  var openTimer = 0;
+
+  function open() {
+    if (box.classList.contains("is-open")) return;
+    clearTimeout(openTimer);
+    box.classList.add("is-pressing");
+    openTimer = setTimeout(function () {
+      box.classList.remove("is-pressing");
+      box.classList.add("is-open");
+      box.setAttribute("data-open", "true");
+      if (btn) btn.setAttribute("aria-expanded", "true");
+      setTimeout(function () { if (input) input.focus(); }, 120);
+    }, 110);
+  }
+
+  function close() {
+    if (!box.classList.contains("is-open") && !box.classList.contains("is-pressing")) return;
+    clearTimeout(openTimer);
+    box.classList.remove("is-pressing", "is-open");
+    box.classList.add("is-closing");
+    box.setAttribute("data-open", "false");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (input) { input.value = ""; input.blur(); }
+    setTimeout(function () { box.classList.remove("is-closing"); }, 300);
+  }
+
+  if (btn) {
+    btn.addEventListener("pointerdown", function () { box.classList.add("is-pressing"); });
+    btn.addEventListener("pointerup", function () { if (!box.classList.contains("is-open")) box.classList.remove("is-pressing"); });
+    btn.addEventListener("pointercancel", function () { box.classList.remove("is-pressing"); });
+    btn.addEventListener("click", function (e) { e.preventDefault(); open(); });
+  }
+  if (closeBtn) closeBtn.addEventListener("click", function (e) { e.preventDefault(); close(); });
+
+  document.addEventListener("pointerdown", function (e) {
+    if (!box.classList.contains("is-open")) return;
+    if (box.contains(e.target)) return;
+    close();
+  }, true);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") close();
+  });
+})();
+</script>
 </body>
 </html>

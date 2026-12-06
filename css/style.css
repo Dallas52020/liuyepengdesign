@@ -3804,6 +3804,18 @@ html.m-bottom-nav.home-v2 .home-v2-view { padding-bottom: calc(88px + env(safe-a
 .m-search.is-open {
     width: calc(100vw - 24px);
 }
+/* 按下时圆形先微微放大，随后再展开成胶囊 */
+.m-search__btn {
+    transition: scale .14s cubic-bezier(.2, .8, .2, 1), opacity .12s linear;
+    transform-origin: center center;
+}
+.m-search.is-pressing .m-search__btn {
+    scale: 1.12;
+}
+.m-search.is-closing {
+    transition: width .3s cubic-bezier(.32, .72, 0, 1), scale .18s ease;
+    scale: .96;
+}
 .m-search__btn {
     display: flex;
     width: 48px;
