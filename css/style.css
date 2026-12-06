@@ -4225,7 +4225,8 @@ html.m-bottom-nav .m-catsheet {
     right: 12px;
     bottom: 0;
     z-index: 1400;
-    height: min(58svh, 520px);
+    height: auto;
+    max-height: min(58svh, 520px);
     display: flex;
     flex-direction: column;
     border-radius: 26px;
