@@ -781,7 +781,7 @@ window.addEventListener('storage', function (e) {
         // 模糊强度：五档分段（--card-blur / --nav-blur），饱和随档位一起走，关档即完全不虚化
         var GLASS_ALPHA_KEY = 'lpf.glass.alpha';
         var GLASS_BLUR_KEY = 'lpf.glass.blur';
-        var BLUR_STEPS = [0, 10, 22, 34];
+        var BLUR_STEPS = [0, 4, 7, 10];
         var glassAlphaEl = document.getElementById('glassAlpha');
         var glassAlphaValEl = document.getElementById('glassAlphaVal');
         var glassBlurEl = document.getElementById('glassBlur');
@@ -798,7 +798,7 @@ window.addEventListener('storage', function (e) {
 
         function applyGlassBlur(px) {
             var val = Number(px);
-            if (isNaN(val)) val = 22;
+            if (isNaN(val)) val = 7;
             var idx = 0;
             var best = Infinity;
             for (var i = 0; i < BLUR_STEPS.length; i++) {
@@ -832,8 +832,8 @@ window.addEventListener('storage', function (e) {
         function readGlassBlur() {
             try {
                 var v = localStorage.getItem(GLASS_BLUR_KEY);
-                return v === null ? 22 : Number(v);
-            } catch (e) { return 22; }
+                return v === null ? 7 : Number(v);
+            } catch (e) { return 7; }
         }
 
         applyGlassAlpha(readGlassAlpha());

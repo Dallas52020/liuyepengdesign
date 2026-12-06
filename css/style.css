@@ -1944,8 +1944,8 @@ body.homepage .wall-card {
        --card-blur / --card-sat 控制：往透明端拖时白底先变薄、模糊同时退到 0，
        卡片才会真正「透出来」而不只是变淡。缺省值等价于原来的 .55 / 22px / 150%。 */
     background: rgba(255, 255, 255, var(--card-alpha, .55));
-    -webkit-backdrop-filter: blur(var(--card-blur, 22px)) saturate(var(--card-sat, 150%));
-    backdrop-filter: blur(var(--card-blur, 22px)) saturate(var(--card-sat, 150%));
+    -webkit-backdrop-filter: blur(var(--card-blur, 7px)) saturate(var(--card-sat, 150%));
+    backdrop-filter: blur(var(--card-blur, 7px)) saturate(var(--card-sat, 150%));
     border: 1px solid rgba(255, 255, 255, .6);
 }
 /* 卡片内正方形辅助框（用户「一系列辅助框」的第 1 个）：距卡片四边各内缩
@@ -4013,7 +4013,7 @@ html:not(.m-bottom-nav) .settings-panel .sg-panel {
 }
 
 /* 「模糊强度」四档统一作用到全站液态玻璃：以 --card-blur 为基准，按各层尺度等比换算 */
-:root { --glass-blur: var(--card-blur, 22px); }
+:root { --glass-blur: var(--card-blur, 7px); }
 html.m-bottom-nav .m-botnav,
 html.m-bottom-nav .m-search,
 .lpf-setbtn,
