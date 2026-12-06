@@ -11,8 +11,8 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=312">
-    <link rel="stylesheet" href="css/nav-float.css?v=312">
+    <link rel="stylesheet" href="css/style.css?v=313">
+    <link rel="stylesheet" href="css/nav-float.css?v=313">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -132,6 +132,8 @@
                     </li>
                 </ul>
             </nav>
+
+
 
             <nav class="sb-group" aria-label="辅助链接">
                 <p class="sb-group-title">页面</p>
@@ -494,8 +496,8 @@
     <script src="js/data.js?v=10"></script>
 
     <script src="js/changelog.js?v=3"></script>
-    <script src="js/nav.js?v=164"></script>
-<script src="js/nav-float.js?v=312"></script>
+    <script src="js/nav.js?v=167"></script>
+<script src="js/nav-float.js?v=313"></script>
     <script src="js/main.js?v=11"></script>
     <script src="js/showcase.js?v=20"></script>
     <script src="js/bg.js?v=8"></script>
@@ -573,6 +575,31 @@
     if (navigator.vibrate) { try { navigator.vibrate(6); } catch (e) {} }
   }
 
+  var catsheet = document.getElementById("mCatsheet");
+  var catsTimer = 0;
+  function openCats() {
+    if (!catsheet || catsheet.classList.contains("is-open")) return;
+    clearTimeout(catsTimer);
+    catsheet.classList.add("is-open");
+    catsheet.setAttribute("aria-hidden", "false");
+  }
+  function closeCats() {
+    if (!catsheet || !catsheet.classList.contains("is-open")) return;
+    catsheet.classList.remove("is-open");
+    catsheet.setAttribute("aria-hidden", "true");
+  }
+  if (catsheet) {
+    var catsClose = document.getElementById("mCatsheetClose");
+    if (catsClose) catsClose.addEventListener("click", function (e) { e.preventDefault(); closeCats(); });
+    document.addEventListener("pointerdown", function (e) {
+      if (!catsheet.classList.contains("is-open")) return;
+      if (catsheet.contains(e.target)) return;
+      if (e.target.closest && e.target.closest("#mBotnav")) return;
+      closeCats();
+    }, true);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCats(); });
+  }
+
   function openSettings() {
     if (window.__lpfLoadSettingsGlass) { try { window.__lpfLoadSettingsGlass(); } catch (e) {} }
     var legacy = document.querySelector(".sb-item[data-nav=\"settings\"] .sb-link");
@@ -598,6 +625,7 @@
       if (moved) { moved = false; return; }
       paint(i, false);
       if (el.getAttribute("data-mock") === "settings") { openSettings(); }
+      if (el.getAttribute("data-mock") === "cats") { openCats(); }
     });
   });
 
@@ -642,7 +670,7 @@
   window.__mBotPaint = paint;
 })();
 </script>
-    <script src="js/tabbar.js?v=10"></script>
+    <script src="js/tabbar.js?v=13"></script>
 <script>
 (function () {
     var host = null;
@@ -736,5 +764,30 @@
   });
 })();
 </script>
+<div class="m-catsheet" id="mCatsheet" aria-hidden="true">
+  <div class="m-catsheet__head">
+    <span class="m-catsheet__title">分类</span>
+    <button type="button" class="m-catsheet__close" id="mCatsheetClose" aria-label="收起分类">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="m-catsheet__body">
+    <div class="m-catsheet__group">
+      <span class="m-catsheet__label">主导航</span>
+      <a class="m-catsheet__row" href="index.html"><span>首页</span></a>
+      <a class="m-catsheet__row" href="category/urban.html"><span>城市｜建筑</span><i>5</i></a>
+      <a class="m-catsheet__row" href="category/retail.html"><span>展示｜美陈</span><i>9</i></a>
+      <a class="m-catsheet__row" href="category/brand.html"><span>品牌｜视觉</span><i>3</i></a>
+      <a class="m-catsheet__row" href="category/research.html"><span>研究｜工作坊</span><i>2</i></a>
+      <a class="m-catsheet__row" href="category/archive.html"><span>档案</span><i>26</i></a>
+    </div>
+    <div class="m-catsheet__group">
+      <span class="m-catsheet__label">页面</span>
+      <a class="m-catsheet__row" href="about.html"><span>关于</span></a>
+      <a class="m-catsheet__row" href="contact.html"><span>联系</span></a>
+      <a class="m-catsheet__row" href="admin.html"><span>后台管理</span></a>
+    </div>
+  </div>
+</div>
 </body>
 </html>

@@ -4217,3 +4217,109 @@ html.m-bottom-nav .m-search.is-open .m-search__lens {
     -webkit-mask-image: linear-gradient(90deg, #000 0, #000 42px, transparent 76px, transparent calc(100% - 76px), #000 calc(100% - 42px), #000 100%);
     mask-image: linear-gradient(90deg, #000 0, #000 42px, transparent 76px, transparent calc(100% - 76px), #000 calc(100% - 42px), #000 100%);
 }
+
+/* ===== 分类抽屉：与设置页同一套升起方式，约半屏 ===== */
+html.m-bottom-nav .m-catsheet {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    z-index: 1400;
+    height: min(58svh, 520px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 26px;
+    overflow: hidden;
+    background: rgba(252, 252, 252, calc(var(--card-alpha, .55) + .45));
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur, 22px) * .8 + 10px)) saturate(1.8) brightness(1.04);
+    backdrop-filter: blur(calc(var(--glass-blur, 22px) * .8 + 10px)) saturate(1.8) brightness(1.04);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 0 0 .5px rgba(0, 0, 0, .07), 0 24px 60px -30px rgba(16, 16, 16, .5);
+    transform: translate3d(0, calc(100% + 120px), 0);
+    transition: transform .38s cubic-bezier(.22, .8, .2, 1);
+    touch-action: pan-y;
+}
+html.m-bottom-nav .m-catsheet.is-open {
+    transform: translate3d(0, 0, 0);
+}
+.m-catsheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 6px;
+    flex: none;
+}
+.m-catsheet__title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--ink, #101010);
+}
+.m-catsheet__close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(16, 16, 16, .06);
+    color: var(--ink, #101010);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.m-catsheet__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 12px calc(20px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+}
+.m-catsheet__group {
+    padding: 6px 0 2px;
+}
+.m-catsheet__label {
+    display: block;
+    padding: 6px 10px 4px;
+    font-size: 10.5px;
+    letter-spacing: .16em;
+    color: rgba(16, 16, 16, .42);
+}
+.m-catsheet__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--ink, #101010);
+    font-size: 14px;
+    text-decoration: none;
+}
+.m-catsheet__row + .m-catsheet__row {
+    margin-top: 2px;
+}
+.m-catsheet__row:active {
+    background: rgba(16, 16, 16, .07);
+}
+.m-catsheet__row i {
+    font-style: normal;
+    font-size: 12.5px;
+    color: rgba(16, 16, 16, .42);
+}
+html.glass-dark .m-catsheet {
+    background: rgba(24, 24, 26, calc(var(--card-alpha, .55) + .45));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 0 .5px rgba(255, 255, 255, .08), 0 24px 60px -30px rgba(0, 0, 0, .6);
+}
+html.glass-dark .m-catsheet__title,
+html.glass-dark .m-catsheet__close,
+html.glass-dark .m-catsheet__row {
+    color: #FFFFFF;
+}
+html.glass-dark .m-catsheet__label,
+html.glass-dark .m-catsheet__row i {
+    color: rgba(255, 255, 255, .5);
+}
+html.glass-dark .m-catsheet__close {
+    background: rgba(255, 255, 255, .12);
+}
