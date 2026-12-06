@@ -4137,46 +4137,11 @@ html.m-bottom-nav .m-botnav__host .m-tabwrap.is-releasing .lg-tab-lens {
     transition: opacity .28s cubic-bezier(.22, .8, .2, 1), scale .32s cubic-bezier(.22, .8, .2, 1) !important;
 }
 
-/* 色散（真实采样）：三层各自用不同偏移重采样背景，再按 R/G/B 通道相乘合成，颜色全部来自镜片下方的真实内容 */
+/* 色散：直接用 backdrop-filter 走 SVG 滤镜，把背景按 R/G/B 三通道各偏移一点再合回去，颜色全部来自下方真实内容 */
 html.m-bottom-nav .m-botnav__host .lg-tab-lens {
     overflow: hidden;
-    isolation: isolate;
 }
-html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity .16s linear;
-    z-index: 2;
-    mix-blend-mode: normal;
-}
-html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp > i {
-    position: absolute;
-    inset: -18%;
-    border-radius: 999px;
-    backdrop-filter: blur(.6px) saturate(1.25);
-    -webkit-backdrop-filter: blur(.6px) saturate(1.25);
-    mix-blend-mode: screen;
-    will-change: transform;
-}
-/* 红通道：向右多采一点 */
-html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp > i:nth-child(1) {
-    background: #ff0000;
-    transform: translateX(1.6px) scaleX(1.015);
-}
-/* 绿通道：居中参考 */
-html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp > i:nth-child(2) {
-    background: #00ff00;
-    transform: none;
-}
-/* 蓝通道：向左多采一点 */
-html.m-bottom-nav .m-botnav__host .lg-tab-lens .lpf-disp > i:nth-child(3) {
-    background: #0000ff;
-    transform: translateX(-1.6px) scaleX(.985);
-}
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens .lpf-disp {
-    opacity: 1;
+html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens {
+    backdrop-filter: blur(.45px) saturate(1.35) url("#lpf-chroma") !important;
+    -webkit-backdrop-filter: blur(.45px) saturate(1.35) url("#lpf-chroma") !important;
 }

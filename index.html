@@ -11,8 +11,8 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=302">
-    <link rel="stylesheet" href="css/nav-float.css?v=302">
+    <link rel="stylesheet" href="css/style.css?v=303">
+    <link rel="stylesheet" href="css/nav-float.css?v=303">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -494,7 +494,7 @@
 
     <script src="js/changelog.js?v=3"></script>
     <script src="js/nav.js?v=164"></script>
-<script src="js/nav-float.js?v=302"></script>
+<script src="js/nav-float.js?v=303"></script>
     <script src="js/main.js?v=11"></script>
     <script src="js/showcase.js?v=20"></script>
     <script src="js/bg.js?v=8"></script>
@@ -670,5 +670,16 @@
     document.addEventListener("pointerleave", function () { press(false); }, true);
 })();
 </script>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <filter id="lpf-chroma" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chR" />
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chG" />
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chB" />
+    <feOffset in="chR" dx="1.4" dy="0" result="oR" />
+    <feOffset in="chB" dx="-1.4" dy="0" result="oB" />
+    <feComposite in="oR" in2="chG" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
+    <feComposite in="rg" in2="oB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rgb" />
+  </filter>
+</svg>
 </body>
 </html>
