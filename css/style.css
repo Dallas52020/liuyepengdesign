@@ -4107,38 +4107,3 @@ html.m-bottom-nav .m-botnav__host .lg-segmented .lg-tab-lens {
 html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented .lg-tab-lens {
     background-color: rgba(255, 255, 255, .18) !important;
 }
-
-/* 按下：白滑块消失，换成液态玻璃并放大（React 侧 .is-pressed，兼容 data-pressed / :active） */
-html.m-bottom-nav .m-botnav__host .lg-segmented-thumb {
-    opacity: 1 !important;
-    transition: opacity .1s linear;
-}
-html.m-bottom-nav .m-botnav__host .lg-segmented .lg-tab-lens {
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, .60) !important;
-    opacity: 0;
-    box-shadow: 0 2px 6px rgba(16, 16, 16, .08);
-    transition: opacity .12s linear, scale .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
-}
-html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented .lg-tab-lens {
-    background-color: rgba(255, 255, 255, .18) !important;
-}
-html.m-bottom-nav .m-botnav__host .m-tabwrap {
-    display: contents;
-}
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-pressed .lg-segmented-thumb,
-html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-segmented-thumb,
-html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-segmented-thumb {
-    opacity: 0 !important;
-}
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-pressed .lg-tab-lens,
-html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-tab-lens,
-html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-tab-lens {
-    opacity: 1;
-    scale: 1.14;
-    box-shadow: 0 0 0 7px rgba(255, 255, 255, .34), 0 10px 22px -10px rgba(16, 16, 16, .40);
-}
-html.glass-dark .m-bottom-nav .m-botnav__host .m-tabwrap.is-pressed .lg-tab-lens,
-html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-tab-lens {
-    box-shadow: 0 0 0 7px rgba(255, 255, 255, .16), 0 10px 22px -10px rgba(0, 0, 0, .55);
-}
