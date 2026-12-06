@@ -4047,3 +4047,47 @@ html.m-bottom-nav .m-botnav .lg-tab-bar-glass {
 .lpf-searchbox {
     --lg-blur: calc(var(--glass-blur) * 2) !important;
 }
+
+/* 深色玻璃：作用到全站液态玻璃（导航条、搜索、设置钮、回到顶部、提示卡、设置面板） */
+html.glass-dark .m-botnav .lg-segmented {
+    --lg-tab-selected: #FFFFFF;
+    --lg-foreground: #FFFFFF;
+    --lg-segment-label: rgba(255, 255, 255, .58);
+    --lg-segment-track: rgba(255, 255, 255, .14);
+    --lg-segment-thumb: rgba(255, 255, 255, .22);
+    --lg-segment-lens: transparent;
+    --lg-glass: rgba(38, 38, 40, var(--card-alpha, .55));
+    --lg-field-glass: rgba(38, 38, 40, var(--card-alpha, .55));
+}
+html.glass-dark .lpf-setbtn,
+html.glass-dark .lpf-collapse,
+html.glass-dark .m-search,
+html.glass-dark .back-top-fab {
+    --lg-glass: rgba(38, 38, 40, var(--card-alpha, .55)) !important;
+    --lg-field-glass: rgba(38, 38, 40, var(--card-alpha, .55)) !important;
+    --lg-field-glass-active: rgba(58, 58, 62, calc(var(--card-alpha, .55) * 1.3)) !important;
+    --lg-foreground: #FFFFFF !important;
+    color: #FFFFFF;
+}
+html.glass-dark .m-search { background: rgba(38, 38, 40, var(--card-alpha, .55)); }
+html.glass-dark .m-search__input { color: #FFFFFF; }
+html.glass-dark .m-search__input::placeholder { color: rgba(255, 255, 255, .56); }
+html.glass-dark .m-search__btn { color: #FFFFFF; }
+html.glass-dark .back-top-fab { background: rgba(38, 38, 40, var(--card-alpha, .55)); }
+html.glass-dark .back-top-fab svg { stroke: #FFFFFF; }
+html.glass-dark .settings-panel {
+    background: rgba(24, 24, 26, calc(var(--card-alpha, .55) + .32));
+    border-left-color: rgba(255, 255, 255, .10);
+}
+html.glass-dark .settings-panel .sg-panel,
+html.glass-dark .settings-panel .sg-root {
+    --lg-glass: rgba(38, 38, 40, calc(var(--card-alpha, .55) * 1.15));
+    --lg-field-glass: rgba(38, 38, 40, calc(var(--card-alpha, .55) * 1.15));
+    --lg-segment-track: rgba(255, 255, 255, .14);
+    --lg-segment-thumb: rgba(255, 255, 255, .22);
+    --lg-segment-label: rgba(255, 255, 255, .58);
+    --lg-tab-selected: #FFFFFF;
+    --lg-foreground: #FFFFFF;
+    color: #FFFFFF;
+}
+html.glass-dark .sb-flyout { background: rgba(28, 28, 30, .90); border-color: rgba(255, 255, 255, .10); }
