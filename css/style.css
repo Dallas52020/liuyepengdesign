@@ -3960,12 +3960,12 @@ html.m-bottom-nav .m-botnav__host .m-tab-face i { font-style: normal; }
 
 /* 导航整体加高 50%：图标与文字同步放大 */
 html.m-bottom-nav .m-botnav__host .m-tab-face {
-    font-size: 14px;
-    gap: 5px;
+    font-size: 10.5px;
+    gap: 4px;
 }
 html.m-bottom-nav .m-botnav__host .m-tab-face svg {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
 }
 
 /* 设置页只允许上下滑动：关掉横向滚动与横向手势 */
