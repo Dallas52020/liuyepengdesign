@@ -11,8 +11,8 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=285">
-    <link rel="stylesheet" href="css/nav-float.css?v=285">
+    <link rel="stylesheet" href="css/style.css?v=286">
+    <link rel="stylesheet" href="css/nav-float.css?v=286">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -494,7 +494,7 @@
 
     <script src="js/changelog.js?v=3"></script>
     <script src="js/nav.js?v=164"></script>
-<script src="js/nav-float.js?v=285"></script>
+<script src="js/nav-float.js?v=286"></script>
     <script src="js/main.js?v=11"></script>
     <script src="js/showcase.js?v=20"></script>
     <script src="js/bg.js?v=8"></script>
@@ -642,5 +642,27 @@
 })();
 </script>
     <script src="js/tabbar.js?v=5"></script>
+<script>
+(function () {
+    var host = null;
+    function seg() {
+        host = host || document.getElementById("mBotnav");
+        return host ? host.querySelector(".lg-segmented") : null;
+    }
+    function press(on) {
+        var el = seg();
+        if (!el) return;
+        if (on) el.setAttribute("data-pressed", "1");
+        else el.removeAttribute("data-pressed");
+    }
+    document.addEventListener("pointerdown", function (e) {
+        if (e.target.closest(".m-botnav")) press(true);
+    }, true);
+    ["pointerup", "pointercancel"].forEach(function (t) {
+        document.addEventListener(t, function () { press(false); }, true);
+    });
+    document.addEventListener("pointerleave", function () { press(false); }, true);
+})();
+</script>
 </body>
 </html>

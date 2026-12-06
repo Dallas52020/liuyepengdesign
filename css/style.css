@@ -4091,3 +4091,16 @@ html.glass-dark .settings-panel .sg-root {
     color: #FFFFFF;
 }
 html.glass-dark .sb-flyout { background: rgba(28, 28, 30, .90); border-color: rgba(255, 255, 255, .10); }
+
+/* 底部导航：手指按住滑块时微微放大（scale 与定位用的 transform 互不干扰） */
+html.m-bottom-nav .m-botnav__host .lg-segmented-thumb {
+    transition: scale .15s cubic-bezier(.2, .8, .2, 1), background-color .18s linear;
+}
+html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-segmented-thumb,
+html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-segmented-thumb {
+    scale: 1.06;
+}
+html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-tab,
+html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-tab[data-selected] {
+    transition: opacity .12s linear;
+}
