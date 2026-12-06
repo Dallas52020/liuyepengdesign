@@ -3973,7 +3973,7 @@ html.m-bottom-nav .m-botnav__host {
     display: block;
 }
 html.m-bottom-nav .m-botnav__host .lg-segmented {
-    --lg-tab-width: calc((100vw - 24px) / 4);
+    --lg-tab-width: calc((100vw - 24px) / 5);
     --lg-lens-grow-x: 0px;
     --lg-lens-grow-y: 0px;
     --lg-glass: transparent;
