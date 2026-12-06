@@ -3282,6 +3282,45 @@ html[data-bg="paper"] #asciiCanvas,
 html[data-bg="warm"] #asciiCanvas,
 html[data-bg="grid"] #asciiCanvas,
 html[data-bg="glow"] #asciiCanvas { display: none !important; }
+/* 手机端背景预设补齐：① 纯色/网格/柔光同时画在 body 上（html 底色会被 body 盖住）
+   ② iOS 不支持 background-attachment: fixed，改成 scroll 才能在手机上真正显示
+   ③ 海报版（home-v2）之前整体隐藏了 asciiCanvas 与字符云 iframe，导致云雾/字符云无效 */
+html[data-bg="warm"] body { background: #F6F2EA; }
+html[data-bg="grid"] body {
+    background-color: #FFFFFF;
+    background-image: linear-gradient(rgba(16, 16, 16, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 16, 16, .055) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+html[data-bg="glow"] body {
+    background: #FFFFFF radial-gradient(120% 90% at 50% 0%, #FFFFFF 0%, #F2EFE8 58%, #E6E2D9 100%) no-repeat;
+}
+@media (max-width: 1000px) {
+    html[data-bg="crease"], html[data-bg="crease"] body,
+    html[data-bg="papergrain"], html[data-bg="papergrain"] body,
+    html[data-bg="linen"], html[data-bg="linen"] body,
+    html[data-bg="bloom"], html[data-bg="bloom"] body,
+    html[data-bg="mist"], html[data-bg="mist"] body,
+    html[data-bg="hills"], html[data-bg="hills"] body {
+        background-attachment: scroll !important;
+        background-size: cover !important;
+        background-position: center top !important;
+    }
+}
+html.home-v2[data-bg="ascii"] #asciiCanvas {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 0 !important;
+    pointer-events: none;
+}
+html.home-v2[data-bg="cloud"] .bg-cloud-frame {
+    display: block !important;
+    z-index: 0 !important;
+}
+html.home-v2 .home-v2-view { background: transparent; }
+
 
 /* 设置面板：数值型滑块行（目前只有「卡片透明度」）。
    轨道细、拇指小圆点，右侧百分比读数固定宽度避免数字跳动。 */
