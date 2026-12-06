@@ -4191,36 +4191,14 @@ html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens {
     -webkit-backdrop-filter: blur(.45px) saturate(1.35) url("#lpf-chroma") !important;
 }
 
-/* ===== 搜索：液态玻璃（最高优先级，覆盖前面按尺度换算的模糊） ===== */
+/* ===== 搜索：直接复用底部导航那套 Glisse 玻璃（同一折射滤镜、同一透明度与阴影） ===== */
 html.m-bottom-nav .m-search.m-search {
-    background: rgba(252, 252, 252, calc(var(--card-alpha, .55) * .55));
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur, 22px) * .9 + 6px)) saturate(2.1) brightness(1.08) !important;
-    backdrop-filter: blur(calc(var(--glass-blur, 22px) * .9 + 6px)) saturate(2.1) brightness(1.08) !important;
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 4px 12px rgba(0, 0, 0, .03), inset 0 -8px 14px -10px rgba(16, 16, 16, .18), 0 0 0 .5px rgba(0, 0, 0, .07), 0 1px 2px rgba(16, 16, 16, .06), 0 20px 44px -26px rgba(16, 16, 16, .45);
-}
-html.m-bottom-nav .m-search.m-search::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(120% 68% at 50% -22%, rgba(255, 255, 255, .92), rgba(255, 255, 255, 0) 62%);
-}
-html.m-bottom-nav .m-search.m-search::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 46%;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(0deg, rgba(16, 16, 16, .07), rgba(16, 16, 16, 0));
+    background: rgba(252, 252, 252, var(--card-alpha, .55));
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur, 22px) * .2)) url("#glisse-backdrop-0") brightness(1.1) saturate(1.7) !important;
+    backdrop-filter: blur(calc(var(--glass-blur, 22px) * .2)) url("#glisse-backdrop-0") brightness(1.1) saturate(1.7) !important;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0), 0 0 0 .5px rgba(0, 0, 0, .2), 1.5px 0 0 -.5px rgba(0, 0, 0, .2), -1.5px 0 0 -.5px rgba(0, 0, 0, .2), 0 1px 3px rgba(0, 0, 0, 0);
 }
 html.m-bottom-nav .m-search.m-search.is-pressing {
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur, 22px) * 1.1 + 7px)) saturate(2.3) brightness(1.14) !important;
-    backdrop-filter: blur(calc(var(--glass-blur, 22px) * 1.1 + 7px)) saturate(2.3) brightness(1.14) !important;
-}
-html.m-bottom-nav .m-search.m-search.is-open {
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 4px 12px rgba(0, 0, 0, .03), inset 0 -10px 16px -12px rgba(16, 16, 16, .16), 0 0 0 .5px rgba(0, 0, 0, .07), 0 1px 2px rgba(16, 16, 16, .06), 0 22px 48px -26px rgba(16, 16, 16, .45);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur, 22px) * .2)) url("#glisse-backdrop-0") brightness(1.1) saturate(1.7) !important;
+    backdrop-filter: blur(calc(var(--glass-blur, 22px) * .2)) url("#glisse-backdrop-0") brightness(1.1) saturate(1.7) !important;
 }
