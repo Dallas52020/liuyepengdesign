@@ -3901,7 +3901,7 @@ html.m-bottom-nav .m-search.is-pressing {
 html.m-bottom-nav .m-search.is-open {
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 4px 12px rgba(0, 0, 0, .03), inset 0 -10px 16px -12px rgba(16, 16, 16, .16), 0 0 0 .5px rgba(0, 0, 0, .07), 0 1px 2px rgba(16, 16, 16, .06), 0 22px 48px -26px rgba(16, 16, 16, .45);
 }
-html.m-bottom-nav.home-v2 .m-search { display: block; }
+html.m-bottom-nav .m-search { display: block; }
 html.m-bottom-nav.home-v2 .pv-head { padding-left: 50px; }
 
 /* 手机端底部导航模式下，设置面板按整屏宽度收，底部导航条之上 */
@@ -4356,3 +4356,11 @@ html.m-bottom-nav.glass-dark .m-setfab {
 }
 /* 海报顶部右侧的 PARALAB STUDIO 标签给圆钮让位 */
 html.m-bottom-nav.home-v2 .pv-head { padding-right: 58px; }
+
+/* 手机端底部导航：子页让位与旧入口隐藏 */
+html.m-bottom-nav body.subpage {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+html.m-bottom-nav .sb-menu-btn {
+    display: none !important;
+}
