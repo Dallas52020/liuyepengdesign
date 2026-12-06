@@ -4092,37 +4092,32 @@ html.glass-dark .settings-panel .sg-root {
 }
 html.glass-dark .sb-flyout { background: rgba(28, 28, 30, .90); border-color: rgba(255, 255, 255, .10); }
 
-/* 底部导航：手指按住滑块时微微放大（scale 与定位用的 transform 互不干扰） */
-html.m-bottom-nav .m-botnav__host .lg-segmented-thumb {
-    transition: scale .15s cubic-bezier(.2, .8, .2, 1), background-color .18s linear;
+/* 底部导航滑块：只保留那一层可折射的液态玻璃（lens），并按压缩放 */
+html.m-bottom-nav .m-botnav__host .lg-segmented {
+    --lg-segment-thumb: transparent;
+    --lg-segment-lens: rgba(255, 255, 255, .58);
 }
-html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-segmented-thumb,
-html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-segmented-thumb {
-    scale: 1.14;
-    filter: brightness(1.08) saturate(1.05);
-    box-shadow: 0 6px 16px -6px rgba(16, 16, 16, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
+html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented {
+    --lg-segment-lens: rgba(255, 255, 255, .16);
 }
-html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-tab,
-html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-tab[data-selected] {
-    transition: opacity .12s linear;
-}
-
-/* Safari 下 thumb 会被 data-lifted 隐掉（镜片依赖 SVG backdrop-filter，Safari 不支持），这里强制保留并给出可见的按下反馈 */
-html.m-bottom-nav .m-botnav__host .lg-segmented[data-lifted] .lg-segmented-thumb {
-    opacity: 1 !important;
+html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented .lg-tab-lens {
+    background-color: rgba(255, 255, 255, .16) !important;
 }
 html.m-bottom-nav .m-botnav__host .lg-segmented-thumb {
-    transition: scale .16s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease, filter .18s ease, opacity .1s linear;
+    opacity: 0 !important;
 }
-html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-segmented-thumb,
-html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-segmented-thumb,
-html.m-bottom-nav .m-botnav__host .lg-segmented[data-lifted] .lg-segmented-thumb {
+html.m-bottom-nav .m-botnav__host .lg-segmented .lg-tab-lens {
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, .58) !important;
+    box-shadow: 0 2px 6px rgba(16, 16, 16, .10), 0 0 0 .5px rgba(16, 16, 16, .06);
+    transition: scale .16s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
+}
+html.m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-tab-lens,
+html.m-bottom-nav .m-botnav__host .lg-segmented:active .lg-tab-lens {
     scale: 1.14;
-    filter: brightness(1.12) saturate(1.05);
-    box-shadow: 0 0 0 7px rgba(255, 255, 255, .34), 0 10px 22px -10px rgba(16, 16, 16, .45);
+    box-shadow: 0 0 0 7px rgba(255, 255, 255, .30), 0 10px 22px -10px rgba(16, 16, 16, .40);
 }
-html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-segmented-thumb,
-html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented:active .lg-segmented-thumb,
-html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented[data-lifted] .lg-segmented-thumb {
-    box-shadow: 0 0 0 7px rgba(255, 255, 255, .18), 0 10px 22px -10px rgba(0, 0, 0, .55);
+html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented[data-pressed] .lg-tab-lens,
+html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented:active .lg-tab-lens {
+    box-shadow: 0 0 0 7px rgba(255, 255, 255, .14), 0 10px 22px -10px rgba(0, 0, 0, .55);
 }
