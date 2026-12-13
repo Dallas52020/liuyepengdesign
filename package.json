@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-development",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix components/float-nav-glass --include=dev --no-audit --no-fund && npm ci --prefix components/glisse-demo --include=dev --no-audit --no-fund",
+    "check": "node components/build.mjs --check",
+    "build": "node components/build.mjs && node portfolio/build-pages.js && node portfolio/_sync.mjs",
+    "test": "node --test portfolio/_sync.test.mjs portfolio/_pub.test.mjs",
+    "smoke": "node components/float-nav-glass/smoke-runtime.cjs && node components/glisse-demo/smoke-settings.cjs"
+  }
+}
