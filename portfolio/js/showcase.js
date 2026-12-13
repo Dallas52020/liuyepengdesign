@@ -94,7 +94,8 @@
             /* 图片容器：横向辅助线锚定在图片最下沿往下 100px，不随卡片在网格/层叠里的垂直位置漂移 */
             '<span class="work-card__thumbwrap">' +
             '<span class="work-card__thumb">' +
-            '<img data-ph data-label="' + esc(w.title) + ' 缩略图" src="images/projects/card/' + esc(w.slug) + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'images/projects/' + esc(w.slug) + '.jpg\'">' +
+            (window.ALBUMS[w.slug] ? '<img src="' + esc(window.ALBUMS[w.slug][0].thumb) + '" alt="" loading="lazy" decoding="async">' :
+            '<span class="type-cover"><b>' + String(works.indexOf(w)+1).padStart(2,'0') + '</b><span>' + esc(w.loc || c.label) + '</span></span>') +
             '</span>' +
             '<span class="work-card__guideline" aria-hidden="true"></span>' +
             /* 标题两行（大标题 W7 + 小标题 W4）移出被 --fit 缩放的文字块，放进图片容器
@@ -722,9 +723,7 @@
             '<span class="modal__cat">' + esc(c.label || '') + '</span>' +
             '<h2 class="modal__title" id="modalTitle">' + esc(w.title) + '</h2>' +
             '<p class="modal__meta"><span>' + esc(w.loc || '—') + '</span>' + statusBadge(w.status) + '</p>' +
-            '<figure class="modal__figure">' +
-            '<img data-ph data-label="' + esc(w.title) + ' 主图" src="images/projects/' + esc(w.slug) + '.jpg" alt="">' +
-            '</figure>' +
+            (window.ALBUMS[w.slug] ? '<figure class="modal__figure"><img src="' + esc(window.ALBUMS[w.slug][0].src) + '" alt=""></figure>' : '') +
             '<p class="modal__tagline">' + esc(w.tagline || '') + '</p>' +
             '<p class="modal__desc">' + esc(w.desc || '项目详细介绍与案例资料正在整理中。') + '</p>' +
             (w.features && w.features.length

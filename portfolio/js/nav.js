@@ -1,3 +1,16 @@
+/* 静态站由访客确认发送邮件，编辑服务器使用原有反馈 API。 */
+window.portfolioFeedback = {
+    local: !!document.querySelector('meta[name="local-feedback"]'),
+    email: 'dallasliu2000@icloud.com',
+    draft: function(type, text, contact) {
+        var title = {bug:'问题报告',idea:'建议',other:'其他'}[type] || '意见反馈';
+        var body = text + (contact ? '\n\n联系方式：' + contact : '') + '\n\n页面：' + location.pathname;
+        var link = 'mailto:' + this.email + '?subject=' + encodeURIComponent('作品集反馈 · ' + title) + '&body=' + encodeURIComponent(body);
+        if (link.length > 1900) return '内容较长，请复制后发至 ' + this.email;
+        location.href = link;
+        return '请在邮件应用中确认发送。若未打开，请复制内容发至 ' + this.email;
+    }
+};
 /* ============================================================
    全站导航：左侧边栏（原顶栏 + 页脚整合）
    ------------------------------------------------------------
@@ -1014,7 +1027,7 @@ window.addEventListener('storage', function (e) {
             var okEl = document.getElementById('fbOk');
             var submitBtn = document.getElementById('fbSubmit');
             if (!entry || !panel) return;
-
+            if (!window.portfolioFeedback.local && submitBtn) submitBtn.textContent = '打开邮件草稿';
             var bodyEl = settingsPanel.querySelector('.settings-body');
 
             function fbShow(on) {
@@ -1062,6 +1075,12 @@ window.addEventListener('storage', function (e) {
                     page: location.pathname,
                     ua: navigator.userAgent
                 };
+                if (!window.portfolioFeedback.local) {
+                    var message = window.portfolioFeedback.draft(payload.type, text, payload.contact);
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '打开邮件草稿'; }
+                    if (okEl) { okEl.hidden = false; okEl.textContent = message; }
+                    return;
+                }
                 fetch('/api/feedback', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },

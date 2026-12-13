@@ -303,6 +303,9 @@ function serveStatic(urlPath, res) {
       'Content-Type': MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
       'Cache-Control': 'no-store',
     });
+    if (path.extname(filePath)==='.html') {
+      return res.end(buf.toString('utf8').replace('<head>', '<head><meta name="local-feedback" content="enabled">'));
+    }
     res.end(buf);
   });
 }

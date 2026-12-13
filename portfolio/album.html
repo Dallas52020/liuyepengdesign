@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>图集 · 刘业鹏作品集</title>
     <meta name="description" content="作品图集：一张张连着看，左右翻页，可看原始尺寸。">
-    <link rel="stylesheet" href="css/style.css?v=323">
+    <link rel="stylesheet" href="css/style.css?v=324">
 </head>
 <body class="album-page">
     <header class="album-bar">
@@ -34,14 +34,17 @@
     <p class="album-empty" id="albumEmpty" hidden>这个作品还没有图集。<a href="index.html">回到首页</a></p>
 
     <script src="js/data.js?v=11"></script>
-    <script src="js/albums.js?v=1"></script>
+    <script src="js/albums.js?v=2"></script>
     <script>
     (function () {
         var params = new URLSearchParams(location.search);
         var slug = params.get('slug') || '';
         var works = (window.SITE_WORKS || []).slice();
         var work = works.filter(function (w) { return w.slug === slug; })[0];
-        var list = (window.ALBUMS || {})[slug] || [];
+        var studioWork = (window.STUDIO_WORKS || []).find(function(item){return item.slug===slug;});
+        var fromStudio = studioWork && (!work || params.get('from') === 'studio');
+        if (fromStudio) work = studioWork;
+        var list = work && Array.isArray(window.ALBUMS[slug]) ? window.ALBUMS[slug] : [];
 
         var elImg = document.getElementById('albumImage');
         var elCap = document.getElementById('albumCaption');
@@ -59,7 +62,7 @@
             elTitle.textContent = work.title || '图集';
             elSub.textContent = work.loc || '';
             document.title = (work.title || '图集') + ' · 图集';
-            elBack.href = 'project/' + encodeURIComponent(slug) + '.html';
+            elBack.href = fromStudio ? 'studio/index.html' : 'project/' + encodeURIComponent(slug) + '.html';
         }
 
         if (!list.length) {
@@ -70,6 +73,9 @@
             return;
         }
 
+        if (list.length === 1) {
+            btnPrev.hidden = btnNext.hidden = elStrip.hidden = true;
+        }
         var idx = 0;
         function fromHash() {
             var m = /i=(\d+)/.exec(location.hash || '');

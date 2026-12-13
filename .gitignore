@@ -18,7 +18,8 @@ _gh*
 .DS_Store
 Thumbs.db
 
-/portfolio/studio/
+/portfolio/studio/*
+!/portfolio/studio/index.html
 /portfolio/*.md
 /portfolio/_version.cjs
 /portfolio/.sync-work/

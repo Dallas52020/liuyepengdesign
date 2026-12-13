@@ -16,16 +16,18 @@ const ICO = require('./js/sb-icons.cjs');
 const ROOT = __dirname;
 const BRAND = '刘业鹏';
 const BRAND_EN = 'Portfolio';
-const CSS_V = 323, DATA_V = 11, NAV_V = 174, SITE_V = 2, BG_V = 8, SHOW_V = 20, ASCII_V = 11, ALBUM_V = 1, CHANGELOG_V = 3;   // 改动对应文件时各自 +1
+const CSS_V = 324, DATA_V = 11, NAV_V = 175, SITE_V = 2, BG_V = 8, SHOW_V = 21, ASCII_V = 11, ALBUM_V = 2, CHANGELOG_V = 3;   // 改动对应文件时各自 +1
 const UPDATE_V = 2;
 
 /* ---------- 相册清单（自动生成 js/albums.js） ----------
    规则：优先读 images/album/<slug>/ 下的图片（按文件名排序）；
         没有专属图时回退到 images/projects/<slug>.jpg 与 <slug>-1..4.jpg。
    往后只要把照片丢进 images/album/<slug>/，重建即可出现在相册里。 */
+const studio = require('./studio-projects.json');
 function buildAlbums() {
     const out = {};
-    works.forEach((w) => {
+    const albumWorks = works.concat(studio.filter(item=>!works.some(w=>w.slug===item.slug)));
+    albumWorks.forEach((w) => {
         const list = [];
         const dir = path.join(ROOT, 'images', 'album', w.slug);
         if (fs.existsSync(dir)) {
@@ -33,7 +35,7 @@ function buildAlbums() {
                 .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
                 .sort()
                 .forEach((f) => {
-                    list.push({ src: 'images/album/' + w.slug + '/' + f, caption: w.title, credit: '刘业鹏' });
+                    list.push({ src: 'images/album/' + w.slug + '/' + encodeURIComponent(f), caption: w.title, credit: studio.some(item=>item.slug===w.slug) ? 'PARALAB Studio' : '刘业鹏' });
                 });
         }
         if (!list.length) {
@@ -48,12 +50,19 @@ function buildAlbums() {
                 }
             });
         }
-        if (list.length) out[w.slug] = list;
+        if (list.length) {
+            const card = 'images/projects/card/' + w.slug + '.jpg';
+            list[0].thumb = fs.existsSync(path.join(ROOT, card)) ? card : list[0].src;
+            out[w.slug] = list;
+        }
     });
+    for (const item of studio) {
+        if (!out[item.slug]?.length) throw Error('Studio 图集缺失 '+item.slug);
+    }
     const js = '/* 自动生成：build-pages.js 扫描 images/album/<slug>/ 与 images/projects/<slug>*.jpg 生成，勿手改 */\n' +
         'const ALBUMS = ' + JSON.stringify(out, null, 2) + ';\n' +
         "if (typeof module !== 'undefined' && module.exports) module.exports = { albums: ALBUMS };\n" +
-        "if (typeof window !== 'undefined') { window.ALBUMS = ALBUMS; }\n";
+        "if (typeof window !== 'undefined') { window.ALBUMS = ALBUMS; window.STUDIO_WORKS = " + JSON.stringify(studio) + "; }\n";
     fs.writeFileSync(path.join(ROOT, 'js', 'albums.js'), js, 'utf8');
     return out;
 }
@@ -309,7 +318,7 @@ ${catItems}
             <div class="sb-foot">
                 <p class="sb-group-title">联系</p>
                 <ul class="sb-contact">
-                    <li><a href="mailto:hello@example.com">hello@example.com</a></li>
+                    <li><a href="mailto:dallasliu2000@icloud.com">dallasliu2000@icloud.com</a></li>
                     <li><span>微信 liuyepeng_design</span></li>
                     <li><span>中国 · 北京 · 接受远程协作</span></li>
                 </ul>
@@ -534,13 +543,10 @@ function buildCategory(catKey, cat) {
         const tags = (w.tags || []).map((t) => `<span class="wc-tag">${esc(t)}</span>`).join('');
         const main = w.mainTitle || w.title;
         const sub = w.subTitle ? `<span class="work-card__subtitle">${esc(w.subTitle)}</span>` : '';
-        const cardFile = path.join(ROOT, 'images/projects/card', w.slug + '.jpg');
-        const fullFile = path.join(ROOT, 'images/projects', w.slug + '.jpg');
-        const thumb = fs.existsSync(cardFile)
-            ? `<img src="../images/projects/card/${attr(w.slug)}.jpg" alt="${attr(w.title)}" loading="lazy" decoding="async">`
-            : fs.existsSync(fullFile)
-                ? `<img src="../images/projects/${attr(w.slug)}.jpg" alt="${attr(w.title)}" loading="lazy" decoding="async">`
-                : `<span class="ph">封面待补</span>`;
+        const photo = ALBUMS[w.slug]?.[0];
+        const thumb = photo
+            ? `<img src="../${attr(photo.thumb)}" alt="${attr(w.title)}" loading="lazy" decoding="async">`
+            : `<span class="type-cover"><b>${String(works.indexOf(w)+1).padStart(2,'0')}</b><span>${esc(w.loc || cat.label)}</span></span>`;
         return `        <a class="work-card cat-work" href="../project/${attr(w.slug)}.html">
             <span class="work-card__thumb">${thumb}</span>
             <span class="work-card__body">
@@ -740,9 +746,9 @@ function buildProject(w) {
     const next = list[(i + 1) % n];
     const statusText = w.status || '状态未注明';
     const descText = w.desc || '项目详细介绍与案例资料正在整理中。';
-    const albumCount = (ALBUMS[w.slug] || []).length;
-    const gallery = [1, 2, 3, 4].map((k) =>
-        `                <figure><img data-ph data-label="${attr(w.title)} 图 ${k}" src="../images/projects/${attr(w.slug)}-${k}.jpg" alt="${attr(w.title)} 图 ${k}"></figure>`).join('\n');
+    const photos = ALBUMS[w.slug] || [];
+    const imageLink = (item,i) => `<a class="project-hero-link" href="../album.html?slug=${attr(w.slug)}#i=${i}" aria-label="查看${attr(w.title)}的第${i+1}张图片"><img src="../${attr(item.src)}" alt="${attr(item.caption)}" ${i?'loading="lazy"':''}></a>`;
+    const gallery = photos.slice(1).map((item,i)=>`<figure>${imageLink(item,i+1)}</figure>`).join('\n');
     return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -778,17 +784,12 @@ ${breadcrumb([
                 ${statusBadge(w.status)}
             </div>
         </header>
-        <figure class="project-hero"${albumCount ? ' data-album="1"' : ''}>
-            ${albumCount
-                ? '<a class="project-hero-link" href="../album.html?slug=' + attr(w.slug) + '" aria-label="查看' + attr(w.title) + '的图集"><img data-ph data-label="' + attr(w.title) + ' 主图" src="../images/projects/' + attr(w.slug) + '.jpg" alt="' + attr(w.title) + '"></a>'
-                : '<img data-ph data-label="' + attr(w.title) + ' 主图" src="../images/projects/' + attr(w.slug) + '.jpg" alt="' + attr(w.title) + '">'}
-        </figure>
+        ${photos.length ? `<figure class="project-hero" data-album="1">${imageLink(photos[0],0)}</figure>` : ''}
         <div class="project-body">
             <div>
                 <p class="project-desc">${esc(descText)}</p>
-                <section class="project-gallery" aria-label="项目图集">
-${gallery}
-                </section>
+                ${gallery ? `<section class="project-gallery" aria-label="项目图集">${gallery}</section>` : ''}
+                ${w.features?.length ? `<ul class="project-features">${w.features.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>` : ''}
             </div>
             <aside class="project-info">
                 <h2>项目资料</h2>
@@ -798,8 +799,7 @@ ${gallery}
                     <dt>项目地点</dt><dd>${esc(w.loc || '—')}</dd>
                     <dt>项目状态</dt><dd>${esc(statusText)}</dd>
                 </dl>
-                <h2>案例说明</h2>
-                <p>${esc(descText)}</p>
+
             </aside>
         </div>
         <nav class="project-nav" aria-label="项目切换">
@@ -831,6 +831,7 @@ function syncIndexVersions() {
         [/js\/changelog\.js\?v=\d+/g, 'js/changelog.js?v=' + CHANGELOG_V],
         [/js\/bg\.js\?v=\d+/g, 'js/bg.js?v=' + BG_V],
         [/js\/ascii-bg\.js\?v=\d+/g, 'js/ascii-bg.js?v=' + ASCII_V],
+        [/js\/albums\.js\?v=\d+/g, 'js/albums.js?v=' + ALBUM_V],
         [/js\/showcase\.js\?v=\d+/g, 'js/showcase.js?v=' + SHOW_V],
     ];
     let changed = 0;
@@ -850,6 +851,7 @@ function syncStaticVersions() {
         [/js\/nav\.js\?v=\d+/g, 'js/nav.js?v=' + NAV_V],
         [/js\/nav-float\.js\?v=\d+/g, 'js/nav-float.js?v=' + CSS_V],
         [/js\/changelog\.js\?v=\d+/g, 'js/changelog.js?v=' + CHANGELOG_V],
+        [/js\/m-shell\.js\?v=\d+/g, 'js/m-shell.js?v=' + CSS_V],
         [/js\/site\.js\?v=\d+/g, 'js/site.js?v=' + SITE_V],
         [/js\/albums\.js\?v=\d+/g, 'js/albums.js?v=' + ALBUM_V],
     ];
@@ -870,6 +872,13 @@ function syncStaticVersions() {
 
 function main() {
     ALBUMS = buildAlbums();
+    const landing = path.join(ROOT,'studio','index.html');
+    const cards = studio.map(({slug,title,loc})=>{
+        const list = ALBUMS[slug];
+        return `<a href="../album.html?slug=${attr(slug)}&amp;from=studio"><img src="../${attr(list[0].src)}" alt="${attr(title)}" loading="lazy"><small>${esc(loc)}　/　${list.length} 张</small><br>${esc(title)} ↗</a>`;
+    }).join('\n');
+    const doc = fs.readFileSync(landing,'utf8');
+    fs.writeFileSync(landing,doc.replace(/<!-- selected -->[\s\S]*?<!-- end selected -->/,()=>`<!-- selected -->\n<section><small>SELECTED PROJECTS　/　精选项目</small><div class="gallery">${cards}</div></section>\n<!-- end selected -->`));
     syncIndexVersions();
     syncStaticVersions();
     const catDir = path.join(ROOT, 'category');

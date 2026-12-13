@@ -1,4 +1,4 @@
-// 使用脚本所在目录，同步范围保持与 v0.12.1 一致。
+// 使用脚本所在目录，Studio 仅同步审核过的入口，不复制原始工程。
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -8,7 +8,7 @@ const dest = path.join(root, 'site-dist');
 const work = path.join(root, '.sync-work');
 const stage = path.join(work, 'next');
 const backup = path.join(work, 'previous');
-const pages = ['index.html','about.html','contact.html','admin.html'];
+const pages = ['index.html','about.html','contact.html','admin.html','album.html','studio/index.html'];
 const assets = ['css','js','category','project','images','fonts','styles'];
 const stat = p => fs.lstatSync(p, {throwIfNoEntry:false});
 
@@ -49,6 +49,7 @@ function sync() {
     if (existing) copy(dest,stage);
     else fs.mkdirSync(stage);
     if (!stat(cname)) fs.writeFileSync(path.join(stage,'CNAME'),'liuyepengdesign.cn');
+    fs.mkdirSync(path.join(stage,'studio'),{recursive:true});
     for (const name of [...pages,...assets]) copy(path.join(root,name),path.join(stage,name));
     const count = fs.readdirSync(stage,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).length;
     if (existing) fs.renameSync(dest,backup);

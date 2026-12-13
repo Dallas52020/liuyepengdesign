@@ -273,6 +273,10 @@ export default function SiteSettings() {
     }
     setFbErr("");
     setFbOk("");
+    if (window.portfolioFeedback && !window.portfolioFeedback.local) {
+      setFbOk(window.portfolioFeedback.draft(fbType, fbText.trim(), fbContact.trim()));
+      return;
+    }
     setSending(true);
     fetch("/api/feedback", {
       method: "POST",
@@ -512,7 +516,7 @@ export default function SiteSettings() {
                 <div className="sg-actions">
                   <span className="sg-val" />
                   <Button variant="filled" size="sm" onClick={submitFeedback} loading={sending}>
-                    提交反馈
+                    {window.portfolioFeedback?.local ? "提交反馈" : "打开邮件草稿"}
                   </Button>
                 </div>
               </form>
