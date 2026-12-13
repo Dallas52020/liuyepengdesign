@@ -2,10 +2,17 @@
   "name": "portfolio-development",
   "private": true,
   "scripts": {
-    "setup": "npm ci --prefix components/float-nav-glass --include=dev --no-audit --no-fund && npm ci --prefix components/glisse-demo --include=dev --no-audit --no-fund",
+    "setup": "npm ci --include=dev --no-audit --no-fund && npm ci --prefix components/float-nav-glass --include=dev --no-audit --no-fund && npm ci --prefix components/glisse-demo --include=dev --no-audit --no-fund",
     "check": "node components/build.mjs --check",
     "build": "node components/build.mjs && node portfolio/build-pages.js && node portfolio/_sync.mjs",
     "test": "node --test portfolio/_sync.test.mjs portfolio/_pub.test.mjs",
-    "smoke": "node components/float-nav-glass/smoke-runtime.cjs && node components/glisse-demo/smoke-settings.cjs"
+    "smoke": "node components/float-nav-glass/smoke-runtime.cjs && node components/glisse-demo/smoke-settings.cjs",
+    "browser": "playwright install chromium --only-shell",
+    "preview": "node qa/server.mjs",
+    "qa": "node qa/verify.mjs",
+    "accept": "npm run check && npm run build && npm test && npm run smoke && npm run qa"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
   }
 }
