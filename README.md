@@ -35,3 +35,9 @@
 主站的单图封面沿用 images/projects 下的项目标识。多图作品可放到 portfolio/images/album 下的同名子目录，文件用两位序号排序。Studio 精选清单使用 portfolio/studio-projects.json，重建时按标识复用主站相册。请核对图片使用授权和项目归属后再提交。
 
 静态预览与线上页面通过邮件草稿收集反馈，需要访客确认发送。仅本地编辑服务器将反馈写入本地文件。验收脚本不会发送邮件。
+
+## 手机底栏
+
+在页面 URL 后加 `?nav=bottom` 使用底栏，`?nav=side` 恢复侧栏。底栏的入口、分类高亮和触摸处理在 components/float-nav-glass/src/tabbar.jsx。修改时同步更新首页与 portfolio/js/m-shell.js 的组件版本及 build-pages.js 中的资源版本。
+
+构建后可用 `node qa/tabbar.mjs` 单独检查底栏。脚本通过 Chromium 触摸事件验证轻触阈值、镜片位置、拖动、取消、历史返回和作品分类。另检查连续激活入口与减少动态效果。深色模式截图保存在 preview-report 中。

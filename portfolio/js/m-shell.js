@@ -4,8 +4,8 @@
    3) 加载 React 版底部导航 js/tabbar.js
 */
 (function () {
-  var SHELL_V = 1;
-  var TABBAR_V = 20;
+  var SHELL_V = 2;
+  var TABBAR_V = 21;
   var root = "";
   try {
     if (/\/category\//.test(location.pathname) || /\/project\//.test(location.pathname)) root = "../";

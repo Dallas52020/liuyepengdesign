@@ -102,47 +102,6 @@ function SettingsFab() {
   );
 }
 
-function closeSheet(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.classList.remove("is-open");
-  el.setAttribute("aria-hidden", "true");
-}
-
-function openSheet(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.classList.add("is-open");
-  el.setAttribute("aria-hidden", "false");
-  if (!window.__lpfSheetCloseWired) {
-    window.__lpfSheetCloseWired = 1;
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest && e.target.closest("#mCatsheetClose");
-      if (!btn) return;
-      e.preventDefault();
-      const open = document.querySelector(".m-catsheet.is-open");
-      if (!open) return;
-      open.classList.remove("is-open");
-      open.setAttribute("aria-hidden", "true");
-    }, true);
-    document.addEventListener("pointerdown", (e) => {
-      const open = document.querySelector(".m-catsheet.is-open");
-      if (!open) return;
-      if (open.contains(e.target)) return;
-      if (e.target.closest && e.target.closest("#mBotnav")) return;
-      open.classList.remove("is-open");
-      open.setAttribute("aria-hidden", "true");
-    }, true);
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      const open = document.querySelector(".m-catsheet.is-open");
-      if (!open) return;
-      open.classList.remove("is-open");
-      open.setAttribute("aria-hidden", "true");
-    });
-  }
-}
-
 function openSettings() {
   try {
     if (window.__lpfLoadSettingsGlass) window.__lpfLoadSettingsGlass();
@@ -156,92 +115,105 @@ function openSettings() {
   if (panel) panel.classList.add("is-open");
 }
 
+function currentTab() {
+  const path = location.pathname;
+  if (path.endsWith("/contact.html")) return "contact";
+  const category = window.SITE_CAT?.[document.body.dataset.cat]?.slug;
+  if (ITEMS.some(item => item.value === category)) return category;
+  return ITEMS.find(item => path.endsWith(HREFS[item.value]))?.value || "home";
+}
+
 function App() {
-  const currentValue = (() => {
-  const p = window.location.pathname;
-  if (p.indexOf("/category/urban") >= 0) return "urban";
-  if (p.indexOf("/category/retail") >= 0) return "retail";
-  if (p.indexOf("/category/research") >= 0) return "research";
-  if (p.indexOf("/contact") >= 0) return "contact";
-  return "home";
-})();
-const [value, setValue] = useState(currentValue);
-  const [dragging, setDragging] = useState(false);
-  const [releasing, setReleasing] = useState(false);
+  const [value, setValue] = useState(currentTab);
+  const [phase, setPhase] = useState("");
   const wrapRef = useRef(null);
-  const dragRef = useRef({ startX: 0, active: false, pressed: false });
+  const navigation = useRef(0);
+  const cancelled = useRef(false);
 
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el) return;
-    const off = () => {
-      dragRef.current.pressed = false;
-      if (!dragRef.current.active) return;
-      setReleasing(true);
-      dragRef.current.active = false;
-      setTimeout(() => {
-        setDragging(false);
-        setReleasing(false);
-      }, 260);
+    let touch = null;
+    let releaseTimer = 0;
+    const clear = () => {
+      clearTimeout(releaseTimer);
+      clearTimeout(navigation.current);
+      touch = null;
+      setPhase("");
+      setValue(currentTab());
     };
-    const down = (e) => {
-      dragRef.current.pressed = true;
-      dragRef.current.startX = e.clientX;
-      dragRef.current.active = true;
-      setDragging(true);
-    };
-    const move = (e) => {
-      if (!dragRef.current.pressed || dragRef.current.active) return;
-      if (Math.abs(e.clientX - dragRef.current.startX) > 6) {
-        dragRef.current.active = true;
-        setDragging(true);
-      }
-    };
-    el.addEventListener("pointerdown", down, true);
-    el.addEventListener("pointermove", move, true);
-    window.addEventListener("pointerup", off, true);
-    window.addEventListener("pointercancel", off, true);
+    function down(e) {
+      if (!e.isPrimary || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest(".lg-tab")) return;
+      clear();
+      cancelled.current = false;
+      touch = { id: e.pointerId, x: e.clientX, y: e.clientY, drag: false };
+      setPhase("is-pressed");
+    }
+    function move(e) {
+      if (!touch || e.pointerId !== touch.id || touch.drag) return;
+      const dx = Math.abs(e.clientX - touch.x);
+      const dy = Math.abs(e.clientY - touch.y);
+      if (dy > 10 && dy > dx) cancelled.current = true;
+      if (dx <= 6 || cancelled.current) return;
+      touch.drag = true;
+      setPhase("is-dragging");
+    }
+    function end(e) {
+      if (!touch || e.pointerId !== touch.id) return;
+      if (e.type === "lostpointercapture" && !e.target.matches(".lg-segmented")) return;
+      const rect = el.getBoundingClientRect();
+      cancelled.current ||= e.type !== "pointerup" || e.clientY < rect.top - 24 || e.clientY > rect.bottom + 24;
+      const wasDrag = touch.drag;
+      touch = null;
+      if (cancelled.current) setValue(currentTab());
+      setPhase(wasDrag ? "is-releasing" : "");
+      if (wasDrag) releaseTimer = setTimeout(() => setPhase(""), 210);
+    }
+    const listeners = [
+      [el,"pointerdown",down],[window,"pointermove",move],[window,"pointerup",end],
+      [window,"pointercancel",end],[el,"lostpointercapture",end],
+      [window,"pageshow",clear],[window,"pagehide",clear],[window,"blur",e=>{if(e.target===window)clear();}],
+      [document,"visibilitychange",clear],[el,"keydown",()=>{cancelled.current=false;}]
+    ];
+    listeners.forEach(([node,event,fn])=>node.addEventListener(event,fn,true));
     return () => {
-      el.removeEventListener("pointerdown", down, true);
-      el.removeEventListener("pointermove", move, true);
-      window.removeEventListener("pointerup", off, true);
-      window.removeEventListener("pointercancel", off, true);
+      listeners.forEach(([node,event,fn])=>node.removeEventListener(event,fn,true));
+      clearTimeout(releaseTimer);
+      clearTimeout(navigation.current);
     };
   }, []);
 
-  return (
-    <>
+  function select(next) {
+    if (cancelled.current) return;
+    clearTimeout(navigation.current);
+    setValue(next);
+    const href = HREFS[next];
+    if (!href || location.pathname === href || (next === "home" && location.pathname === "/")) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    navigation.current = setTimeout(() => location.assign(href), reduced ? 0 : 115);
+  }
+  return <>
     {createPortal(<SettingsFab />, document.body)}
-    <div ref={wrapRef} className={"m-tabwrap" + (dragging ? " is-dragging" : "") + (releasing ? " is-releasing" : "")}>
-    <SegmentedControl
-      aria-label="主导航"
-      size="lg"
-      items={ITEMS}
-      value={value}
-      onValueChange={(next) => {
-        setValue(next);
-        const sheet = document.getElementById("mCatsheet");
-        const sheetOpen = !!(sheet && sheet.classList.contains("is-open"));
-        if (next === "cats") {
-          if (sheetOpen) { closeSheet("mCatsheet"); } else { openSheet("mCatsheet"); }
-          return;
-        }
-        if (sheetOpen) closeSheet("mCatsheet");
-        const href = HREFS[next];
-        if (href && !window.location.pathname.endsWith("/" + href)) {
-          window.location.href = href;
-        }
-        }}
-      />
+    <div ref={wrapRef} className={("m-tabwrap " + phase).trim()}>
+      <SegmentedControl aria-label="主导航" size="lg" items={ITEMS} value={value} onValueChange={select} />
     </div>
-    </>
-  );
+  </>;
 }
 
 function boot() {
   const nav = document.getElementById("mBotnav");
   if (!nav || nav.dataset.tabbar === "1") return;
   if (!document.documentElement.classList.contains("m-bottom-nav")) return;
+  if (!document.getElementById("lpf-chroma")) document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <filter id="lpf-chroma" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chR" />
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chG" />
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chB" />
+    <feOffset in="chR" dx="1.25" dy="0" result="oR" />
+    <feOffset in="chB" dx="-1.25" dy="0" result="oB" />
+    <feBlend in="oR" in2="chG" mode="screen" result="rg" />
+    <feBlend in="rg" in2="oB" mode="screen" result="rgb" />
+  </filter>
+</svg>`);
   nav.dataset.tabbar = "1";
   nav.classList.add("m-botnav--react");
   Array.from(nav.children).forEach((el) => el.setAttribute("data-mb-legacy", "1"));

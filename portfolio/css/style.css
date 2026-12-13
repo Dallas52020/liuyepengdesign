@@ -4137,60 +4137,55 @@ html.glass-dark .settings-panel .sg-root {
 }
 html.glass-dark .sb-flyout { background: rgba(28, 28, 30, .90); border-color: rgba(255, 255, 255, .10); }
 
-/* 底部导航滑块：静止是白色滑块；手指触到它时白滑块消失，换成可折射的液态玻璃并放大 */
-html.m-bottom-nav .m-botnav__host .lg-segmented-thumb {
-    opacity: 1 !important;
-    transition: opacity .24s cubic-bezier(.22, .8, .2, 1) .04s;
+/* 底部导航：让 Glisse 同时计算镜片和文字的位置，避免缩放平移量。 */
+html.m-bottom-nav .m-botnav__host .lg-segmented {
+    --lg-lens-grow-x: 9px;
+    --lg-lens-grow-y: 8px;
+    --lg-segment-label: rgba(16,16,16,.68);
+    --lg-segment-thumb: rgba(255,255,255,.84);
+    touch-action: pan-y;
 }
-html.m-bottom-nav .m-botnav__host .lg-segmented .lg-tab-lens {
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, .60) !important;
-    opacity: 0;
-    scale: 1;
-    box-shadow: 0 2px 6px rgba(16, 16, 16, .08);
-    transition: opacity .26s cubic-bezier(.22, .8, .2, 1), scale .3s cubic-bezier(.22, .8, .2, 1), box-shadow .3s ease;
+html.m-bottom-nav .m-botnav__host .m-tab-face svg { width:26px; height:26px; }
+html.m-bottom-nav .m-botnav__host .m-tab-face { font-size:11px; gap:3px; }
+.m-tabwrap:not(.is-dragging):not(.is-pressed) .lg-tab[aria-checked="true"] .m-tab-face { color:#101010; font-weight:600; }
+.m-tabwrap:not(.is-dragging):not(.is-pressed) .lg-tab[aria-checked="true"] svg { stroke-width:2; }
+html.m-bottom-nav.glass-dark .m-botnav__host .lg-segmented {
+    --lg-segment-label: rgba(255,255,255,.8);
+    --lg-segment-thumb: rgba(255,255,255,.26);
+    --lg-glass: rgba(27,28,31,.8);
+    --lg-field-glass: var(--lg-glass);
+    --lg-foreground: white;
+    --lg-tab-selected: white;
 }
-html.glass-dark .m-bottom-nav .m-botnav__host .lg-segmented .lg-tab-lens {
-    background-color: rgba(255, 255, 255, .18) !important;
+html.glass-dark .m-tabwrap:not(.is-dragging):not(.is-pressed) .lg-tab[aria-checked="true"] .m-tab-face { color:white; }
+html.m-bottom-nav .m-tabwrap .lg-segmented-thumb {
+    opacity:1!important;
+    transition:opacity .16s ease-out;
+    box-shadow:inset 0 1px 1px #ffffff83,0 1px 4px #0001;
 }
-
-/* 拖动时才浮起液态玻璃：静止是白色滑块，按住横向拖动 6px 后换玻璃并放大 */
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-segmented-thumb {
-    opacity: 0 !important;
-    transition: opacity .06s linear !important;
+html.m-bottom-nav .m-tabwrap .lg-segmented .lg-tab-lens {
+    opacity:0!important;
+    overflow:hidden;
+    border-radius:999px;
+    transition:opacity .18s ease-out;
 }
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens {
-    opacity: 1;
-    scale: 1.18;
-    transition: opacity .12s linear, scale .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease;
-    background-color: rgba(255, 255, 255, .14) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 -1px 0 rgba(255, 255, 255, .55), 0 10px 24px -10px rgba(16, 16, 16, .45);
+html.m-bottom-nav .m-tabwrap.is-dragging .lg-segmented-thumb { opacity:0!important; transition-duration:70ms; }
+html.m-bottom-nav .m-tabwrap.is-dragging .lg-segmented .lg-tab-lens {
+    opacity:1!important;
+    transition-duration:80ms;
+    background:linear-gradient(145deg,rgba(255,255,255,.89),rgba(255,255,255,.68) 55%,rgba(255,255,255,.86))!important;
+    box-shadow:inset 0 1px 1px #ffffffe6,inset 0 -1px 1px #ffffff99,0 8px 18px -8px #1115;
+    -webkit-backdrop-filter:blur(1px) saturate(1.3);
+    backdrop-filter:blur(1px) saturate(1.3) url("#lpf-chroma")!important;
 }
-html.glass-dark .m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens {
-    background-color: rgba(255, 255, 255, .18) !important;
-    box-shadow: 0 0 0 6px rgba(255, 255, 255, .14), 0 10px 22px -10px rgba(0, 0, 0, .55);
+html.glass-dark.m-bottom-nav .m-tabwrap.is-dragging .lg-segmented .lg-tab-lens {
+    background:linear-gradient(145deg,rgba(72,75,81,.5),rgba(26,28,36,.52))!important;
+    box-shadow:inset 0 1px 1px #ffffff9c,0 8px 22px -6px #0007;
 }
-
-/* 松手：玻璃层柔和熄掉、白滑块柔和浮现（与 is-dragging 同特异度，靠后覆盖） */
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-releasing .lg-segmented-thumb {
-    opacity: 1 !important;
-    transition: opacity .26s cubic-bezier(.22, .8, .2, 1) !important;
+@media(prefers-reduced-motion:reduce){
+    html.m-bottom-nav .m-tabwrap .lg-segmented { --lg-lens-grow-x:0px; --lg-lens-grow-y:0px; }
+    .m-tabwrap * { transition:none!important; animation:none!important; }
 }
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-releasing .lg-tab-lens {
-    opacity: 0;
-    scale: 1;
-    transition: opacity .28s cubic-bezier(.22, .8, .2, 1), scale .32s cubic-bezier(.22, .8, .2, 1) !important;
-}
-
-/* 色散：直接用 backdrop-filter 走 SVG 滤镜，把背景按 R/G/B 三通道各偏移一点再合回去，颜色全部来自下方真实内容 */
-html.m-bottom-nav .m-botnav__host .lg-tab-lens {
-    overflow: hidden;
-}
-html.m-bottom-nav .m-botnav__host .m-tabwrap.is-dragging .lg-tab-lens {
-    backdrop-filter: blur(.45px) saturate(1.35) url("#lpf-chroma") !important;
-    -webkit-backdrop-filter: blur(.45px) saturate(1.35) url("#lpf-chroma") !important;
-}
-
 /* ===== 搜索：外壳负责底色与描边，镜片层负责边缘折射（与导航滑块同一套滤镜） ===== */
 html.m-bottom-nav .m-search.m-search {
     background: rgba(252, 252, 252, var(--card-alpha, .55));
