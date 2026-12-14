@@ -787,7 +787,14 @@ window.addEventListener('storage', function (e) {
         settingsPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
         if (settingsLink) settingsLink.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (!open && typeof setDevMode === 'function') setDevMode(false);
-        if (open && settingsClose) settingsClose.focus();
+        if (open && settingsClose) settingsClose.focus({ preventScroll: true });
+        if (!open) {
+            var triggers = document.querySelectorAll('.m-setfab, .lpf-setbtn, .sb-item[data-nav="settings"] .sb-link');
+            var trigger = Array.from(triggers).find(function (el) {
+                return el.offsetWidth && getComputedStyle(el).visibility === 'visible' && !el.closest('[aria-hidden="true"]');
+            });
+            if (trigger) trigger.focus({ preventScroll: true });
+        }
     }
     if (settingsPanel) {
         // 透明度：卡片与左侧导航栏共用一条滑块（--card-alpha / --nav-alpha 同步写入）

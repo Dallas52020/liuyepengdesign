@@ -62,4 +62,44 @@ html[data-settings-glass] .settings-panel>.settings-gate,
 html[data-settings-glass] .settings-panel>.settings-fb,
 html[data-settings-glass] .settings-panel>.settings-cl,
 html[data-settings-glass] .settings-panel>.settings-dev{display:none!important}
+
+/* 分段按钮与镜片共用同一宽度，随设置面板而非整页缩放。 */
+.sg-sec{container-type:inline-size}
+.sg-sec .lg-segmented{--lg-tab-width:calc(100cqi / var(--lg-tabs));--lg-tab-height:40px;display:flex}
+.sg-panel .sg-head{padding:10px 14px 10px 20px;border-bottom:1px solid #8883}
+.sg-head .lg-button{min-width:42px;min-height:42px}
+.sg-panel .sg-body{padding:16px 18px 24px}
+.sg-panel .sg-sec+.sg-sec{margin-top:16px;padding-top:16px}
+.sg-panel .sg-sec-title{font-size:13px;letter-spacing:.03em;margin-bottom:9px;color:inherit}
+.sg-panel .sg-swatch{aspect-ratio:1.6;position:relative}
+.sg-panel .sg-chip-lb{font-size:12px}
+.sg-panel .sg-rail{gap:11px 10px}
+.sg-panel .sg-chip.is-on .sg-swatch{outline:2px solid var(--red,#D2352C);outline-offset:1px}
+.sg-chip.is-applied .sg-swatch::after{content:"✓";position:absolute;right:4px;bottom:4px;background:#252525;color:white;border-radius:50%;font:12px/18px system-ui;width:18px}
+.sg-panel .sg-entry,.sg-panel .sg-back{min-height:44px;font-size:14px}
+.sg-panel .sg-row{min-height:42px}
+.sg-panel .sg-actions{min-height:44px;margin-top:8px}
+.sg-apply{border:0;border-radius:24px;padding:0 16px;min-height:40px;background:var(--sg-text);color:var(--sg-bg);font:inherit;font-size:13px;cursor:pointer}
+.sg-apply:disabled{background:#8882;color:inherit;cursor:default}
+.sg-panel :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.sg-root{--sg-bg:#fafafa;--sg-text:#171717}
+.sg-root[data-theme="dark"]{--sg-bg:#202023;--sg-text:#fafafa}
+html[data-settings-glass] .settings-panel .sg-root .sg-panel{
+  background:color-mix(in srgb,var(--sg-bg) calc(78% + 20% * var(--card-alpha,.55)),transparent)!important;
+  color:var(--sg-text);box-shadow:0 12px 36px -16px #0005,inset 0 0 0 1px #ffffff38;
+}
+html.m-bottom-nav:has(#settingsPanel.is-open) .m-setfab{visibility:hidden}
+html.m-bottom-nav #settingsPanel{
+  bottom:calc(88px + env(safe-area-inset-bottom))!important;
+  height:min(700px,calc(100dvh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
+}
+@media(max-width:600px){
+  .sg-panel .sg-input{font-size:16px}
+  .sg-panel .sg-body{padding-inline:16px}
+  .sg-panel .sg-sec+.sg-sec{margin-top:14px;padding-top:14px}
+  html[data-settings-glass]:not(.m-bottom-nav) #settingsPanel{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html #settingsPanel,.sg-panel *{transition:none!important;animation:none!important}
+}
 `;

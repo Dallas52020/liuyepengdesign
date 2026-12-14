@@ -16,7 +16,7 @@ const ICO = require('./js/sb-icons.cjs');
 const ROOT = __dirname;
 const BRAND = '刘业鹏';
 const BRAND_EN = 'Portfolio';
-const CSS_V = 327, DATA_V = 11, NAV_V = 176, SITE_V = 2, BG_V = 8, SHOW_V = 21, ASCII_V = 11, ALBUM_V = 2, CHANGELOG_V = 3;   // 改动对应文件时各自 +1
+const CSS_V = 327, DATA_V = 11, NAV_V = 177, SITE_V = 2, BG_V = 8, SHOW_V = 21, ASCII_V = 11, ALBUM_V = 2, CHANGELOG_V = 3;   // 改动对应文件时各自 +1
 const UPDATE_V = 2;
 
 /* ---------- 相册清单（自动生成 js/albums.js） ----------

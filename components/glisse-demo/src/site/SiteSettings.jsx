@@ -157,10 +157,10 @@ export default function SiteSettings() {
   const [alpha, setAlpha] = useState(() => Math.round(readAlpha()));
   const [blur, setBlur] = useState(() => String(nearestBlur(ls(LS.blur, 7))));
   const [navStyle, setNavStyle] = useState(() => {
-    const v = ls(LS.nav, "standard");
-    return NAV_LIST.indexOf(v) >= 0 ? v : "standard";
+    const v = document.documentElement.dataset.nav || ls(LS.nav, "float");
+    return NAV_LIST.indexOf(v) >= 0 ? v : "float";
   });
-  const [homeVer, setHomeVer] = useState(() => (ls(LS.home, "1") === "2" ? "2" : "1"));
+  const [homeVer, setHomeVer] = useState(() => (ls(LS.home, "2") === "1" ? "1" : "2"));
   const [applied, setApplied] = useState(() => {
     const v = ls(LS.bg, "crease");
     return PRESETS.some((p) => p.id === v) ? v : "crease";
@@ -211,6 +211,51 @@ export default function SiteSettings() {
       if (panel) panel.classList.remove("is-open");
     }
   }, []);
+
+  const currentBg = useRef(applied);
+  currentBg.current = applied;
+  const bodyRef = useRef(null);
+  const lastEntry = useRef(null);
+  const mainScroll = useRef(0);
+  const enter = (next, event) => {
+    mainScroll.current = bodyRef.current.scrollTop;
+    lastEntry.current = event.currentTarget.textContent.trim();
+    setView(next);
+  };
+
+  useEffect(() => {
+    const panel = document.getElementById("settingsPanel");
+    if (!panel) return;
+    const sync = () => {
+      if (panel.classList.contains("is-open")) {
+        panel.querySelector(".sg-head button")?.focus({ preventScroll: true });
+      } else {
+        lastEntry.current = null;
+        mainScroll.current = 0;
+        setView("main");
+        setPass("");
+        setPassErr(false);
+        setPicked(currentBg.current);
+        if (bodyRef.current) bodyRef.current.scrollTop = 0;
+      }
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(panel, { attributes: true, attributeFilter: ["aria-hidden"] });
+    if (panel.classList.contains("is-open")) sync();
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body || !body.closest(".is-open")) return;
+    body.scrollTop = view === "main" ? mainScroll.current : 0;
+    if (view !== "main") body.querySelector(".sg-back")?.focus({preventScroll:true});
+    else if (lastEntry.current) {
+      Array.from(body.querySelectorAll(".sg-entry"))
+        .find(el => el.textContent.trim() === lastEntry.current)?.focus({preventScroll:true});
+      lastEntry.current = null;
+    }
+  }, [view]);
 
   const changeAlpha = (v) => {
     const n = Math.max(0, Math.min(100, Math.round(Number(v))));
@@ -348,7 +393,7 @@ export default function SiteSettings() {
     <div className="sg-root" data-theme={dark ? "dark" : "light"}>
       <Glass className="sg-panel" style={panelStyle} variant="regular">
         <div className="sg-head">
-          <p className="sg-title">{view === "main" ? "设置" : ""}</p>
+          <p className="sg-title">{{main:"设置",fb:"意见反馈",cl:"更新日志",gate:"开发者模式",dev:"开发者模式"}[view]}</p>
           <Button
             variant="glass"
             size="sm"
@@ -358,11 +403,11 @@ export default function SiteSettings() {
           />
         </div>
 
-        <div className="sg-body">
+        <div className="sg-body" ref={bodyRef}>
           {view === "main" ? (
             <>
               <Section title="首页">
-                <SegmentedControl
+                <SegmentedControl aria-label="首页版本"
                   items={[
                     { value: "1", label: "第一版" },
                     { value: "2", label: "第二版" },
@@ -374,7 +419,7 @@ export default function SiteSettings() {
               </Section>
 
               <Section title="导航栏">
-                <SegmentedControl items={navItems} value={navStyle} onValueChange={changeNav} size="sm" />
+                <SegmentedControl aria-label="导航栏" items={navItems} value={navStyle} onValueChange={changeNav} size="sm" />
               </Section>
 
               <Section title="背景">
@@ -383,44 +428,43 @@ export default function SiteSettings() {
                     <button
                       type="button"
                       key={p.id}
-                      className={"sg-chip" + (picked === p.id ? " is-on" : "")}
+                      className={"sg-chip" + (picked === p.id ? " is-on" : "") + (applied === p.id ? " is-applied" : "")}
                       onClick={() => setPicked(p.id)}
                       aria-pressed={picked === p.id}
+                      aria-current={applied === p.id ? "true" : undefined}
                     >
                       <span className="sg-swatch" style={{ background: SWATCH[p.id] }} />
                       <span className="sg-chip-lb">{p.label}</span>
                     </button>
                   ))}
                 </div>
-                <p className="sg-hint">选中的那张会描边高亮；点「应用这张」才生效。</p>
                 <div className="sg-actions">
-                  <span className="sg-val">
-                    当前：{labels[applied]}
-                    {picked !== applied ? "　· 选中：" + labels[picked] : ""}
+                  <span className="sg-val" role="status">
+                    {picked === applied ? "当前背景 · " + labels[applied] : "已选 · " + labels[picked]}
                   </span>
-                  <Button variant="filled" size="sm" onClick={applyBg}>
-                    应用这张
-                  </Button>
+                  <button type="button" className="sg-apply" disabled={picked === applied} onClick={applyBg}>
+                    {picked === applied ? "已应用" : "应用背景"}
+                  </button>
                 </div>
               </Section>
 
               <Section title="液态玻璃">
                 <div className="sg-row">
-                  <span className="sg-lb">透明度</span>
+                  <span className="sg-lb">不透明度</span>
                   <span className="sg-val">{alpha}%</span>
                 </div>
-                <Slider value={alpha} onValueChange={changeAlpha} min={0} max={100} step={1} />
+                <Slider aria-label="不透明度" value={alpha} onValueChange={changeAlpha} min={0} max={100} step={1} />
                 <div className="sg-row is-stack" style={{ marginTop: 16 }}>
                   <span className="sg-lb">模糊强度</span>
                 </div>
-                <SegmentedControl items={blurItems} value={blur} onValueChange={changeBlur} size="sm" />
+                <SegmentedControl aria-label="模糊强度" items={blurItems} value={blur} onValueChange={changeBlur} size="sm" />
                 <Row label="深色玻璃">
-                  <Switch checked={dark} onCheckedChange={changeDark} />
+                  <Switch aria-label="深色玻璃" checked={dark} onCheckedChange={changeDark} />
                 </Row>
               </Section>
 
               <Section title="反馈">
-                <button type="button" className="sg-entry" onClick={() => setView("fb")}>
+                <button type="button" className="sg-entry" onClick={e => enter("fb", e)}>
                   <span>意见反馈</span>
                   <Chevron />
                 </button>
@@ -430,7 +474,7 @@ export default function SiteSettings() {
                 <Row label="当前版本">
                   <span className="sg-val">{version || "—"}</span>
                 </Row>
-                <button type="button" className="sg-entry" onClick={() => setView("cl")}>
+                <button type="button" className="sg-entry" onClick={e => enter("cl", e)}>
                   <span>更新日志</span>
                   <Chevron />
                 </button>
@@ -448,7 +492,7 @@ export default function SiteSettings() {
               </Section>
 
               <Section title="开发者">
-                <button type="button" className="sg-entry" onClick={() => setView("gate")}>
+                <button type="button" className="sg-entry" onClick={e => enter("gate", e)}>
                   <span>开发者模式</span>
                   <Chevron />
                 </button>
@@ -554,10 +598,10 @@ export default function SiteSettings() {
             <div className="sg-sub">
               <BackBtn label="设置" onClick={() => setView("main")} />
               <Row label="开发工具轮盘">
-                <Switch checked={wheel} onCheckedChange={toggleWheel} />
+                <Switch aria-label="开发工具轮盘" checked={wheel} onCheckedChange={toggleWheel} />
               </Row>
               <Row label="后台入口">
-                <Switch checked={backend} onCheckedChange={toggleBackend} />
+                <Switch aria-label="后台入口" checked={backend} onCheckedChange={toggleBackend} />
               </Row>
               <p className="sg-hint">开发者专用入口将在这里逐步加入。</p>
             </div>
