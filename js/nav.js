@@ -1,3 +1,16 @@
+/* 静态站由访客确认发送邮件，编辑服务器使用原有反馈 API。 */
+window.portfolioFeedback = {
+    local: !!document.querySelector('meta[name="local-feedback"]'),
+    email: 'dallasliu2000@icloud.com',
+    draft: function(type, text, contact) {
+        var title = {bug:'问题报告',idea:'建议',other:'其他'}[type] || '意见反馈';
+        var body = text + (contact ? '\n\n联系方式：' + contact : '') + '\n\n页面：' + location.pathname;
+        var link = 'mailto:' + this.email + '?subject=' + encodeURIComponent('作品集反馈 · ' + title) + '&body=' + encodeURIComponent(body);
+        if (link.length > 1900) return '内容较长，请复制后发至 ' + this.email;
+        location.href = link;
+        return '请在邮件应用中确认发送。若未打开，请复制内容发至 ' + this.email;
+    }
+};
 /* ============================================================
    全站导航：左侧边栏（原顶栏 + 页脚整合）
    ------------------------------------------------------------
@@ -19,8 +32,7 @@
         var q = hit ? '?v=' + hit[1] : '';
         var loaded = false;
         function want() {
-            var poster = html.classList.contains('home-v2');
-            return html.getAttribute('data-nav') === 'float' && (window.innerWidth > 1000 || poster);
+            return html.getAttribute('data-nav') === 'float' && window.innerWidth > 1000;
         }
         function ensure() {
             if (!want() || loaded || !document.body) return;
@@ -81,6 +93,16 @@
     var fly = document.getElementById('sbFlyout');
     var flyInner = document.getElementById('flyInner');
     var menuBtn = document.getElementById('sbMenuBtn');
+    // 两版首页共用一个菜单入口。海报版隐藏了原本承载按钮的卡片墙。
+    if (menuBtn && menuBtn.closest('#screen')) {
+        var menuHome = menuBtn.parentElement;
+        function syncMenuHome() {
+            var target = document.documentElement.classList.contains('home-v2') ? document.body : menuHome;
+            if (menuBtn.parentElement !== target) target.appendChild(menuBtn);
+        }
+        syncMenuHome();
+        new MutationObserver(syncMenuHome).observe(document.documentElement, {attributes:true,attributeFilter:['class']});
+    }
     var backdrop = document.getElementById('sbBackdrop');
     var isNarrow = function () { return window.matchMedia('(max-width: 1000px)').matches; };
 
@@ -774,7 +796,14 @@ window.addEventListener('storage', function (e) {
         settingsPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
         if (settingsLink) settingsLink.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (!open && typeof setDevMode === 'function') setDevMode(false);
-        if (open && settingsClose) settingsClose.focus();
+        if (open && settingsClose) settingsClose.focus({ preventScroll: true });
+        if (!open) {
+            var triggers = document.querySelectorAll('.m-setfab, .lpf-setbtn, .sb-item[data-nav="settings"] .sb-link');
+            var trigger = Array.from(triggers).find(function (el) {
+                return el.offsetWidth && getComputedStyle(el).visibility === 'visible' && !el.closest('[aria-hidden="true"]');
+            });
+            if (trigger) trigger.focus({ preventScroll: true });
+        }
     }
     if (settingsPanel) {
         // 透明度：卡片与左侧导航栏共用一条滑块（--card-alpha / --nav-alpha 同步写入）
@@ -1014,7 +1043,7 @@ window.addEventListener('storage', function (e) {
             var okEl = document.getElementById('fbOk');
             var submitBtn = document.getElementById('fbSubmit');
             if (!entry || !panel) return;
-
+            if (!window.portfolioFeedback.local && submitBtn) submitBtn.textContent = '打开邮件草稿';
             var bodyEl = settingsPanel.querySelector('.settings-body');
 
             function fbShow(on) {
@@ -1062,6 +1091,12 @@ window.addEventListener('storage', function (e) {
                     page: location.pathname,
                     ua: navigator.userAgent
                 };
+                if (!window.portfolioFeedback.local) {
+                    var message = window.portfolioFeedback.draft(payload.type, text, payload.contact);
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '打开邮件草稿'; }
+                    if (okEl) { okEl.hidden = false; okEl.textContent = message; }
+                    return;
+                }
                 fetch('/api/feedback', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1089,7 +1124,7 @@ window.addEventListener('storage', function (e) {
         document.documentElement.classList.toggle('glass-dark', !!on);
         if (glassDarkSwitch) glassDarkSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
     }
-    try { applyGlassDark(localStorage.getItem(GLASS_KEY) === '1'); } catch (e) { }
+    try { applyGlassDark(document.documentElement.classList.contains('site-dark') || localStorage.getItem(GLASS_KEY) === '1'); } catch (e) { }
     if (glassDarkSwitch) {
         glassDarkSwitch.addEventListener('click', function () {
             var on = !document.documentElement.classList.contains('glass-dark');

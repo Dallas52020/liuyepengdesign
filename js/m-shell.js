@@ -4,8 +4,8 @@
    3) 加载 React 版底部导航 js/tabbar.js
 */
 (function () {
-  var SHELL_V = 1;
-  var TABBAR_V = 20;
+  var SHELL_V = 2;
+  var TABBAR_V = 21;
   var root = "";
   try {
     if (/\/category\//.test(location.pathname) || /\/project\//.test(location.pathname)) root = "../";
@@ -19,7 +19,17 @@
     enabled = localStorage.getItem("lpf.navbottom") === "1";
   } catch (e) {}
   if (!enabled) return;
-  document.documentElement.classList.add("m-bottom-nav");
+  var narrow = window.matchMedia("(max-width: 1000px)");
+  function syncLayout() {
+    document.documentElement.classList.toggle("m-bottom-nav", narrow.matches);
+    if (narrow.matches && window.__lpfTabBarBoot) window.__lpfTabBarBoot();
+    if (!narrow.matches) {
+      var dialog = document.querySelector(".ms-dialog[open]");
+      if (dialog) dialog.querySelector("#mSearchClose").click();
+    }
+  }
+  narrow.addEventListener("change", syncLayout);
+  syncLayout();
 
   var SEARCH_HTML =
     '<div class="m-search" id="mSearch" data-open="false">' +
@@ -36,33 +46,130 @@
 
   function wireSearch() {
     var box = document.getElementById("mSearch");
-    if (!box || box.dataset.wired === "1") return;
+    if (!box || box.dataset.wired) return;
     box.dataset.wired = "1";
     var btn = document.getElementById("mSearchBtn");
     var input = document.getElementById("mSearchInput");
     var close = document.getElementById("mSearchClose");
-    function open() {
-      box.classList.add("is-open");
-      box.setAttribute("data-open", "true");
-      if (btn) btn.setAttribute("aria-expanded", "true");
-      setTimeout(function () { if (input) input.focus(); }, 260);
+    var dialog = document.createElement("dialog");
+    dialog.className = "ms-dialog";
+    dialog.setAttribute("aria-label", "搜索作品");
+    dialog.innerHTML = '<section class="ms-sheet" id="msSheet"><div role="status" aria-live="polite"></div><div class="ms-list"></div></section>';
+    box.after(dialog);
+    var sheet = dialog.querySelector("section");
+    var status = sheet.firstElementChild;
+    var list = sheet.lastElementChild;
+    var clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "ms-clear";
+    clear.setAttribute("aria-label", "清空关键词");
+    clear.textContent = "×";
+    close.before(clear);
+    close.textContent = "取消";
+    input.placeholder = "作品名、地点或分类";
+    input.setAttribute("aria-controls", "msSheet");
+    btn.setAttribute("aria-haspopup", "dialog");
+
+    function normalize(text) {
+      return text.normalize("NFKC").trim().toLowerCase();
+    }
+    var works = (window.SITE_WORKS || []).filter(function (w) { return w.slug; }).map(function (w) {
+      var cat = (window.SITE_CAT || {})[w.cat] || {};
+      var title = [w.title, w.mainTitle, w.subTitle].filter(Boolean).join(" ");
+      return {
+        slug: w.slug, name: w.title || w.mainTitle,
+        meta: [cat.label, w.loc].filter(Boolean).join(" · "),
+        titles: normalize(title),
+        hay: normalize([title, w.loc, cat.title, cat.label, cat.en].concat(w.tags || []).join(" "))
+      };
+    });
+
+    function append(tag, text, parent) {
+      var node = document.createElement(tag);
+      node.textContent = text;
+      (parent || list).appendChild(node);
+      return node;
+    }
+    function render() {
+      var key = normalize(input.value);
+      var terms = key.split(/\s+/);
+      var hits = key ? works.filter(function (w) {
+        return terms.every(function (t) { return w.hay.includes(t); });
+      }).sort(function (a,b) {
+        return Number(b.titles.includes(key)) - Number(a.titles.includes(key));
+      }) : [];
+      clear.hidden = !input.value;
+      list.replaceChildren();
+      sheet.scrollTop = 0;
+      if (!hits.length) {
+        status.textContent = key ? "没有找到相关作品" : "试试这些关键词";
+        if (key) append("p", "换个作品名、地点或分类试试。");
+        ["建筑", "展示", "研究", "机器人"].forEach(function (word) {
+          if (!works.some(function (w) { return w.hay.includes(word); })) return;
+          append("button", word).onclick = function () {
+            input.value = word;
+            render();
+            input.focus();
+          };
+        });
+        return;
+      }
+      status.textContent = "找到 " + hits.length + " 件作品";
+      hits.forEach(function (w) {
+        var link = append("a", "");
+        link.href = root + "project/" + w.slug + ".html";
+        append("span", w.name, link);
+        if (w.meta) append("small", w.meta, link);
+      });
+    }
+
+    var viewport = window.visualViewport || window;
+    function fit() {
+      dialog.style.height = (viewport.height || window.innerHeight) + "px";
+      dialog.style.top = (viewport.offsetTop || 0) + "px";
     }
     function shut() {
+      if (!dialog.open) return;
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+      dialog.close();
+      dialog.before(box);
       box.classList.remove("is-open");
-      box.setAttribute("data-open", "false");
-      if (btn) btn.setAttribute("aria-expanded", "false");
-      if (input) input.value = "";
+      box.dataset.open = "false";
+      btn.setAttribute("aria-expanded", "false");
+      input.value = "";
+      list.replaceChildren();
+      btn.focus({preventScroll:true});
     }
-    if (btn) btn.addEventListener("click", open);
-    if (close) close.addEventListener("click", shut);
-    document.addEventListener("pointerdown", function (e) {
-      if (!box.classList.contains("is-open")) return;
-      if (box.contains(e.target)) return;
-      shut();
-    }, true);
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && box.classList.contains("is-open")) shut();
-    });
+    btn.onclick = function () {
+      dialog.prepend(box);
+      box.classList.add("is-open");
+      box.dataset.open = "true";
+      btn.setAttribute("aria-expanded", "true");
+      render();
+      fit();
+      viewport.addEventListener("resize", fit);
+      viewport.addEventListener("scroll", fit);
+      dialog.showModal();
+      input.focus({preventScroll:true});
+    };
+    close.onclick = shut;
+    dialog.oncancel = function (e) { e.preventDefault(); shut(); };
+    dialog.onclick = function (e) { if (e.target === dialog) shut(); };
+    clear.onclick = function () { input.value = ""; render(); input.focus(); };
+    input.oninput = function (e) { if (!e.isComposing) render(); };
+    input.oncompositionend = render;
+    input.onkeydown = function (e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      var first = list.querySelector("a");
+      if (e.key === "Escape") { e.preventDefault(); shut(); }
+      if (e.key === "ArrowDown" && first) { e.preventDefault(); first.focus(); }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (first) first.click();
+      }
+    };
+    window.addEventListener("pagehide", shut);
   }
 
   function inject() {

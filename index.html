@@ -11,10 +11,10 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=323">
-    <link rel="stylesheet" href="css/nav-float.css?v=323">
+    <link rel="stylesheet" href="css/style.css?v=329">
+    <link rel="stylesheet" href="css/nav-float.css?v=329">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
-        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
+        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{var c=document.documentElement.classList,d=localStorage.getItem('lpf.theme.dark')==='1';if(d)c.add('site-dark');if(d||localStorage.getItem('lpf.glass.dark')==='1')c.add('glass-dark');}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
             if(a===null){a=localStorage.getItem('lpf.card.alpha')||localStorage.getItem('lpf.nav.alpha');}
             var r=document.documentElement.style;
@@ -40,10 +40,11 @@
     var q = location.search || "";
     if (q.indexOf("nav=bottom") >= 0) localStorage.setItem("lpf.navbottom", "1");
     if (q.indexOf("nav=side") >= 0) localStorage.removeItem("lpf.navbottom");
-    if (localStorage.getItem("lpf.navbottom") === "1") document.documentElement.classList.add("m-bottom-nav");
+    if (innerWidth <= 1000 && localStorage.getItem("lpf.navbottom") === "1") document.documentElement.classList.add("m-bottom-nav");
   } catch (e) {}
 })();
 </script>
+    <script src="js/albums.js?v=2"></script>
 </head>
 <body class="homepage">
 
@@ -158,7 +159,7 @@
             <div class="sb-foot">
                 <p class="sb-group-title">联系</p>
                 <ul class="sb-contact">
-                    <li><a href="mailto:hello@example.com">hello@example.com</a></li>
+                    <li><a href="mailto:dallasliu2000@icloud.com">dallasliu2000@icloud.com</a></li>
                     <li><span>微信 liuyepeng_design</span></li>
                     <li><span>中国 · 北京 · 接受远程协作</span></li>
                 </ul>
@@ -407,7 +408,7 @@
             </div>
             <div class="pv-pair pv-p4">
                 <span class="pv-line pv-l4">Works</span>
-                <p class="pv-bar pv-bar--stmt">We are committed to integrating architecture with exhibitions,<br>ensuring the design tells stories and conveys culture.<br>Showcasing the collision and fusion of history and modernity,<br>considering its interconnection with urban design.</p>
+                <p class="pv-bar pv-bar--stmt">We are committed to integrating architecture with exhibitions, <br>ensuring the design tells stories and conveys culture. <br>Showcasing the collision and fusion of history and modernity, <br>considering its interconnection with urban design.</p>
             </div>
             <div class="pv-pair pv-p5">
                 <span class="pv-line pv-l5">2024-2026</span>
@@ -440,7 +441,7 @@
     <button type="button" class="m-search__close" id="mSearchClose" aria-label="收起搜索"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
 </div>
-<nav class="m-botnav" id="mBotnav" aria-label="手机端底部导航（测试版，暂无实际功能）">
+<nav class="m-botnav" id="mBotnav" aria-label="主导航">
   <span class="m-botnav__track" aria-hidden="true"></span>
   <span class="m-botnav__pill" id="mBotnavPill" aria-hidden="true"></span>
   <button type="button" class="m-botnav__item is-on" data-mock="home" aria-current="page">
@@ -480,10 +481,10 @@
     <script src="js/data.js?v=11"></script>
 
     <script src="js/changelog.js?v=3"></script>
-    <script src="js/nav.js?v=174"></script>
-<script src="js/nav-float.js?v=323"></script>
+    <script src="js/nav.js?v=179"></script>
+<script src="js/nav-float.js?v=329"></script>
     <script src="js/main.js?v=11"></script>
-    <script src="js/showcase.js?v=20"></script>
+    <script src="js/showcase.js?v=21"></script>
     <script src="js/bg.js?v=8"></script>
     <script src="js/ascii-bg.js?v=11"></script>
     <script src="js/update-note.js?v=2"></script>
@@ -654,100 +655,8 @@
   window.__mBotPaint = paint;
 })();
 </script>
-    <script src="js/tabbar.js?v=20"></script>
-<script>
-(function () {
-    var host = null;
-    function seg() {
-        host = host || document.getElementById("mBotnav");
-        return host ? host.querySelector(".lg-segmented") : null;
-    }
-    var offTimer = 0;
-    function press(on) {
-        var el = seg();
-        if (!el) return;
-        if (on) {
-            clearTimeout(offTimer);
-            el.setAttribute("data-pressed", "1");
-        } else {
-            clearTimeout(offTimer);
-            offTimer = setTimeout(function () { el.removeAttribute("data-pressed"); }, 200);
-        }
-    }
-    document.addEventListener("pointerdown", function (e) {
-        if (e.target.closest(".m-botnav")) press(true);
-    }, true);
-    ["pointerup", "pointercancel"].forEach(function (t) {
-        document.addEventListener(t, function () { press(false); }, true);
-    });
-    document.addEventListener("pointerleave", function () { press(false); }, true);
-})();
-</script>
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
-  <filter id="lpf-chroma" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-    <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chR" />
-    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chG" />
-    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chB" />
-    <feOffset in="chR" dx="2.5" dy="0" result="oR" />
-    <feOffset in="chB" dx="-2.5" dy="0" result="oB" />
-    <feComposite in="oR" in2="chG" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
-    <feComposite in="rg" in2="oB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rgb" />
-  </filter>
-</svg>
-<script>
-/* 搜索：点圆形先微微放大，再展开成胶囊；点空白处收起回圆形 */
-(function () {
-  var box = document.getElementById("mSearch");
-  if (!box) return;
-  window.__mSearchWired = 1;
-  var btn = document.getElementById("mSearchBtn");
-  var input = document.getElementById("mSearchInput");
-  var closeBtn = document.getElementById("mSearchClose");
-  var openTimer = 0;
-
-  function open() {
-    if (box.classList.contains("is-open")) return;
-    clearTimeout(openTimer);
-    box.classList.add("is-pressing");
-    openTimer = setTimeout(function () {
-      box.classList.remove("is-pressing");
-      box.classList.add("is-open");
-      box.setAttribute("data-open", "true");
-      if (btn) btn.setAttribute("aria-expanded", "true");
-      setTimeout(function () { if (input) input.focus(); }, 120);
-    }, 110);
-  }
-
-  function close() {
-    if (!box.classList.contains("is-open") && !box.classList.contains("is-pressing")) return;
-    clearTimeout(openTimer);
-    box.classList.remove("is-pressing", "is-open");
-    box.classList.add("is-closing");
-    box.setAttribute("data-open", "false");
-    if (btn) btn.setAttribute("aria-expanded", "false");
-    if (input) { input.value = ""; input.blur(); }
-    setTimeout(function () { box.classList.remove("is-closing"); }, 300);
-  }
-
-  if (btn) {
-    btn.addEventListener("pointerdown", function () { box.classList.add("is-pressing"); });
-    btn.addEventListener("pointerup", function () { if (!box.classList.contains("is-open")) box.classList.remove("is-pressing"); });
-    btn.addEventListener("pointercancel", function () { box.classList.remove("is-pressing"); });
-    btn.addEventListener("click", function (e) { e.preventDefault(); open(); });
-  }
-  if (closeBtn) closeBtn.addEventListener("click", function (e) { e.preventDefault(); close(); });
-
-  document.addEventListener("pointerdown", function (e) {
-    if (!box.classList.contains("is-open")) return;
-    if (box.contains(e.target)) return;
-    close();
-  }, true);
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") close();
-  });
-})();
-</script>
+    <script id="mShellTabbar" src="js/tabbar.js?v=21"></script>
+    <script src="js/m-shell.js?v=329"></script>
 <div class="m-catsheet" id="mCatsheet" aria-hidden="true">
   <div class="m-catsheet__head">
     <span class="m-catsheet__title">分类</span>
