@@ -1115,7 +1115,7 @@ window.addEventListener('storage', function (e) {
         document.documentElement.classList.toggle('glass-dark', !!on);
         if (glassDarkSwitch) glassDarkSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
     }
-    try { applyGlassDark(localStorage.getItem(GLASS_KEY) === '1'); } catch (e) { }
+    try { applyGlassDark(document.documentElement.classList.contains('site-dark') || localStorage.getItem(GLASS_KEY) === '1'); } catch (e) { }
     if (glassDarkSwitch) {
         glassDarkSwitch.addEventListener('click', function () {
             var on = !document.documentElement.classList.contains('glass-dark');

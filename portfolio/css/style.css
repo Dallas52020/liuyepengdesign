@@ -4414,3 +4414,64 @@ html.m-bottom-nav .ms-dialog .m-search.is-open {
   .ms-sheet { animation: ms-in .2s ease-out; }
   @keyframes ms-in { from { opacity: 0; transform: translateY(-6px); } }
 }
+
+/* 全站深色与仅深色玻璃分开保存。只调整界面和背景，不对作品图片做滤镜处理。 */
+html.site-dark {
+  color-scheme: dark;
+  --bg:#17181a; --paper:#232528; --ink:#f6f5f0; --ink-2:#dededc;
+  --muted:#bcbec3; --accent:#f4f3ee; --red:#ff7963;
+  --line:#ffffff38; --line-soft:#ffffff21;
+}
+html.site-dark, html.site-dark body {
+  background-color:var(--bg);
+  background-blend-mode:multiply;
+}
+html.site-dark[data-bg="warm"], html.site-dark[data-bg="warm"] body { background-color:#221f1d; }
+html.site-dark[data-bg="grid"], html.site-dark[data-bg="grid"] body {
+  background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);
+  background-blend-mode:normal;
+}
+html.site-dark[data-bg="glow"], html.site-dark[data-bg="glow"] body {
+  background-image:radial-gradient(100% 100% at 50% 0%,#343236,#17181a);
+  background-blend-mode:normal;
+}
+html.site-dark :is(#asciiCanvas,#bgCanvas,.bg-cloud-frame) { filter:invert(1);opacity:.22; }
+html.site-dark .home-v2-view { --pv-ink:var(--ink); position:relative; }
+html.site-dark .pv-bar { background:var(--ink);color:var(--bg); }
+html.site-dark .type-cover { color:var(--ink);background:linear-gradient(115deg,#303437,#222928); }
+html.site-dark .work-card:hover { border-color:#ffffff75; }
+html.site-dark :is(.cat-work,.wall-card) .wc-tag { background:#ffffff0d;color:#eee;border-color:#ffffff38; }
+html.site-dark :is(.sb-menu-btn,.screen-pause,.dev-wheel-toggle,.dev-wheel-item,.admin-new,.adm-field input,.adm-field textarea,.adm-field select) { color:var(--ink);background:var(--paper); }
+html.site-dark :is(.admin-edit:hover,.admin-chip.is-on,.adm-save,.dev-wheel-item.is-on,.project-album-cta a:hover) { background:var(--ink);color:var(--bg); }
+html.site-dark :is(.admin-slug,.admin-cat) { color:var(--muted); }
+html.site-dark :is(.admin-fb-type[data-type="bug"],.admin-warn) {color:#ff9786}
+html.site-dark .adm-hint--ok {color:#6bdfa2}
+html.site-dark :focus-visible { outline-color:#ff957b; }
+html.site-dark ::selection { background:#f6e0d8;color:#17181a; }
+
+/* 在明亮底图或低不透明度下，玻璃上的文字仍需有稳定的暗色衬底。 */
+html.glass-dark :is(.lpf-root,.lpf-setfab,.lpf-fly,.update-note,.sb-flyout) {
+  --ink:white; --ink-2:white; --muted:#d6d7da; --line:#fff3; --line-soft:#ffffff21;
+  --lg-foreground:white; --lg-field-glass:#292a2ef2; color:white;
+}
+html.glass-dark .lpf-root .brand-logo { filter:none;fill:white; }
+html.glass-dark .lpf-root .brand-ver { color:#ddd;opacity:.85; }
+html .lpf-root .lpf-searchbox[data-open="true"][data-closing="false"] { overflow:visible;z-index:3; }
+html .lpf-root .lpf-searchbox .lpf-results { position:absolute;overflow:auto;overscroll-behavior:contain;max-height:min(300px,calc(100dvh - 110px)); }
+html:not(.glass-dark) .lpf-root .lpf-results { background:#fffffff5; }
+html.glass-dark .lpf-root .lpf-row { color:white; }
+html.glass-dark .lpf-root .lpf-panel, html.glass-dark .lpf-root .lpf-fly,
+html.glass-dark .lpf-root .lpf-results,html.glass-dark .lpf-root .lpf-searchfield .lg-input,
+html.glass-dark .lpf-root .lpf-searchbtn,html.glass-dark .lpf-setfab .lpf-setbtn,
+html.glass-dark .m-search:not(.is-open),html.m-bottom-nav.glass-dark .m-setfab,
+html.glass-dark .back-top-fab,html.glass-dark .sb-search-results {
+  background:rgba(29,30,33,calc(.83 + .16 * var(--nav-alpha,.55)))!important;
+  color:white;
+}
+html.glass-dark .lpf-root .lpf-result:hover { background:#ffffff1a; }
+html.glass-dark .lpf-root .lpf-search input { color:white; }
+html.glass-dark .lpf-root .lpf-search input::placeholder {color:#d6d7da}
+html.glass-dark .lpf-root .lpf-group-title,html.glass-dark .lpf-root .brand-en { color:#ddd;opacity:1 }
+html.glass-dark body.homepage .wall-card,html.glass-dark .sidebar { background-color:rgba(22,23,26,calc(.82 + .18 * var(--card-alpha,.55))); }
+html.glass-dark .wall-card .wc-tag {background:#ffffff12;color:white;border-color:#ffffff38}
+html.glass-dark .update-note__close {color:white}

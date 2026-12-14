@@ -81,7 +81,7 @@ setTimeout(() => {
   check("玻璃面板", !!d.querySelector(".sg-panel"));
   check("标题「设置」", (d.querySelector(".sg-title") || {}).textContent === "设置");
   check("背景缩略 12 张", d.querySelectorAll(".sg-chip").length === 12, String(d.querySelectorAll(".sg-chip").length));
-  check("分节 7 个（首页/导航/背景/卡片/反馈/关于/开发者中的已渲染）", d.querySelectorAll(".sg-sec").length === 7, String(d.querySelectorAll(".sg-sec").length));
+  check("分节 8 个（外观/首页/导航/背景/卡片/反馈/关于/开发者中的已渲染）", d.querySelectorAll(".sg-sec").length === 8, String(d.querySelectorAll(".sg-sec").length));
   check("滑杆存在", !!d.querySelector('[role="slider"], [class*="slider"]'));
   check("入口行 4 条", d.querySelectorAll(".sg-entry").length === 4, String(d.querySelectorAll(".sg-entry").length));
   check("旧面板已隐藏标记", window.getComputedStyle(d.querySelector(".settings-body")).display !== "");

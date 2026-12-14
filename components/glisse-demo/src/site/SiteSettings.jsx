@@ -5,6 +5,7 @@ const LS = {
   alpha: "lpf.glass.alpha",
   blur: "lpf.glass.blur",
   dark: "lpf.glass.dark",
+  theme: "lpf.theme.dark",
   nav: "lpf.nav.style",
   home: "lpf.home.version",
   bg: "lpf.bg.preset",
@@ -153,6 +154,7 @@ function Section({ title, children }) {
 
 export default function SiteSettings() {
   const [view, setView] = useState("main");
+  const [siteDark, setSiteDark] = useState(() => document.documentElement.classList.contains("site-dark"));
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("glass-dark"));
   const [alpha, setAlpha] = useState(() => Math.round(readAlpha()));
   const [blur, setBlur] = useState(() => String(nearestBlur(ls(LS.blur, 7))));
@@ -267,6 +269,14 @@ export default function SiteSettings() {
     setBlur(v);
     applyBlur(v);
     lsSet(LS.blur, Number(v));
+  };
+  const changeTheme = (on) => {
+    const glass = on || ls(LS.dark, "0") === "1";
+    setSiteDark(on);
+    setDark(glass);
+    document.documentElement.classList.toggle("site-dark", on);
+    document.documentElement.classList.toggle("glass-dark", glass);
+    lsSet(LS.theme, on ? "1" : "0");
   };
   const changeDark = (on) => {
     setDark(on);
@@ -406,6 +416,15 @@ export default function SiteSettings() {
         <div className="sg-body" ref={bodyRef}>
           {view === "main" ? (
             <>
+              <Section title="外观">
+                <Row label="全站深色模式">
+                  <Switch aria-label="全站深色模式" checked={siteDark} onCheckedChange={changeTheme} />
+                </Row>
+                {siteDark ? <p className="sg-hint">已同步开启深色玻璃。关闭后恢复原来的玻璃设置。</p> :
+                  <Row label="深色玻璃">
+                    <Switch aria-label="深色玻璃" checked={dark} onCheckedChange={changeDark} />
+                  </Row>}
+              </Section>
               <Section title="首页">
                 <SegmentedControl aria-label="首页版本"
                   items={[
@@ -458,9 +477,6 @@ export default function SiteSettings() {
                   <span className="sg-lb">模糊强度</span>
                 </div>
                 <SegmentedControl aria-label="模糊强度" items={blurItems} value={blur} onValueChange={changeBlur} size="sm" />
-                <Row label="深色玻璃">
-                  <Switch aria-label="深色玻璃" checked={dark} onCheckedChange={changeDark} />
-                </Row>
               </Section>
 
               <Section title="反馈">

@@ -16,7 +16,7 @@ const ICO = require('./js/sb-icons.cjs');
 const ROOT = __dirname;
 const BRAND = '刘业鹏';
 const BRAND_EN = 'Portfolio';
-const CSS_V = 327, DATA_V = 11, NAV_V = 177, SITE_V = 2, BG_V = 8, SHOW_V = 21, ASCII_V = 11, ALBUM_V = 2, CHANGELOG_V = 3;   // 改动对应文件时各自 +1
+const CSS_V = 328, DATA_V = 11, NAV_V = 178, SITE_V = 2, BG_V = 8, SHOW_V = 21, ASCII_V = 11, ALBUM_V = 2, CHANGELOG_V = 3;   // 改动对应文件时各自 +1
 const UPDATE_V = 2;
 
 /* ---------- 相册清单（自动生成 js/albums.js） ----------
@@ -570,7 +570,7 @@ function buildCategory(catKey, cat) {
     <link rel="stylesheet" href="../css/style.css?v=${CSS_V}">
     <link rel="stylesheet" href="../css/nav-float.css?v=${CSS_V}">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
-        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{if(localStorage.getItem('lpf.glass.dark')==='1'){document.documentElement.classList.add('glass-dark');}}catch(e){}})();(function(){try{
+        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{var c=document.documentElement.classList,d=localStorage.getItem('lpf.theme.dark')==='1';if(d)c.add('site-dark');if(d||localStorage.getItem('lpf.glass.dark')==='1')c.add('glass-dark');}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
             if(a===null){a=localStorage.getItem('lpf.card.alpha')||localStorage.getItem('lpf.nav.alpha');}
             var r=document.documentElement.style;
@@ -682,7 +682,7 @@ ${s.items.map(arcItemHTML).join('\n')}
     <link rel="stylesheet" href="../css/style.css?v=${CSS_V}">
     <link rel="stylesheet" href="../css/nav-float.css?v=${CSS_V}">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
-        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();
+        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{var c=document.documentElement.classList,d=localStorage.getItem('lpf.theme.dark')==='1';if(d)c.add('site-dark');if(d||localStorage.getItem('lpf.glass.dark')==='1')c.add('glass-dark');}catch(e){}})();
 try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             !window.matchMedia('(max-width: 1000px)').matches) {
             document.documentElement.classList.add('sb-collapsed');
@@ -761,7 +761,7 @@ function buildProject(w) {
     <link rel="stylesheet" href="../css/style.css?v=${CSS_V}">
     <link rel="stylesheet" href="../css/nav-float.css?v=${CSS_V}">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
-        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();
+        (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{var c=document.documentElement.classList,d=localStorage.getItem('lpf.theme.dark')==='1';if(d)c.add('site-dark');if(d||localStorage.getItem('lpf.glass.dark')==='1')c.add('glass-dark');}catch(e){}})();
 try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             !window.matchMedia('(max-width: 1000px)').matches) {
             document.documentElement.classList.add('sb-collapsed');
