@@ -32,8 +32,7 @@ window.portfolioFeedback = {
         var q = hit ? '?v=' + hit[1] : '';
         var loaded = false;
         function want() {
-            var poster = html.classList.contains('home-v2');
-            return html.getAttribute('data-nav') === 'float' && (window.innerWidth > 1000 || poster);
+            return html.getAttribute('data-nav') === 'float' && window.innerWidth > 1000;
         }
         function ensure() {
             if (!want() || loaded || !document.body) return;
@@ -94,6 +93,16 @@ window.portfolioFeedback = {
     var fly = document.getElementById('sbFlyout');
     var flyInner = document.getElementById('flyInner');
     var menuBtn = document.getElementById('sbMenuBtn');
+    // 两版首页共用一个菜单入口。海报版隐藏了原本承载按钮的卡片墙。
+    if (menuBtn && menuBtn.closest('#screen')) {
+        var menuHome = menuBtn.parentElement;
+        function syncMenuHome() {
+            var target = document.documentElement.classList.contains('home-v2') ? document.body : menuHome;
+            if (menuBtn.parentElement !== target) target.appendChild(menuBtn);
+        }
+        syncMenuHome();
+        new MutationObserver(syncMenuHome).observe(document.documentElement, {attributes:true,attributeFilter:['class']});
+    }
     var backdrop = document.getElementById('sbBackdrop');
     var isNarrow = function () { return window.matchMedia('(max-width: 1000px)').matches; };
 

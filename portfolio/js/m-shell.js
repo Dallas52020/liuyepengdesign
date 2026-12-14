@@ -19,7 +19,17 @@
     enabled = localStorage.getItem("lpf.navbottom") === "1";
   } catch (e) {}
   if (!enabled) return;
-  document.documentElement.classList.add("m-bottom-nav");
+  var narrow = window.matchMedia("(max-width: 1000px)");
+  function syncLayout() {
+    document.documentElement.classList.toggle("m-bottom-nav", narrow.matches);
+    if (narrow.matches && window.__lpfTabBarBoot) window.__lpfTabBarBoot();
+    if (!narrow.matches) {
+      var dialog = document.querySelector(".ms-dialog[open]");
+      if (dialog) dialog.querySelector("#mSearchClose").click();
+    }
+  }
+  narrow.addEventListener("change", syncLayout);
+  syncLayout();
 
   var SEARCH_HTML =
     '<div class="m-search" id="mSearch" data-open="false">' +

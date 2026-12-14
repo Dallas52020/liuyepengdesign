@@ -19,8 +19,7 @@ function ensureStyle() {
 
 function want() {
   const html = document.documentElement;
-  const poster = html.classList.contains('home-v2');
-  return html.getAttribute('data-nav') === 'float' && (window.innerWidth > 1000 || poster);
+  return html.getAttribute('data-nav') === 'float' && window.innerWidth > 1000;
 }
 
 function isDark() {
@@ -49,6 +48,7 @@ function unmount() {
   if (host && host.parentNode) host.parentNode.removeChild(host);
   host = null;
   document.documentElement.removeAttribute('data-glass-nav');
+  if (window.innerWidth <= 1000) document.documentElement.classList.remove('sb-collapsed');
   const sb = document.querySelector('.sidebar');
   if (sb) sb.classList.remove('is-glass-react');
 }

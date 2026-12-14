@@ -10,7 +10,7 @@
     "browser": "playwright install chromium --only-shell",
     "preview": "node qa/server.mjs",
     "qa": "node qa/verify.mjs",
-    "accept": "npm run check && npm run build && npm test && npm run smoke && npm run qa && node qa/content.mjs && node qa/tabbar.mjs && node qa/desktop.mjs && node qa/search.mjs && node qa/settings.mjs && node qa/theme.mjs"
+    "accept": "npm run check && npm run build && npm test && npm run smoke && npm run qa && node qa/content.mjs && node qa/tabbar.mjs && node qa/desktop.mjs && node qa/search.mjs && node qa/settings.mjs && node qa/theme.mjs && node qa/responsive.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0"

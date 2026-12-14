@@ -11,8 +11,8 @@
     <meta property="og:title" content="刘业鹏 · 个人作品集">
     <meta property="og:description" content="城市更新 / 商业展示 / 品牌视觉 / 研究与实践">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=328">
-    <link rel="stylesheet" href="css/nav-float.css?v=328">
+    <link rel="stylesheet" href="css/style.css?v=329">
+    <link rel="stylesheet" href="css/nav-float.css?v=329">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{var c=document.documentElement.classList,d=localStorage.getItem('lpf.theme.dark')==='1';if(d)c.add('site-dark');if(d||localStorage.getItem('lpf.glass.dark')==='1')c.add('glass-dark');}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -40,7 +40,7 @@
     var q = location.search || "";
     if (q.indexOf("nav=bottom") >= 0) localStorage.setItem("lpf.navbottom", "1");
     if (q.indexOf("nav=side") >= 0) localStorage.removeItem("lpf.navbottom");
-    if (localStorage.getItem("lpf.navbottom") === "1") document.documentElement.classList.add("m-bottom-nav");
+    if (innerWidth <= 1000 && localStorage.getItem("lpf.navbottom") === "1") document.documentElement.classList.add("m-bottom-nav");
   } catch (e) {}
 })();
 </script>
@@ -408,7 +408,7 @@
             </div>
             <div class="pv-pair pv-p4">
                 <span class="pv-line pv-l4">Works</span>
-                <p class="pv-bar pv-bar--stmt">We are committed to integrating architecture with exhibitions,<br>ensuring the design tells stories and conveys culture.<br>Showcasing the collision and fusion of history and modernity,<br>considering its interconnection with urban design.</p>
+                <p class="pv-bar pv-bar--stmt">We are committed to integrating architecture with exhibitions, <br>ensuring the design tells stories and conveys culture. <br>Showcasing the collision and fusion of history and modernity, <br>considering its interconnection with urban design.</p>
             </div>
             <div class="pv-pair pv-p5">
                 <span class="pv-line pv-l5">2024-2026</span>
@@ -481,8 +481,8 @@
     <script src="js/data.js?v=11"></script>
 
     <script src="js/changelog.js?v=3"></script>
-    <script src="js/nav.js?v=178"></script>
-<script src="js/nav-float.js?v=328"></script>
+    <script src="js/nav.js?v=179"></script>
+<script src="js/nav-float.js?v=329"></script>
     <script src="js/main.js?v=11"></script>
     <script src="js/showcase.js?v=21"></script>
     <script src="js/bg.js?v=8"></script>
@@ -656,7 +656,7 @@
 })();
 </script>
     <script id="mShellTabbar" src="js/tabbar.js?v=21"></script>
-    <script src="js/m-shell.js?v=328"></script>
+    <script src="js/m-shell.js?v=329"></script>
 <div class="m-catsheet" id="mCatsheet" aria-hidden="true">
   <div class="m-catsheet__head">
     <span class="m-catsheet__title">分类</span>
