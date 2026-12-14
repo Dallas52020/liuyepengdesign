@@ -41,3 +41,7 @@
 在页面 URL 后加 `?nav=bottom` 使用底栏，`?nav=side` 恢复侧栏。底栏的入口、分类高亮和触摸处理在 components/float-nav-glass/src/tabbar.jsx。修改时同步更新首页与 portfolio/js/m-shell.js 的组件版本及 build-pages.js 中的资源版本。
 
 构建后可用 `node qa/tabbar.mjs` 单独检查底栏。脚本通过 Chromium 触摸事件验证轻触阈值、镜片位置、拖动、取消、历史返回和作品分类。另检查连续激活入口与减少动态效果。深色模式截图保存在 preview-report 中。
+
+### 桌面悬浮导航
+
+构建后运行 `node qa/desktop.mjs` 检查首页避让、短窗口滚动、收展、拖动吸附、Esc 取消和分类预览。可通过 PREVIEW_CHROME 指定 Chromium 路径。该检查已纳入 `npm run accept`。

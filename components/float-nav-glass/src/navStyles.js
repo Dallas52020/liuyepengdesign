@@ -33,8 +33,7 @@ body:has(.settings-panel.is-open) .lpf-setfab { opacity: 0; visibility: hidden; 
 .lpf-collapse { flex: none; }
   .lpf-root .lg-button.lpf-collapse { width: 48px; height: 48px; min-width: 48px; }
 .lpf-search { padding: 0 24px 12px; }
-/* 文字不从左右被裁出来：宽度补完前保持透明并上移 7px，
-   等面板全宽后再从上往下逐行滑入，避免 ellipsis 逐字裁切的观感。 */
+/* 宽度接近展开值时淡入文字 */
 .lpf-root .lpf-label, .lpf-root .lpf-count { transform: translate3d(0, -7px, 0); will-change: opacity, transform; }
 .lpf-root[data-expanded="false"] .lpf-count,
 .lpf-root[data-expanded="false"] .lpf-label {
@@ -47,29 +46,8 @@ body:has(.settings-panel.is-open) .lpf-setfab { opacity: 0; visibility: hidden; 
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition: opacity .22s ease, transform .3s cubic-bezier(.22, .8, .2, 1);
-  transition-delay: .46s;
+  transition-delay: .19s;
 }
-.lpf-root[data-expanded="true"] .lpf-group-title { transition-delay: .46s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(1) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(1) .lpf-count { transition-delay: 0.46s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(2) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(2) .lpf-count { transition-delay: 0.488s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(3) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(3) .lpf-count { transition-delay: 0.516s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(4) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(4) .lpf-count { transition-delay: 0.544s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(5) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(5) .lpf-count { transition-delay: 0.572s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(6) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(6) .lpf-count { transition-delay: 0.6s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(7) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(7) .lpf-count { transition-delay: 0.628s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(8) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(8) .lpf-count { transition-delay: 0.656s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(9) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(9) .lpf-count { transition-delay: 0.684s; }
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(10) .lpf-label,
-.lpf-root[data-expanded="true"] .lpf-list > li:nth-child(10) .lpf-count { transition-delay: 0.712s; }
 .lpf-root[data-expanded="false"] .lpf-foot { visibility: hidden; }
 .lpf-root[data-expanded="false"] .lpf-group-title { visibility: hidden; opacity: 0; }
 .lpf-group { padding: 0; }
@@ -307,5 +285,32 @@ body:has(.settings-panel.is-open) .lpf-setfab { opacity: 0; visibility: hidden; 
   --lg-blur: 18px;
   backdrop-filter: blur(18px) saturate(1.6) !important;
   -webkit-backdrop-filter: blur(18px) saturate(1.6) !important;
+}
+
+@media (min-width: 1001px) {
+  .lpf-root .lpf-panel {
+    max-height: calc(100vh - 104px);
+    transition: width .34s cubic-bezier(.2,.8,.2,1);
+  }
+  .lpf-root[data-expanded="true"] .lpf-panel {
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.32), 0 8px 30px -12px rgba(0,0,0,.22);
+  }
+  .lpf-head { flex: none; }
+  .lpf-root[data-expanded] .lpf-scroll { min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
+  .lpf-scroll nav { flex: none; }
+  .lpf-row:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  .lpf-root .lpf-fly { max-height: calc(100vh - 32px); overflow-y: auto; }
+  .lpf-root nav > .lpf-pill--cursor { top: 0; transition-duration: .16s; }
+  html[data-glass-nav] .update-note { left: auto; right: 24px; bottom: 24px; width: 254px; padding: 10px 14px; }
+  html[data-glass-nav] .update-note__title { margin: 2px 0 8px; }
+  html.home-v2[data-glass-nav] .pv-head { padding-right: 64px; }
+  html.home-v2[data-glass-nav] body.homepage { padding-left: 96px; }
+  html.home-v2[data-glass-nav]:has(.lpf-root[data-expanded="true"]) body.homepage { padding-left: 312px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lpf-root, .lpf-root *, html.home-v2[data-glass-nav] body.homepage {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 `;

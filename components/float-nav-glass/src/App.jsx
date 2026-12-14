@@ -73,21 +73,21 @@ export default function App({ data, dark }) {
   const rowRefs = useRef({});
   const flyOpenTimer = useRef(0);
   const flyCloseTimer = useRef(0);
-  const [pill, setPill] = useState({ hover: null, cursor: null });
   const [drag, setDrag] = useState(null); // { top, height, sx, sy, active }
   const dragRef = useRef(null);
   const suppressRef = useRef(false);
 
   const expanded = !collapsed;
   // 宽度跟 collapse 同步翻，过渡交给 CSS，避免点击后先卡一个双 rAF 的空档
-  const widthCollapsed = collapsed;
+  const previous = useRef(collapsed);
   const [topPx, setTopPx] = useState(null);
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     const snap = () => {
       const h = el.offsetHeight || 0;
-      const next = Math.max(24, Math.round((window.innerHeight - h) / 2 / 24) * 24);
+      const next = Math.max(window.innerWidth > 1000 ? 88 : 24,
+        Math.round((window.innerHeight - h) / 48) * 24);
       setTopPx(next);
     };
     snap();
@@ -97,15 +97,20 @@ export default function App({ data, dark }) {
     return () => { ro.disconnect(); window.removeEventListener("resize", snap); };
   }, [expanded, searchOpen]);
 
-  const width = widthCollapsed ? PILL_W : PANEL_W;
+  const width = collapsed ? PILL_W : PANEL_W;
   // animatingState：展开/收起过渡期间临时关掉重材质（镜边纹理每帧重算会卡顿）
   const [animating, setAnimating] = useState(false); // animatingState
-  useEffect(() => {
-    if (widthCollapsed === collapsed) return;
+  useLayoutEffect(() => {
+    if (previous.current === collapsed) return;
+    previous.current = collapsed;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setAnimating(false);
+      return;
+    }
     setAnimating(true);
-    const t = setTimeout(() => setAnimating(false), 500);
+    const t = setTimeout(() => setAnimating(false), 350);
     return () => clearTimeout(t);
-  }, [widthCollapsed, collapsed]);
+  }, [collapsed]);
 
   // 收回：保留输入区，让 CSS 过渡把宽度从展开值收到 48px，收完再卸载内容
   const closeSearch = useCallback(() => {
@@ -153,48 +158,41 @@ export default function App({ data, dark }) {
       .slice(0, 7);
   }, [query, data]);
 
-  const measure = useCallback((key, box) => {
-    const node = rowRefs.current[key];
-    if (!node || !box) return null;
-    // 色块挂在 <nav> 里，行嵌在 .lpf-group/.lpf-list 内，offsetTop 的参照系会随分组变化；
-    // 直接用行与 <nav> 的实时矩形差，得到同一坐标系里的位置（行已不再缩放，矩形即布局尺寸）。
-    const a = box.getBoundingClientRect();
-    const b = node.getBoundingClientRect();
-    return { top: Math.round(b.top - a.top), height: Math.round(b.height) };
-  }, []);
-
-  useLayoutEffect(() => {
-    const box = listRef.current;
-    // 悬停预选与当前选中同时量：预选在收/展两态都要跟手，悬停到当前项时不重复叠一层
-    const read = (b) => ({
-      hover: hoverKey && hoverKey !== activeKey ? measure(hoverKey, b) : null,
-      cursor: activeKey ? measure(activeKey, b) : null,
-    });
-    if (box) setPill(read(box));
-    // 宽度补间结束后再量一次，避免停在旧宽度
-    const t = setTimeout(() => {
-      const b2 = listRef.current;
-      if (!b2) return;
-      setPill(read(b2));
-    }, 380);
-    return () => clearTimeout(t);
-  }, [hoverKey, expanded, collapsed, activeKey, measure, data]);
-
   useEffect(() => {
     document.documentElement.classList.toggle('sb-collapsed', collapsed);
     try { localStorage.setItem('lpf.sb.collapsed', collapsed ? '1' : '0'); } catch (e) {}
   }, [collapsed]);
 
+  const snapTimer = useRef(0);
+  function cancelTrack() {
+    clearTimeout(snapTimer.current);
+    if (dragRef.current) suppressRef.current = true;
+    dragRef.current = null;
+    setDrag(null);
+  }
+  function dismissFly() {
+    clearTimeout(flyOpenTimer.current);
+    clearTimeout(flyCloseTimer.current);
+    setFly(null);
+  }
   useEffect(() => {
     function onKey(e) {
       if (e.key !== 'Escape') return;
-      setFly(null);
+      dismissFly();
+      cancelTrack();
       setQuery('');
     }
-    function onScroll() { setFly(null); }
+    function onScroll() { dismissFly(); cancelTrack(); }
+    window.addEventListener('blur', onScroll);
+    window.addEventListener('resize', onScroll);
     document.addEventListener('keydown', onKey);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      clearTimeout(snapTimer.current);
+      clearTimeout(flyOpenTimer.current);
+      clearTimeout(flyCloseTimer.current);
+      window.removeEventListener('blur', onScroll);
+      window.removeEventListener('resize', onScroll);
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('scroll', onScroll);
     };
@@ -209,6 +207,7 @@ export default function App({ data, dark }) {
   };
 
   function scheduleFlyClose() {
+    clearTimeout(flyOpenTimer.current);
     clearTimeout(flyCloseTimer.current);
     flyCloseTimer.current = setTimeout(() => setFly(null), 200);
   }
@@ -226,21 +225,26 @@ export default function App({ data, dark }) {
   }
 
   function onTrackDown(e) {
-    if (!collapsed || !pill.cursor || e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0) return;
+    cancelTrack();
+    suppressRef.current = false;
+    const row = e.target.closest('.lpf-row');
+    if (!collapsed || !row || e.pointerType === 'touch') return;
+    const box = row.getBoundingClientRect();
+    row.setPointerCapture(e.pointerId);
     e.preventDefault(); // 阻止链接被打成原生拖拽，pointermove 才不会被吞掉
     const t = trackRows();
     if (!t) return;
     dragRef.current = {
       pointerId: e.pointerId,
       startY: e.clientY,
-      baseTop: pill.cursor.top,
-      top: pill.cursor.top,
-      height: pill.cursor.height,
+      baseTop: box.top - t.nav.getBoundingClientRect().top,
+      height: box.height,
       moved: false,
       lastY: e.clientY,
       lastT: performance.now(),
       rows: t.rows,
-      maxTop: t.height - pill.cursor.height - 4,
+      maxTop: t.rows[t.rows.length - 1].center - box.height / 2,
     };
   }
 
@@ -251,9 +255,8 @@ export default function App({ data, dark }) {
     if (!d.moved && Math.abs(raw) < 6) return;
     if (!d.moved) {
       d.moved = true;
-      try { listRef.current.setPointerCapture(e.pointerId); } catch (err) {}
+      dismissFly();
       setHoverKey(null);
-      setFly(null);
     }
     const now = performance.now();
     const v = (e.clientY - d.lastY) / Math.max(8, now - d.lastT); // px/ms
@@ -261,7 +264,7 @@ export default function App({ data, dark }) {
     d.lastT = now;
     // 拖起来先给一点基础拉伸，再按拖速叠加，速度越快拉得越长
     const stretch = Math.min(0.3, 0.06 + Math.abs(v) * 0.5);
-    const top = Math.max(2, Math.min(d.baseTop + raw, d.maxTop));
+    const top = Math.max(d.rows[0].center - d.height / 2, Math.min(d.baseTop + raw, d.maxTop));
     d.top = top;
     setDrag({
       top,
@@ -275,6 +278,10 @@ export default function App({ data, dark }) {
   function onTrackUp(e) {
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
+    const bounds = listRef.current.parentElement.getBoundingClientRect();
+    if (e.clientX < bounds.left || e.clientX > bounds.right ||
+        e.clientY < bounds.top || e.clientY > bounds.bottom) return cancelTrack();
+    onTrackMove(e);
     dragRef.current = null;
     if (!d.moved) return;
     // 吸附到最近一项
@@ -284,14 +291,14 @@ export default function App({ data, dark }) {
     const snapTop = Math.max(2, Math.min(best.center - d.height / 2, d.maxTop));
     suppressRef.current = true;
     setDrag({ top: snapTop, height: d.height, sy: 1, sx: 1, active: false });
-    setTimeout(() => {
+    snapTimer.current = setTimeout(() => {
       suppressRef.current = false; // 松手后的那次原生 click 已被吞掉，这里放行目标项
       try {
         const node = rowRefs.current[best.key];
         if (node) node.click();
       } catch (err) {}
       setDrag(null);
-    }, 260);
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160);
   }
 
   function onRowEnter(item, node) {
@@ -326,7 +333,7 @@ export default function App({ data, dark }) {
       className="lpf-collapse"
       aria-label={collapsed ? '展开导航栏' : '收起导航栏'}
       title={collapsed ? '展开导航栏' : '收起导航栏'}
-      onClick={() => { setCollapsed((v) => !v); setFly(null); }}
+      onClick={() => { cancelTrack(); dismissFly(); setCollapsed((v) => !v); }}
       icon={(
         <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
           <path d={collapsed ? 'M7 4.4 11.2 9 7 13.6' : 'M11 4.4 6.8 9l4.2 4.6'} />
@@ -442,7 +449,7 @@ export default function App({ data, dark }) {
           {collapseBtn}
         </div>
 
-        <div className="lpf-scroll">
+        <div className="lpf-scroll" onScroll={() => { dismissFly(); cancelTrack(); }}>
           <nav
             aria-label="主导航"
             ref={listRef}
@@ -450,7 +457,8 @@ export default function App({ data, dark }) {
             onPointerDown={onTrackDown}
             onPointerMove={onTrackMove}
             onPointerUp={onTrackUp}
-            onPointerCancel={onTrackUp}
+            onPointerCancel={cancelTrack}
+            onLostPointerCapture={() => { if (dragRef.current) cancelTrack(); }}
           >
             {drag ? (
               <div
@@ -469,7 +477,7 @@ export default function App({ data, dark }) {
                       onRowEnter(it, e.currentTarget);
                     };
                     const handleClick = (e) => {
-                      if (suppressRef.current) {
+                      if (suppressRef.current && e.detail) {
                         e.preventDefault();
                         suppressRef.current = false;
                       }
@@ -478,10 +486,11 @@ export default function App({ data, dark }) {
                       <li key={it.key} role="none">
                         <a
                           className={'lpf-row' + (isActive ? ' is-active' : '')}
+                          aria-current={isActive ? 'page' : undefined}
                           href={it.href}
                           draggable={false}
                           title={it.title || undefined}
-                          ref={(node) => { if (node) rowRefs.current[it.key] = node; }}
+                          ref={(node) => { if (node) rowRefs.current[it.key] = node; else delete rowRefs.current[it.key]; }}
                           onPointerEnter={handleEnter}
                           onFocus={handleEnter}
                           onClick={handleClick}
