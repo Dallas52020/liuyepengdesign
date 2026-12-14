@@ -16,7 +16,7 @@ const ICO = require('./js/sb-icons.cjs');
 const ROOT = __dirname;
 const BRAND = '刘业鹏';
 const BRAND_EN = 'Portfolio';
-const CSS_V = 326, DATA_V = 11, NAV_V = 176, SITE_V = 2, BG_V = 8, SHOW_V = 21, ASCII_V = 11, ALBUM_V = 2, CHANGELOG_V = 3;   // 改动对应文件时各自 +1
+const CSS_V = 327, DATA_V = 11, NAV_V = 176, SITE_V = 2, BG_V = 8, SHOW_V = 21, ASCII_V = 11, ALBUM_V = 2, CHANGELOG_V = 3;   // 改动对应文件时各自 +1
 const UPDATE_V = 2;
 
 /* ---------- 相册清单（自动生成 js/albums.js） ----------
@@ -825,6 +825,7 @@ function syncIndexVersions() {
     const map = [
         [/css\/style\.css\?v=\d+/g, 'css/style.css?v=' + CSS_V],
         [/css\/nav-float\.css\?v=\d+/g, 'css/nav-float.css?v=' + CSS_V],
+        [/js\/m-shell\.js\?v=\d+/g, 'js/m-shell.js?v=' + CSS_V],
         [/js\/data\.js\?v=\d+/g, 'js/data.js?v=' + DATA_V],
         [/js\/nav\.js\?v=\d+/g, 'js/nav.js?v=' + NAV_V],
         [/js\/nav-float\.js\?v=\d+/g, 'js/nav-float.js?v=' + CSS_V],

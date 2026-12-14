@@ -45,3 +45,7 @@
 ### 桌面悬浮导航
 
 构建后运行 `node qa/desktop.mjs` 检查首页避让、短窗口滚动、收展、拖动吸附、Esc 取消和分类预览。可通过 PREVIEW_CHROME 指定 Chromium 路径。该检查已纳入 `npm run accept`。
+
+### 手机底栏模式下的搜索
+
+首页与子页通过 js/m-shell.js 检索 SITE_WORKS。输入多个词时用空格分隔，结果需包含所有关键词。点击作品或按回车进入详情，清空按钮保留搜索面板。构建后可运行 `node qa/search.mjs` 检查三种手机宽度下的搜索与跳转。

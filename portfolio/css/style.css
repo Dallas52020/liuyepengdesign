@@ -4370,3 +4370,47 @@ html.m-bottom-nav .sb-menu-btn {
 .contact-email { font-size:clamp(15px,4.45vw,38px); overflow-wrap:anywhere; word-break:normal; }
 
 .album-stage { touch-action: pan-y pinch-zoom; }
+
+/* 手机搜索使用独立对话框，避免设置按钮与底栏拦截触摸。 */
+html:has(.ms-dialog[open]) { overflow: hidden; }
+.ms-dialog {
+  --paper: rgba(252,252,251,.97);
+  --secondary: #606063;
+  position: fixed; inset: 0 0 auto; width: 100%; max-width: none; max-height: none;
+  margin: 0; padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  box-sizing: border-box; border: 0; overflow: hidden; background: transparent; color: #161616;
+}
+.ms-dialog[open] { display: flex; flex-direction: column; gap: 8px; }
+.ms-dialog::backdrop { background: rgba(20,20,24,.23); backdrop-filter: blur(9px); }
+html.glass-dark .ms-dialog { --paper: rgba(32,32,34,.98); --secondary: #bbb; color: #fafafa; }
+html.m-bottom-nav .ms-dialog .m-search.is-open {
+  position: relative; inset: auto; flex: none; width: 100%; background: var(--paper); color: inherit;
+}
+.ms-dialog .m-search__input { font-size: 16px; }
+.ms-dialog .m-search__ico, .ms-dialog .m-search__input::placeholder { color: var(--secondary); }
+.ms-dialog .m-search__close, .ms-clear {
+  flex: none; width: 44px; height: 44px; font: inherit; font-size: 14px; color: inherit;
+  background: none; padding: 0; border: none; cursor: pointer;
+}
+.ms-clear { font-size: 22px; color: var(--secondary); }
+.ms-sheet {
+  background: var(--paper); border-radius: 24px; padding: 18px 18px 10px;
+  overflow: auto; overscroll-behavior: contain; max-height: 62vh;
+  box-shadow: 0 12px 40px -22px #0005; font-size: 15px; line-height: 1.45;
+}
+.ms-sheet [role=status] { font-weight: 600; margin-bottom: 10px; }
+.ms-list p, .ms-list small { color: var(--secondary); font-size: 13px; }
+.ms-list p { margin: -4px 0 12px; }
+.ms-list button {
+  font: inherit; font-size: 14px; padding: 0 14px; min-height: 44px; margin: 0 6px 6px 0;
+  border: 0; border-radius: 24px; color: inherit; background: #8882; cursor: pointer;
+}
+.ms-list a { position: relative; display: block; padding: 13px 24px 13px 0; color: inherit; text-decoration: none; border-top: 1px solid #8884; }
+.ms-list small { display: block; margin-top: 4px; }
+.ms-list a::after { content: "↗"; position: absolute; top: 13px; right: 1px; color: var(--secondary); }
+.ms-list :is(a,button):active { background: #8883; }
+.ms-dialog :focus-visible:not(input) { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-sheet { animation: ms-in .2s ease-out; }
+  @keyframes ms-in { from { opacity: 0; transform: translateY(-6px); } }
+}
