@@ -1,3 +1,33 @@
+/* iPad 从历史记录恢复时也检查设置样式。新样式加载成功后再替换旧表。 */
+(function () {
+    var root = document.documentElement;
+    if (!root.hasAttribute('data-ipad') && navigator.maxTouchPoints > 1 &&
+        /Macintosh|iPad/.test(navigator.userAgent)) {
+        root.setAttribute('data-ipad', '');
+    }
+    if (!root.hasAttribute('data-ipad')) return;
+    var revision = 331;
+    var pending = false;
+    function checkStyles() {
+        if (pending || Number(getComputedStyle(root).getPropertyValue('--ipad-settings-revision')) >= revision) return;
+        var current = document.querySelector('link[rel="stylesheet"][href*="css/style.css"]');
+        if (!current) return;
+        var url = new URL(current.href);
+        if (Number(url.searchParams.get('v')) >= revision) return;
+        url.searchParams.set('v', revision);
+        var fresh = current.cloneNode(false);
+        fresh.href = url.href;
+        pending = true;
+        fresh.onload = function () { current.remove(); pending = false; };
+        fresh.onerror = function () { fresh.remove(); pending = false; };
+        current.after(fresh);
+    }
+    checkStyles();
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) checkStyles();
+    });
+})();
+
 /* ============================================================
    悬浮导航栏 · 交互（只服务 data-nav="float"）
    ------------------------------------------------------------
