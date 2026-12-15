@@ -18,6 +18,23 @@ try {
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     const box=s=>p.locator(s).first().boundingBox();
+    const circle=async(selector,size)=>{
+      const r=await box(selector);
+      assert.deepEqual([r.width,r.height],[size,size],selector);
+      assert.equal(await p.locator(selector).first().evaluate(e=>getComputedStyle(e).borderRadius),'50%');
+    };
+    const settings=async trigger=>{
+      await circle(trigger,96);
+      await p.locator(trigger).first().tap();
+      await p.waitForTimeout(1100);
+      await circle('.sg-head button',72);
+      const r=await box('.sg-body');
+      assert(r.width>=560 && r.y+r.height<=height+1);
+      assert(await p.locator('.sg-body').first().evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+      await p.locator('.sg-head button').first().tap();
+      await p.waitForTimeout(500);
+      assert.equal(await p.locator('#settingsPanel').getAttribute('aria-hidden'),'true');
+    };
     for(const [file,selector] of [['index.html','.pv-l2'],['category/urban.html','.cat-cards'],['project/shougang-urban-renewal.html','.project-hero, main.sub-main'],['contact.html','.contact-email']]){
       await p.goto(url+file);
       const toggle=p.locator(wide?'.lpf-collapse':'#sbMenuBtn').first();
@@ -38,12 +55,24 @@ try {
         assert.equal((await box('.lpf-searchbox')).width,96);
         assert.equal((await box('.lpf-row')).height,96);
       } else assert.equal((await box('#sbMenuBtn')).width,88);
+      if(wide && file==='index.html'){
+        await settings('.lpf-setbtn');
+        await p.locator('.lpf-searchbtn').first().tap();
+        const input=p.locator('.lpf-searchbox input');
+        await input.fill('首钢');
+        await p.waitForTimeout(450);
+        assert.equal((await box('.lpf-searchfield .lg-input')).height,96);
+        await p.locator('.lpf-result').first().waitFor();
+        await p.keyboard.press('Escape');
+        await p.locator('.lpf-searchbtn').first().waitFor();
+      }
       for(const opening of [true,false]){
         await toggle.tap();
         await p.waitForTimeout(125);
         await check();
         await p.waitForTimeout(460);
         await check();
+        await circle(wide?'.lpf-collapse':'#sbMenuBtn',wide?96:88);
         if(opening){
           const r=await box(panel);
           assert.equal(r.width,wide?576:640);
@@ -59,6 +88,10 @@ try {
     if(!wide){
       await p.goto(url+'?nav=bottom');
       await p.locator('.m-tab-face').first().waitFor();
+      await settings('.m-setfab');
+      await p.tap('#mSearchBtn');
+      assert.equal((await box('#mSearch')).height,96);
+      await p.keyboard.press('Escape');
       assert.equal((await box('.m-botnav__host .lg-segmented')).height,128);
       assert((await box('.pv-foot')).y+(await box('.pv-foot')).height<=(await box('.m-botnav')).y);
     }
