@@ -4585,3 +4585,56 @@ body.sb-open :is(.update-note,.back-top-fab),body:has(.update-note.is-on) .back-
   html[data-ipad].m-bottom-nav :is(.back-top-fab,.update-note) {bottom:calc(156px + env(safe-area-inset-bottom))}
   html[data-ipad].m-bottom-nav #settingsPanel {bottom:calc(156px + env(safe-area-inset-bottom))!important;height:min(700px,calc(100dvh - 172px - env(safe-area-inset-bottom)))!important}
 }
+
+/* iPad 独立控件与设置。缩放内容层，保留外层抽屉的视口定位。 */
+html[data-ipad] .lpf-setfab .lpf-setbtn,
+html[data-ipad].m-bottom-nav .m-setfab {
+  width:96px; height:96px; border-radius:50%; padding:0;
+}
+html[data-ipad] .lpf-setfab .lpf-setbtn svg,
+html[data-ipad].m-bottom-nav .m-setfab svg {width:36px;height:36px}
+html[data-ipad]:not(.m-bottom-nav) #settingsPanel {width:min(606px,100vw)}
+html[data-ipad] #settingsPanel .sg-root {zoom:1.5}
+html[data-ipad] #settingsPanel .sg-head button,
+html[data-ipad] #settingsClose,
+html[data-ipad] .lpf-root .lg-button.lpf-collapse {
+  flex:none; width:48px; height:48px; padding:0; border-radius:50% !important;
+}
+html[data-ipad] #settingsPanel .sg-head button svg {width:22px;height:22px}
+html[data-ipad].m-bottom-nav #settingsPanel {
+  height:min(1050px,calc(100dvh - 172px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
+}
+html[data-ipad].m-bottom-nav .m-search.m-search {height:96px}
+html[data-ipad].m-bottom-nav .m-search:not(.is-open),
+html[data-ipad].m-bottom-nav .m-search__btn {width:96px;height:96px}
+html[data-ipad].m-bottom-nav .m-search__btn svg {width:36px;height:36px}
+html[data-ipad] .ms-dialog .m-search__input {font-size:22px}
+
+/* 输入框始终按最终宽度排版，只裁切玻璃层，不裁切搜索结果。 */
+@keyframes ipad-search-reveal {
+  from {clip-path:inset(0 calc(100% - 48px) 0 0 round 24px)}
+  to {clip-path:inset(0 0 0 0 round 24px)}
+}
+html[data-ipad] .lpf-root .lpf-searchbox {transition:none}
+html[data-ipad] .lpf-root .lpf-searchbox[data-open="true"],
+html[data-ipad] .lpf-searchfield .lpf-search {padding:0}
+html[data-ipad] .lpf-root .lpf-searchfield {flex:none;width:276px}
+html[data-ipad] .lpf-root .lpf-searchfield .lg-input {
+  height:48px; padding-inline:15px; --lg-control-font:16px;
+  animation:ipad-search-reveal .3s cubic-bezier(.2,.75,.25,1);
+}
+html[data-ipad] .lpf-root .lpf-searchfield .lg-input-icon {width:18px}
+html[data-ipad] .lpf-root .lpf-searchbox[data-closing="true"] {
+  width:276px !important; pointer-events:none;
+}
+html[data-ipad] .lpf-root .lpf-searchbox[data-closing="true"] .lg-input {
+  animation:ipad-search-hide .3s ease-out forwards;
+}
+@keyframes ipad-search-hide {
+  from {clip-path:inset(0 0 0 0 round 24px)}
+  to {clip-path:inset(0 calc(100% - 48px) 0 0 round 24px)}
+}
+html[data-ipad] .lpf-searchbox[data-closing="true"] .lpf-results {display:none}
+@media (prefers-reduced-motion:reduce) {
+  html[data-ipad] .lpf-root .lpf-searchbox .lg-input {animation-duration:1ms}
+}
