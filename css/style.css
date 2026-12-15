@@ -4691,3 +4691,6 @@ html[data-ipad] #settingsPanel .lg-segmented-thumb {box-shadow:inset 0 0 0 1px v
 html[data-ipad] #settingsPanel .lg-segmented .lg-tab[aria-checked="true"] {
   color:var(--selection);font-weight:700;
 }
+
+/* 与 nav-float.js 的缓存检查配套。 */
+html[data-ipad] { --ipad-settings-revision: 331; }
