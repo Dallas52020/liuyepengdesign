@@ -1145,6 +1145,27 @@ window.addEventListener('storage', function (e) {
         gridLayer.className = 'dev-grid-layer';
         document.body.appendChild(gridLayer);
 
+        var tabletWheel = document.documentElement.hasAttribute('data-ipad');
+        if (tabletWheel && devWheelToggle) {
+            devWheelToggle.setAttribute('aria-controls', 'devWheelRing');
+            devWheelToggle.querySelector('svg').innerHTML =
+                '<path d="M5.5 4.5 1.5 9l4 4.5M12.5 4.5l4 4.5-4 4.5M10.5 2.5l-3 13"/>';
+            devWheelRing.setAttribute('role', 'group');
+            devWheelRing.setAttribute('aria-label', '开发工具');
+            devWheelRing.querySelectorAll('button').forEach(function (item) { item.removeAttribute('role'); });
+            document.addEventListener('pointerdown', function (e) {
+                if (!devWheel.contains(e.target)) setWheelOpen(false);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && devWheel.classList.contains('is-open')) {
+                    setWheelOpen(false);
+                    devWheelToggle.focus({preventScroll:true});
+                }
+            });
+            if (settingsPanel) new MutationObserver(function () {
+                if (settingsPanel.classList.contains('is-open')) setWheelOpen(false);
+            }).observe(settingsPanel, {attributes:true, attributeFilter:['class']});
+        }
         function placeWheelItems() {
             if (!devWheelRing) return;
             var items = devWheelRing.querySelectorAll('.dev-wheel-item');
@@ -1168,6 +1189,9 @@ window.addEventListener('storage', function (e) {
             if (gr) gr.classList.toggle('is-on', document.body.classList.contains('dev-grid-on'));
             var ou = devWheelRing.querySelector('.dev-wheel-item[data-tool="outline"]');
             if (ou) ou.classList.toggle('is-on', document.body.classList.contains('dev-outline-on'));
+            if (tabletWheel) devWheelRing.querySelectorAll('button').forEach(function (item) {
+                item.setAttribute('aria-pressed', String(item.classList.contains('is-on')));
+            });
         }
         function setWheelOpen(open) {
             if (!devWheel) return;
@@ -1236,10 +1260,38 @@ window.addEventListener('storage', function (e) {
         }
 
         /* 轮盘可拖动：记住位置，窗口变化时收进可视区；轻点仍是展开/收起 */
-        var WHEEL_POS_KEY = 'lpf.dev.wheel.pos';
+        var WHEEL_POS_KEY = tabletWheel ? 'lpf.dev.wheel.ipad.pos' : 'lpf.dev.wheel.pos';
         var dragMoved = false;
         var dragFrom = null;
+        if (tabletWheel && devWheel) {
+            new MutationObserver(function () {
+                if (devWheel.hidden) setWheelOpen(false);
+                else restoreWheelPos();
+            }).observe(devWheel, {attributes:true, attributeFilter:['hidden']});
+        }
         function clampWheel(x, y) {
+            if (tabletWheel) {
+                var w = window.innerWidth, h = window.innerHeight;
+                var bottomBar = document.documentElement.classList.contains('m-bottom-nav') ? 168 : 20;
+                var left = w > 1000 ? 184 : 20;
+                var right = w - 116;
+                var top = Math.min(136, Math.max(12, (h - bottomBar - 96) / 2));
+                var bottom = Math.max(top, h - bottomBar - 96);
+                x = Math.max(left, Math.min(right, x));
+                y = Math.max(top, Math.min(bottom, y));
+                var side = x + 48 < w / 2 ? 1 : -1;
+                var narrow = w < 552;
+                var cx = Math.max(86, Math.min(w - 86, x + 48 + side * 186));
+                var cy = Math.max(144, Math.min(h - bottomBar - 130, y + 48));
+                if (narrow) {
+                    x = side > 0 ? left : right;
+                    cx = side > 0 ? w - 85 : 85;
+                }
+                devWheel.style.setProperty('--fan-x', (cx - x - 48) + 'px');
+                devWheel.style.setProperty('--fan-y', (cy - y - 48) + 'px');
+                devWheel.style.setProperty('--fan-curve', (narrow ? 0 : -side * 38) + 'px');
+                return { x:x, y:y };
+            }
             var maxX = window.innerWidth - 48 - 4;
             var maxY = window.innerHeight - 48 - 4;
             if (x < 4) x = 4;
@@ -1293,7 +1345,10 @@ window.addEventListener('storage', function (e) {
                 var ny = e.clientY - dragFrom.dy;
                 var r = devWheel.getBoundingClientRect();
                 if (!dragMoved && (Math.abs(nx - r.left) > 3 || Math.abs(ny - r.top) > 3)) dragMoved = true;
-                if (dragMoved) placeWheelAt(nx, ny, false);
+                if (dragMoved) {
+                    if (tabletWheel && devWheel.classList.contains('is-open')) setWheelOpen(false);
+                    placeWheelAt(nx, ny, false);
+                }
             });
             function endDrag(e) {
                 if (!dragFrom) return;

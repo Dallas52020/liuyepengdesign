@@ -6,7 +6,7 @@
         root.setAttribute('data-ipad', '');
     }
     if (!root.hasAttribute('data-ipad')) return;
-    var revision = 333;
+    var revision = 334;
     var pending = false;
     function checkStyles() {
         if (pending || Number(getComputedStyle(root).getPropertyValue('--ipad-settings-revision')) >= revision) return;

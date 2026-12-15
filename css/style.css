@@ -4637,13 +4637,15 @@ html[data-ipad] .lpf-searchbox[data-closing="true"] .lpf-results {display:none}
 }
 
 /* WebKit 下 zoom 会使容器查询宽度被重复放大。设置面板使用实际尺寸。 */
-html[data-ipad] { --ipad-settings-revision:333 }
+html[data-ipad] { --ipad-settings-revision:334 }
 html[data-ipad]:not(.m-bottom-nav) #settingsPanel {width:min(740px,100vw)}
 html[data-ipad] #settingsPanel .sg-root {padding:16px}
 html[data-ipad] #settingsPanel .sg-panel {
   min-height:0; border-radius:36px!important;
-  background:color-mix(in srgb,var(--sg-bg) calc(90% + 9% * var(--card-alpha,.55)),transparent)!important;
-  -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);
+  background:color-mix(in srgb,var(--sg-bg) calc(100% * var(--card-alpha,.55)),transparent)!important;
+  -webkit-backdrop-filter:blur(var(--glass-blur))!important;
+  backdrop-filter:blur(var(--glass-blur))!important;
+  text-shadow:0 0 3px var(--sg-bg),0 0 8px var(--sg-bg);
 }
 html[data-ipad] #settingsPanel .sg-head {padding:14px 20px 14px 32px}
 html[data-ipad] #settingsPanel .sg-head button {flex:none;width:72px;height:72px;padding:0;border-radius:50%!important}
@@ -4683,7 +4685,7 @@ html[data-ipad] #settingsPanel .lg-tab-labels {min-width:0}
 
 /* 无色玻璃以高光、阴影和字重表达层次，颜色只保留在背景预览图内。 */
 html[data-ipad] #settingsPanel .sg-root {
-  --surface:rgba(255,255,255,.44);
+  --surface:rgba(255,255,255,calc(.8 * var(--card-alpha,.55)));
   --edge:rgba(255,255,255,.9);
   --track:rgba(0,0,0,.10);
   --active:rgba(0,0,0,.48);
@@ -4695,7 +4697,7 @@ html[data-ipad] #settingsPanel .sg-root {
   --rim:inset 0 1px 1px var(--edge),inset 0 -1px 2px #0001,0 0 0 1px #8883,0 3px 9px #0002;
 }
 html[data-ipad] #settingsPanel .sg-root[data-theme="dark"] {
-  --surface:rgba(255,255,255,.16);
+  --surface:rgba(255,255,255,calc(.29 * var(--card-alpha,.55)));
   --edge:rgba(255,255,255,.42);
   --track:rgba(255,255,255,.09);
   --active:rgba(255,255,255,.55);
@@ -4717,8 +4719,8 @@ html[data-ipad] #settingsPanel :is(.lg-segmented-thumb,.sg-actions button,.sg-lo
   color:var(--sg-text);
   background:linear-gradient(165deg,#ffffff26,transparent 60%),var(--surface);
   box-shadow:var(--rim);
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  backdrop-filter:blur(var(--glass-blur));
 }
 html[data-ipad] #settingsPanel .sg-actions button:disabled {opacity:.6;box-shadow:none}
 html[data-ipad] #settingsPanel .sg-actions button:active {background-color:var(--track)}
@@ -4727,3 +4729,55 @@ html[data-ipad] #settingsPanel .sg-chip.is-on .sg-chip-lb {color:var(--sg-text);
 html[data-ipad] #settingsPanel .sg-input {background:var(--track);color:var(--sg-text);caret-color:currentColor}
 html[data-ipad] #settingsPanel .sg-input:focus {border-color:var(--active);box-shadow:0 0 0 3px var(--track)}
 html[data-ipad] #settingsPanel .sg-input::placeholder {color:var(--sg-text);opacity:.76}
+
+/* iPad 开发轮盘：主按钮保持与导航相同的直径，工具朝屏幕内侧展开。 */
+html[data-ipad] #devWheel {
+  width:96px;height:96px;--wheel-bg:255,255,255;--wheel-ink:#161616;
+  --wheel-edge:rgba(255,255,255,.82);
+}
+html[data-ipad].glass-dark #devWheel {--wheel-bg:28,28,28;--wheel-ink:#fff;--wheel-edge:#fff5}
+html[data-ipad] body:has(#settingsPanel.is-open) #devWheel {visibility:hidden;pointer-events:none}
+html[data-ipad] #devWheel button {
+  box-sizing:border-box;padding:0;display:grid;place-items:center;
+  border:1px solid var(--wheel-edge);color:var(--wheel-ink);
+  background:linear-gradient(150deg,#fff3,transparent 58%),rgba(var(--wheel-bg),var(--card-alpha,.55));
+  -webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));
+  box-shadow:inset 0 1px 2px var(--wheel-edge),0 0 0 1px #8884,0 8px 24px #0002;
+  text-shadow:0 0 6px rgb(var(--wheel-bg));touch-action:none;
+}
+html[data-ipad] #devWheel button:focus-visible {outline-color:currentColor}
+html[data-ipad] #devWheelToggle {width:96px;height:96px;-webkit-user-select:none;user-select:none}
+html[data-ipad] #devWheelToggle svg {width:42px;height:42px;filter:drop-shadow(0 0 4px rgb(var(--wheel-bg)))}
+html[data-ipad] #devWheel.is-open #devWheelToggle {transform:none}
+html[data-ipad] #devWheel.is-open #devWheelToggle svg {display:none}
+html[data-ipad] #devWheel.is-open #devWheelToggle::after {content:"×";font:400 54px/1 system-ui}
+html[data-ipad] #devWheel .dev-wheel-item {
+  width:148px;height:76px;font-size:26px;letter-spacing:.02em;
+  visibility:hidden;-webkit-tap-highlight-color:transparent;
+  transform:translate(-50%,-50%) translate(calc(var(--fan-x) + var(--dx,0px)),calc(var(--fan-y) + var(--dy,0px))) scale(.86)!important;
+  transition:opacity .18s,transform .24s cubic-bezier(.2,.8,.2,1),visibility .2s;
+}
+html[data-ipad] #devWheel .dev-wheel-item:first-child {--dy:-92px;--dx:var(--fan-curve)}
+html[data-ipad] #devWheel .dev-wheel-item:last-child {--dy:92px;--dx:var(--fan-curve)}
+html[data-ipad] #devWheel.is-open .dev-wheel-item {
+  visibility:visible;
+  transform:translate(-50%,-50%) translate(calc(var(--fan-x) + var(--dx,0px)),calc(var(--fan-y) + var(--dy,0px)))!important;
+}
+html[data-ipad] #devWheel .dev-wheel-item.is-on {font-weight:700;border-color:currentColor}
+html[data-ipad] #devWheel .dev-wheel-item.is-on::before {content:"";position:absolute;left:15px;width:8px;height:8px;background:currentColor;border-radius:50%}
+@media(prefers-reduced-motion:reduce) {
+  html[data-ipad] #devWheel button {transition:none!important}
+}
+/* 只减弱面板后方的正文，透明度为零时不额外填充玻璃底色。 */
+html[data-ipad] body:has(#settingsPanel.is-open) :is(.update-note,.back-top-fab) {visibility:hidden}
+html[data-ipad] body:has(#settingsPanel.is-open) :is(#homeV2View,#screen,.sub-main) {
+  --behind-panel:linear-gradient(to left,rgba(0,0,0,.22) 0 min(724px,100%),black 780px);
+  -webkit-mask-image:var(--behind-panel);mask-image:var(--behind-panel);
+}
+html[data-ipad].m-bottom-nav body:has(#settingsPanel.is-open) :is(#homeV2View,#screen,.sub-main) {
+  --behind-panel:linear-gradient(#0004,#0004);
+}
+html[data-ipad] #devWheel button {-webkit-tap-highlight-color:transparent}
+html[data-ipad] #devWheel .dev-wheel-item {
+  text-shadow:0 0 2px rgb(var(--wheel-bg)),0 0 4px rgb(var(--wheel-bg)),0 0 8px rgb(var(--wheel-bg));
+}
