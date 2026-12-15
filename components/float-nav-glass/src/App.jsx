@@ -52,13 +52,16 @@ function readNav(sb) {
 }
 
 export default function App({ data, dark }) {
+  const ipad = document.documentElement.hasAttribute("data-ipad");
+  // 拖动用视口坐标测量，指示块在放大后的面板内绘制。
+  const panelScale = ipad ? 2 : 1;
   const [collapsed, setCollapsed] = useState(() => {
     try {
       const s = localStorage.getItem('lpf.sb.collapsed');
       if (s === '1') return true;
       if (s === '0') return false;
     } catch (e) { /* ignore */ }
-    return window.innerWidth <= 1000;
+    return ipad || window.innerWidth <= 1000;
   });
   const [hoverKey, setHoverKey] = useState(null);
   const [query, setQuery] = useState('');
@@ -86,7 +89,7 @@ export default function App({ data, dark }) {
     if (!el) return;
     const snap = () => {
       const h = el.offsetHeight || 0;
-      const next = Math.max(window.innerWidth > 1000 ? 88 : 24,
+      const next = Math.max(ipad ? 160 : window.innerWidth > 1000 ? 88 : 24,
         Math.round((window.innerHeight - h) / 48) * 24);
       setTopPx(next);
     };
@@ -95,7 +98,7 @@ export default function App({ data, dark }) {
     ro.observe(el);
     window.addEventListener("resize", snap);
     return () => { ro.disconnect(); window.removeEventListener("resize", snap); };
-  }, [expanded, searchOpen]);
+  }, [expanded, searchOpen, ipad]);
 
   const width = collapsed ? PILL_W : PANEL_W;
   // animatingState：展开/收起过渡期间临时关掉重材质（镜边纹理每帧重算会卡顿）
@@ -463,7 +466,7 @@ export default function App({ data, dark }) {
             {drag ? (
               <div
                 className={'lpf-pill lpf-pill--cursor is-on' + (drag.active ? ' is-drag' : '')}
-                style={{ transform: `translate3d(0,${drag.top}px,0) scale(${drag.sx}, ${drag.sy})`, height: drag.height }}
+                style={{ transform: `translate3d(0,${drag.top / panelScale}px,0) scale(${drag.sx}, ${drag.sy})`, height: drag.height / panelScale }}
                 aria-hidden="true"
               />
             ) : null}

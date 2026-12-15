@@ -4548,3 +4548,40 @@ body.sb-open :is(.update-note,.back-top-fab),body:has(.update-note.is-on) .back-
   html[data-nav="float"] .sidebar.open {overflow-y:auto;overscroll-behavior:contain}
   html.home-v2 body.homepage #sbMenuBtn.open {right:6px}
 }
+
+/* iPad 上只放大导航。正文永远按收起宽度布局，展开层不参与排版。 */
+@media (min-width:1001px) {
+  html[data-ipad] body:not(.album-page) { padding-left:144px !important; }
+  html[data-ipad][data-nav="float"] body { padding-left:168px !important; }
+  html[data-ipad] .sidebar { zoom:2; }
+  html[data-ipad] .lpf-root .lpf-panel {
+    zoom:2;
+    max-height:calc(50vh - 92px);
+    max-height:calc(50dvh - 92px);
+  }
+  html[data-ipad] .lpf-root .lpf-searchbox { zoom:2; }
+  html[data-ipad] .lpf-root .lpf-searchbox .lpf-results {max-height:min(300px,calc(50dvh - 72px))}
+  html[data-ipad] .lpf-root .lpf-scroll { -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+  html[data-ipad] .lpf-root .lpf-fly { max-width:calc(100vw - 636px); }
+  html[data-ipad] .lpf-root[data-expanded="true"] .lpf-panel {
+    background-color:rgba(248,248,248,.94);
+    box-shadow:inset 0 0 0 1px #fff6, 0 18px 50px -14px #0004;
+  }
+}
+@media (max-width:1000px) {
+  html[data-ipad] .sidebar { zoom:2; width:min(320px,calc(50vw - 52px)) !important; }
+  html[data-ipad] #sbMenuBtn { width:88px; height:88px; font-size:40px; border-radius:50%; }
+  html[data-ipad].home-v2 body.homepage #sbMenuBtn { font-size:44px; right:10px; }
+  html[data-ipad]:not(.m-bottom-nav) .pv-head {padding-right:94px;min-height:88px}
+  html[data-ipad]:not(.m-bottom-nav) .breadcrumb {padding-top:110px}
+  html[data-ipad] .sidebar.open { overflow-y:auto; overscroll-behavior:contain; }
+}
+@media (min-width:700px) and (max-width:1000px) {
+  html[data-ipad].m-bottom-nav .m-botnav__host .lg-segmented { --lg-tab-height:128px; }
+  html[data-ipad].m-bottom-nav .m-botnav__host .m-tab-face {font-size:22px;gap:6px}
+  html[data-ipad].m-bottom-nav .m-botnav__host .m-tab-face svg {width:52px;height:52px}
+  html[data-ipad].m-bottom-nav.home-v2 .home-v2-view,
+  html[data-ipad].m-bottom-nav body.subpage,html[data-ipad].m-bottom-nav body.homepage #screen {padding-bottom:calc(156px + env(safe-area-inset-bottom))}
+  html[data-ipad].m-bottom-nav :is(.back-top-fab,.update-note) {bottom:calc(156px + env(safe-area-inset-bottom))}
+  html[data-ipad].m-bottom-nav #settingsPanel {bottom:calc(156px + env(safe-area-inset-bottom))!important;height:min(700px,calc(100dvh - 172px - env(safe-area-inset-bottom)))!important}
+}
