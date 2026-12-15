@@ -1,16 +1,18 @@
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import {preview} from './server.mjs';
 
 const {server,url}=await preview();
 let browser;
 try {
-  browser=await chromium.launch({executablePath:process.env.PREVIEW_CHROME||undefined});
+  browser=process.env.IPAD_WEBKIT
+    ? await webkit.launch({executablePath:webkit.executablePath()})
+    : await chromium.launch({executablePath:process.env.PREVIEW_CHROME||undefined});
   for(const [width,height] of [[1194,834],[1024,768],[1366,1024],[820,1180],[744,1133]]){
     const wide=width>1000;
     const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,
       userAgent:width===1194?'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'});
-    p.setDefaultTimeout(4500);
+    p.setDefaultTimeout(process.env.IPAD_WEBKIT?20000:4500);
     if(width!==1194) await p.addInitScript(()=>{
       Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});
       Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});
@@ -31,6 +33,13 @@ try {
       const r=await box('.sg-body');
       assert(r.width>=560 && r.y+r.height<=height+1);
       assert(await p.locator('.sg-body').first().evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+      assert(await p.locator('.sg-body').first().evaluate(body=>{
+        const bounds=body.getBoundingClientRect();
+        return [...body.querySelectorAll('.lg-tab:not([inert]),.sg-chip-lb,.lg-switch')].every(el=>{
+          const rect=el.getBoundingClientRect();
+          return rect.left>=bounds.left-1 && rect.right<=bounds.right+1 && (el.matches('.lg-switch') || el.scrollWidth<=el.clientWidth+1);
+        });
+      }), '设置选项不得超出面板或截断');
       await p.locator('.sg-head button').first().tap();
       await p.waitForTimeout(500);
       assert.equal(await p.locator('#settingsPanel').getAttribute('aria-hidden'),'true');

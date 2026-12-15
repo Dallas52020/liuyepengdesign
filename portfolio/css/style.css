@@ -4586,21 +4586,18 @@ body.sb-open :is(.update-note,.back-top-fab),body:has(.update-note.is-on) .back-
   html[data-ipad].m-bottom-nav #settingsPanel {bottom:calc(156px + env(safe-area-inset-bottom))!important;height:min(700px,calc(100dvh - 172px - env(safe-area-inset-bottom)))!important}
 }
 
-/* iPad 独立控件与设置。缩放内容层，保留外层抽屉的视口定位。 */
+/* iPad 独立控件与设置。保留外层抽屉的视口定位。 */
 html[data-ipad] .lpf-setfab .lpf-setbtn,
 html[data-ipad].m-bottom-nav .m-setfab {
   width:96px; height:96px; border-radius:50%; padding:0;
 }
 html[data-ipad] .lpf-setfab .lpf-setbtn svg,
 html[data-ipad].m-bottom-nav .m-setfab svg {width:36px;height:36px}
-html[data-ipad]:not(.m-bottom-nav) #settingsPanel {width:min(606px,100vw)}
-html[data-ipad] #settingsPanel .sg-root {zoom:1.5}
-html[data-ipad] #settingsPanel .sg-head button,
 html[data-ipad] #settingsClose,
 html[data-ipad] .lpf-root .lg-button.lpf-collapse {
   flex:none; width:48px; height:48px; padding:0; border-radius:50% !important;
 }
-html[data-ipad] #settingsPanel .sg-head button svg {width:22px;height:22px}
+html[data-ipad] #settingsPanel .sg-head button svg {width:32px;height:32px}
 html[data-ipad].m-bottom-nav #settingsPanel {
   height:min(1050px,calc(100dvh - 172px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
 }
@@ -4639,23 +4636,49 @@ html[data-ipad] .lpf-searchbox[data-closing="true"] .lpf-results {display:none}
   html[data-ipad] .lpf-root .lpf-searchbox .lg-input {animation-duration:1ms}
 }
 
-/* iPad 设置内容层缩放 1.5 倍，主标题 39、正文 28.5、辅助文字 24。 */
-html[data-ipad] { --ipad-settings-revision:332 }
-html[data-ipad]:not(.m-bottom-nav) #settingsPanel {width:min(672px,100vw)}
-html[data-ipad] #settingsPanel .sg-title {font-size:26px}
-html[data-ipad] #settingsPanel :is(.sg-sec-title,.sg-log-title) {font-size:20px;font-weight:700;letter-spacing:.02em}
+/* WebKit 下 zoom 会使容器查询宽度被重复放大。设置面板使用实际尺寸。 */
+html[data-ipad] { --ipad-settings-revision:333 }
+html[data-ipad]:not(.m-bottom-nav) #settingsPanel {width:min(740px,100vw)}
+html[data-ipad] #settingsPanel .sg-root {padding:16px}
+html[data-ipad] #settingsPanel .sg-panel {
+  min-height:0; border-radius:36px!important;
+  background:color-mix(in srgb,var(--sg-bg) calc(90% + 9% * var(--card-alpha,.55)),transparent)!important;
+  -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);
+}
+html[data-ipad] #settingsPanel .sg-head {padding:14px 20px 14px 32px}
+html[data-ipad] #settingsPanel .sg-head button {flex:none;width:72px;height:72px;padding:0;border-radius:50%!important}
+html[data-ipad] #settingsPanel .sg-body {padding:24px 32px calc(40px + env(safe-area-inset-bottom));min-width:0}
+html[data-ipad] #settingsPanel .sg-title {font-size:44px;line-height:1.3}
+html[data-ipad] #settingsPanel :is(.sg-sec-title,.sg-log-title) {font-size:36px;font-weight:700;letter-spacing:.02em}
+html[data-ipad] #settingsPanel .sg-sec-title {margin-bottom:16px}
+html[data-ipad] #settingsPanel .sg-sec+.sg-sec {margin-top:28px;padding-top:26px}
 html[data-ipad] #settingsPanel :is(.sg-lb,.sg-entry,.sg-back,.sg-input,.lg-tab,.lg-tab-copy,.lg-select select,.sg-actions button) {
-  font-size:19px;
+  font-size:34px;line-height:1.35;
 }
 html[data-ipad] #settingsPanel :is(.sg-chip-lb,.sg-val,.sg-log-items,.sg-hint,.sg-log-head,.sg-log-tag,.sg-err,.sg-ok) {
-  font-size:16px;
+  font-size:28px;
 }
-html[data-ipad] #settingsPanel :is(.sg-actions,.sg-log-head) {flex-wrap:wrap;gap:8px}
-html[data-ipad] #settingsPanel .sg-actions button {min-height:44px;padding-inline:16px;border-radius:999px}
-html[data-ipad] #settingsPanel .sg-sec {container-type:inline-size}
-@container (max-width:290px) {
-  html[data-ipad] #settingsPanel .sg-rail {grid-template-columns:repeat(3,1fr)}
-  html[data-ipad] #settingsPanel .lg-tab {padding-inline:0}
+html[data-ipad] #settingsPanel :is(.sg-actions,.sg-log-head) {flex-wrap:wrap;gap:14px}
+html[data-ipad] #settingsPanel .sg-actions button {min-height:76px;padding-inline:28px;border-radius:999px}
+html[data-ipad] #settingsPanel :is(.sg-row,.sg-entry,.sg-back) {min-height:76px}
+html[data-ipad] #settingsPanel :is(.sg-entry,.sg-back) svg {width:26px;height:26px}
+html[data-ipad] #settingsPanel .sg-input {padding:16px 20px;border-radius:18px}
+html[data-ipad] #settingsPanel .sg-area {min-height:200px}
+html[data-ipad] #settingsPanel .lg-select {height:74px;max-width:100%;border-radius:40px}
+html[data-ipad] #settingsPanel .sg-rail {gap:20px 16px;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))}
+html[data-ipad] #settingsPanel .sg-chip.is-applied .sg-swatch::after {font:20px/30px system-ui;width:30px}
+html[data-ipad] #settingsPanel .sg-sec {container-type:inline-size;min-width:0}
+html[data-ipad] #settingsPanel .lg-segmented {width:100%;--lg-tab-width:calc(100cqi / var(--lg-tabs))}
+html[data-ipad] #settingsPanel .lg-tab-labels {min-width:0}
+@container (max-width:480px) {
+  html[data-ipad] #settingsPanel :is(.lg-tab,.lg-tab-copy) {font-size:min(30px,10cqi)}
+}
+@media (max-width:560px) {
+  html[data-ipad] #settingsPanel .sg-body {padding-inline:18px}
+  html[data-ipad] #settingsPanel .sg-title {font-size:32px}
+  html[data-ipad] #settingsPanel :is(.sg-lb,.sg-entry,.sg-input,.lg-select select,.sg-actions button) {font-size:24px}
+  html[data-ipad] #settingsPanel :is(.sg-chip-lb,.sg-log-head,.sg-log-tag) {font-size:20px}
+  html[data-ipad] #settingsPanel .sg-rail {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* 无色玻璃以高光、阴影和字重表达层次，颜色只保留在背景预览图内。 */
@@ -4677,12 +4700,13 @@ html[data-ipad] #settingsPanel .sg-root[data-theme="dark"] {
   --track:rgba(255,255,255,.09);
   --active:rgba(255,255,255,.55);
 }
-html[data-ipad] #settingsPanel .lg-switch {height:32px;--lg-off:var(--track)}
+html[data-ipad] #settingsPanel .lg-switch {height:32px;transform:scale(1.5);transform-origin:right center;margin-left:34px;--lg-off:var(--track)}
 html[data-ipad] #settingsPanel .lg-switch-thumb {height:44px}
-html[data-ipad] #settingsPanel .lg-slider-bed > .lg-slider-track {top:20px;height:8px;border-radius:999px}
-html[data-ipad] #settingsPanel .lg-slider-thumb {height:48px;top:-4px}
+html[data-ipad] #settingsPanel .lg-slider-bed > .lg-slider-track {top:18px;height:12px;border-radius:999px}
+html[data-ipad] #settingsPanel .lg-slider {margin:16px 12px 30px;width:calc(100% - 24px)}
+html[data-ipad] #settingsPanel .lg-slider-thumb {height:68px;top:-14px;width:92px;margin-left:-16px}
 html[data-ipad] #settingsPanel .lg-segmented {
-  --lg-tab-height:48px;
+  --lg-tab-height:80px;
   --lg-segment-track:var(--track);
   --lg-segment-thumb:var(--surface);
   --lg-segment-label:var(--sg-text);
