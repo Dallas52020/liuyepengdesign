@@ -4638,3 +4638,18 @@ html[data-ipad] .lpf-searchbox[data-closing="true"] .lpf-results {display:none}
 @media (prefers-reduced-motion:reduce) {
   html[data-ipad] .lpf-root .lpf-searchbox .lg-input {animation-duration:1ms}
 }
+
+/* iPad 设置表单的主操作使用实色，避免继承玻璃层的半透明白色。 */
+html[data-ipad] #settingsPanel .sg-sub .sg-actions .lg-button[data-variant="filled"] {
+  --lg-button-fill:#b82922;
+  color:#fff;
+}
+html[data-ipad] #settingsPanel .sg-root[data-theme="dark"] .sg-input {
+  background-color:#303034;
+  color:#fafafa;
+  caret-color:#fff;
+}
+html[data-ipad] #settingsPanel .sg-root[data-theme="dark"] .sg-input::placeholder {
+  color:#c7c7ce;
+  opacity:1;
+}
