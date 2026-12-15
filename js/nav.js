@@ -19,6 +19,10 @@ window.portfolioFeedback = {
    · BASE 由 <body data-base="../"> 决定，首页为空
    ============================================================ */
 (function () {
+    // iPadOS 的桌面网站模式会使用 Mac 平台标识。
+    if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        document.documentElement.setAttribute('data-ipad', '');
+    }
     var BASE = document.body.getAttribute('data-base') || '';
     var works = window.SITE_WORKS || [];
     var catMeta = window.SITE_CAT || {};

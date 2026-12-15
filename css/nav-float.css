@@ -487,7 +487,7 @@ html[data-nav="float"][data-glass-nav] .sb-hoverglass { display: none !important
 
 /* 让联系地址和作品正文避开桌面悬浮导航。 */
 @media (min-width:1001px) {
-  html[data-nav="float"]:has(.lpf-root[data-expanded="true"]) body.subpage .sub-main {
+  html:not([data-ipad])[data-nav="float"]:has(.lpf-root[data-expanded="true"]) body.subpage .sub-main {
     margin-left: max(332px,calc(50vw - 620px));
     width: min(1240px,calc(100% - 332px));
     padding-left: clamp(12px,2vw,32px);
