@@ -305,7 +305,6 @@ body:has(.settings-panel.is-open) .lpf-setfab { opacity: 0; visibility: hidden; 
   html[data-glass-nav] .update-note__title { margin: 2px 0 8px; }
   html.home-v2[data-glass-nav] .pv-head { padding-right: 64px; }
   html.home-v2[data-glass-nav] body.homepage { padding-left: 96px; }
-  html.home-v2[data-glass-nav]:has(.lpf-root[data-expanded="true"]) body.homepage { padding-left: 312px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lpf-root, .lpf-root *, html.home-v2[data-glass-nav] body.homepage {
