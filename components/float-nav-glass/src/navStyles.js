@@ -221,53 +221,33 @@ body:has(.settings-panel.is-open) .lpf-setfab { opacity: 0; visibility: hidden; 
   .lpf-setbtn:hover { scale: 1.15; }
   .lpf-collapse:hover { scale: 1.15; }
 }
-  .lpf-searchbox {
-    position: absolute;
-    pointer-events: auto;
-    left: 12px;
-    bottom: calc(100% + 24px);
-    transition: width .46s cubic-bezier(.4, 0, .2, 1);
+  /* One reversible width transition. Results stay outside the clipped surface. */
+  html .lpf-root .lpf-searchbox[data-open] {
+    position:absolute; pointer-events:auto; left:12px; bottom:calc(100% + 24px);
+    height:48px; padding:0; z-index:3; overflow:visible;
+    transition:width .32s cubic-bezier(.25,.8,.25,1);
   }
-  .lpf-searchfield { display: block; width: 100%; }
-  .lpf-searchfield .lg-input { border-radius: 999px !important; }
-  .lpf-searchfield .lpf-search { padding: 2px 6px; }
-  .lpf-root .lg-glass.lpf-searchfield {
-    --lg-glass: var(--lg-field-glass);
-    --lg-saturate: var(--lg-field-saturate);
-    --lg-gain: var(--lg-field-gain);
-    --lg-rim-shine: var(--lg-field-shine);
-    --lg-rim-lit: along;
-    box-shadow: inset 0 4px 10px var(--lg-field-inner), 0 0 0 0.5px var(--lg-field-outline), 1.5px 0 0 -0.5px var(--lg-field-shade), -1.5px 0 0 -0.5px var(--lg-field-shade), 0 1px 3px var(--lg-drop);
+  .lpf-root .lpf-searchbox > .lpf-searchbtn {
+    display:flex; align-items:center; position:relative; width:100%; height:48px;
+    padding:0; overflow:hidden; overflow:clip; color:var(--ink,#101010);
   }
-  .lpf-root .lpf-searchbox[data-open="false"] {
-    left: 12px;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
+  .lpf-searchbox .lpf-searchbtn button {
+    display:grid; place-items:center; flex:none; width:48px; height:48px;
+    background:none; border:none; padding:0; color:inherit; cursor:pointer;
   }
-  .lpf-root .lpf-searchbox[data-open="true"] {
-    height: 48px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    left: 12px;
-    padding: 2px 0;
+  .lpf-searchbox .lpf-searchbtn button:focus-visible {outline:2px solid currentColor;outline-offset:-5px;border-radius:50%}
+  .lpf-searchbox .lpf-search-entry {
+    flex:0 0 228px; min-width:0; display:flex; align-items:center; height:48px;
+    opacity:0; transition:opacity .12s ease; pointer-events:none;
   }
-  /* 收回收窄时输入区保持原样、随外框一起被裁窄，不做淡出 */
-  .lpf-root .lpf-searchbox[data-closing="true"] .lpf-searchfield {
-    pointer-events: none;
+  .lpf-searchbox[data-open="true"] .lpf-search-entry {opacity:1; pointer-events:auto; transition-delay:.06s}
+  .lpf-search-entry input {
+    flex:1; min-width:0; height:100%; border:0; padding:0 12px 0 0; outline:none;
+    font:400 16px/1.3 var(--cjk,system-ui); background:transparent; color:inherit;
   }
-  .lpf-root .lg-button.lpf-searchbtn {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    border-radius: 999px;
-    color: var(--ink, #101010);
-  }
+  .lpf-search-entry input::placeholder {color:currentColor;opacity:.6}
+  .lpf-search-entry button {font-size:22px}
+  .lpf-root .lpf-searchbox > .lpf-results {left:0;right:0;width:276px}
   .lpf-searchbtn svg { width: 18px; height: 18px; display: block; }
   .lpf-root[data-theme="dark"] .lpf-searchbtn { color: #fff; }
   /* Both toggle states and their glass overlays share the same circular silhouette. */
@@ -289,8 +269,7 @@ body:has(.settings-panel.is-open) .lpf-setfab { opacity: 0; visibility: hidden; 
   html.home-v2 .lpf-setfab { top: auto; bottom: 96px; right: 24px; }
 }
 
-.lpf-root.is-animating .lg-glass.lpf-panel,
-.lpf-root.is-animating .lg-glass.lpf-searchfield {
+.lpf-root.is-animating .lg-glass.lpf-panel {
   --lg-rim: none !important;
   --lg-blur: 18px;
   backdrop-filter: blur(18px) saturate(1.6) !important;
