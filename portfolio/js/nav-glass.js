@@ -495,7 +495,17 @@ body:has(.settings-panel.is-open) .lpf-setfab { opacity: 0; visibility: hidden; 
   }
   .lpf-searchbtn svg { width: 18px; height: 18px; display: block; }
   .lpf-root[data-theme="dark"] .lpf-searchbtn { color: #fff; }
-  .lpf-root[data-expanded="false"] .lpf-collapse { border-radius: 999px; }
+  /* Both toggle states and their glass overlays share the same circular silhouette. */
+  .lpf-root .lg-button.lpf-collapse {
+    box-sizing: border-box; flex: none; padding: 0; aspect-ratio: 1;
+    --lg-corner-shape: round;
+  }
+  .lpf-root .lg-button.lpf-collapse,
+  .lpf-root .lg-button.lpf-collapse::before,
+  .lpf-root .lg-button.lpf-collapse::after {
+    border-radius: 50% !important;
+    corner-shape: round !important;
+  }
 @media (max-width: 1000px) {
   .lpf-root { display: none !important; }
   html.home-v2 .lpf-root { display: block !important; }
