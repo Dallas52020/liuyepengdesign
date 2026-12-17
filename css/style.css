@@ -4886,3 +4886,10 @@ html[data-desktop-lab] #glassLab input[type=checkbox] {width:18px;height:18px;cu
 html[data-desktop-lab] #glassLab .lab-sync {min-height:32px;padding-top:7px}
 html[data-desktop-lab] #glassLab button:enabled:hover {box-shadow:inset 0 0 0 1px currentColor}
 html[data-desktop-lab] :is(#glassLab,#devWheel) :focus-visible {outline:2px solid currentColor;outline-offset:2px}
+
+/* Home keeps the collapsed rail inset. The fixed navigation overlays both layouts. */
+@media (min-width:1001px) {
+  html:not([data-ipad]) body.homepage {padding-left:72px!important}
+  html:not([data-ipad])[data-nav="float"] body.homepage {padding-left:96px!important}
+}
+body.homepage :is(#screen,#homeV2View) {isolation:isolate}
