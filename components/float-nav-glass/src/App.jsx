@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Glass, SearchField, Button } from 'glisse';
+import { Glass, Button } from 'glisse';
 
 const PANEL_W = 288;
 const PILL_W = 72;
@@ -66,9 +66,8 @@ export default function App({ data, dark }) {
   const [hoverKey, setHoverKey] = useState(null);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
-  // 收回时先让输入区留着一起收窄、淡出，收完再切回圆钮，否则圆钮一跳出来就像瞬间缩回
-  const [searchClosing, setSearchClosing] = useState(false);
-  const closeTimer = useRef(0);
+  const inputRef = useRef(null);
+  const toggleRef = useRef(null);
   const searchBoxRef = useRef(null);
   const [fly, setFly] = useState(null);
   const rootRef = useRef(null);
@@ -116,30 +115,20 @@ export default function App({ data, dark }) {
   }, [collapsed]);
 
   // 收回：保留输入区，让 CSS 过渡把宽度从展开值收到 48px，收完再卸载内容
-  const closeSearch = useCallback(() => {
-    if (searchClosing) return;
-    // 立刻关：宽度马上开始过渡，内容靠 searchClosing 再留 470ms，避免「点完没反应」
-    setSearchOpen(false);
-    setSearchClosing(true);
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setSearchClosing(false), 470);
-  }, [searchClosing]);
-
-  // 搜索框独立开合：不跟导航栏一起展开，只有点它才展开
-  useEffect(() => {
+  // Keep focus inside the user gesture, including mobile Safari.
+  useLayoutEffect(() => {
     if (!searchOpen) return;
-    const onDown = (e) => {
-      const box = document.querySelector('.lpf-searchbox');
-      if (box && !box.contains(e.target)) closeSearch();
+    inputRef.current?.focus({ preventScroll: true });
+    const outside = e => {
+      if (!searchBoxRef.current?.contains(e.target)) setSearchOpen(false);
     };
-    const onKey = (e) => { if (e.key === 'Escape') closeSearch(); };
-    document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
     return () => {
-      document.removeEventListener('pointerdown', onDown, true);
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
     };
-  }, [searchOpen, closeSearch]);
+  }, [searchOpen]);
 
   const flat = useMemo(() => data.groups.flatMap((g) => g.items), [data]);
   const activeKey = useMemo(() => {
@@ -180,7 +169,7 @@ export default function App({ data, dark }) {
   }
   useEffect(() => {
     function onKey(e) {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.isComposing) return;
       dismissFly();
       cancelTrack();
       setQuery('');
@@ -391,19 +380,34 @@ export default function App({ data, dark }) {
       onPointerEnter={onRootEnter}
       onPointerLeave={onRootLeave}
     >
-      <div ref={searchBoxRef} className="lpf-searchbox" data-open={(searchOpen || searchClosing) ? 'true' : 'false'} data-closing={searchClosing ? 'true' : 'false'} style={{ width: searchOpen ? PANEL_W - 12 : 48 }}>
-        {(searchOpen || searchClosing) ? (
-        <div className="lpf-searchfield">
-          <div className="lpf-search" style={{ position: 'relative' }}>
-            <SearchField
-              aria-label="搜索作品"
-              placeholder="搜索作品"
-              value={query}
-              onValueChange={setQuery}
-              size="lg"
-            />
-            {query.trim() ? (
-              <Glass className="lpf-results" style={{ borderRadius: 16 }}>
+      <div ref={searchBoxRef} className="lpf-searchbox" data-open={searchOpen}
+        style={{ width: searchOpen ? PANEL_W - 12 : 48 }}
+        onKeyDown={e => {
+          if (e.key === 'Escape' && !e.isComposing && !e.nativeEvent.isComposing && searchOpen) {
+            setSearchOpen(false);
+            toggleRef.current?.focus({ preventScroll: true });
+          }
+        }}>
+        <Glass className="lpf-searchbtn" style={{ borderRadius: 24 }}>
+          <button type="button" ref={toggleRef} className="lpf-search-toggle"
+            aria-label={searchOpen ? '收起搜索' : '搜索作品'} aria-expanded={searchOpen}
+            onClick={() => setSearchOpen(open => !open)}>
+            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="7.8" cy="7.8" r="5.2" stroke="currentColor" strokeWidth="1.4" />
+              <path d="M11.8 11.8l3.6 3.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+          </button>
+          <div className="lpf-search-entry" inert={!searchOpen}>
+            <input type="text" ref={inputRef} aria-label="搜索作品" placeholder="搜索作品"
+              autoComplete="off" inputMode="search" value={query} onChange={e=>setQuery(e.target.value)} />
+            {query && <button type="button" aria-label="清空搜索" onClick={()=>{
+              setQuery('');
+              inputRef.current?.focus({preventScroll:true});
+            }}>×</button>}
+          </div>
+        </Glass>
+        {searchOpen && query.trim() ? (
+          <Glass className="lpf-results" style={{ borderRadius: 16 }}>
                 {results.length ? results.map((w) => (
                   <a className="lpf-result" key={w.slug} href={`${data.base}project/${w.slug}.html`}>
                     <span className="t">{w.title}</span>
@@ -411,32 +415,7 @@ export default function App({ data, dark }) {
                   </a>
                 )) : <p className="lpf-empty">没有匹配的作品</p>}
               </Glass>
-            ) : null}
-          </div>
-        </div>
-        ) : (
-          <Button
-            className="lpf-searchbtn"
-            variant="glass"
-            aria-label="搜索作品"
-            title="搜索作品"
-            onClick={() => {
-              clearTimeout(closeTimer.current);
-              setSearchClosing(false);
-              setSearchOpen(true);
-              setTimeout(() => {
-                const el = document.querySelector('.lpf-searchbox input');
-                if (el) el.focus();
-              }, 120);
-            }}
-            icon={(
-              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <circle cx="7.8" cy="7.8" r="5.2" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M11.8 11.8l3.6 3.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              </svg>
-            )}
-          />
-        )}
+        ) : null}
       </div>
 
       <Glass
