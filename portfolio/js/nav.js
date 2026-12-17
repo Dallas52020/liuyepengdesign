@@ -1209,8 +1209,9 @@ window.addEventListener('storage', function (e) {
         }
         if (devWheelToggle) placeWheelItems();
         if (devWheelToggle) {
-            devWheelToggle.addEventListener('click', function () {
-                if (dragMoved) { dragMoved = false; return; }
+            devWheelToggle.addEventListener('click', function (e) {
+                if (dragMoved && e.detail) { dragMoved = false; return; }
+                dragMoved = false;
                 setWheelOpen(!devWheel.classList.contains('is-open'));
             });
         }
