@@ -4783,18 +4783,18 @@ html[data-ipad] #devWheel .dev-wheel-item {
 }
 
 /* 试片的材质直接供其他玻璃控件复用，调参面板本身不受预览影响。 */
-html[data-ipad] #devWheel .sample-entry {
+html:is([data-ipad],[data-desktop-lab]) #devWheel .sample-entry {
   display:none;position:absolute;left:0;bottom:calc(100% + 14px);
   width:96px;height:60px;font:600 23px/1 var(--cjk);border-radius:36px;
 }
-html[data-ipad] #devWheel.is-open .sample-entry {display:grid}
-html[data-ipad] #devWheel.sampling #devWheelToggle svg {visibility:hidden}
-html[data-ipad] #devWheel.sampling {z-index:1950}
-html[data-ipad] #devWheelToggle {-webkit-touch-callout:none}
-html[data-ipad] {--sample-rgb:255,255,255}
-html[data-ipad].glass-dark {--sample-rgb:28,28,28}
-html[data-ipad] #devWheel[data-sample] #devWheelToggle,
-html[data-ipad][data-glass-preview] :is(#devWheel button,#settingsPanel .sg-panel,#settingsPanel .sg-head button,
+html:is([data-ipad],[data-desktop-lab]) #devWheel.is-open .sample-entry {display:grid}
+html:is([data-ipad],[data-desktop-lab]) #devWheel.sampling #devWheelToggle svg {visibility:hidden}
+html:is([data-ipad],[data-desktop-lab]) #devWheel.sampling {z-index:1950}
+html:is([data-ipad],[data-desktop-lab]) #devWheelToggle {-webkit-touch-callout:none}
+html:is([data-ipad],[data-desktop-lab]) {--sample-rgb:255,255,255}
+html:is([data-ipad],[data-desktop-lab]).glass-dark {--sample-rgb:28,28,28}
+html:is([data-ipad],[data-desktop-lab]) #devWheel[data-sample] #devWheelToggle,
+html:is([data-ipad],[data-desktop-lab])[data-glass-preview] :is(#devWheel button,#settingsPanel .sg-panel,#settingsPanel .sg-head button,
   #settingsPanel .lg-segmented-thumb,#settingsPanel .sg-actions button,
   .lpf-root .lpf-panel,.lpf-collapse,.lpf-searchbtn,.lpf-searchfield .lg-input,.lpf-setbtn,
   .m-setfab,.m-search,.m-botnav .lg-tab-bar-glass,.back-top-fab,#sbMenuBtn) {
@@ -4841,3 +4841,42 @@ html.glass-dark #glassLab :is([aria-pressed=true],[data-act=apply]) {background:
 #glassLab .lab-sync {border-top:1px solid #8884;padding-top:10px;min-height:46px}
 #glassLab input[type=checkbox] {width:26px;height:26px;flex:none}
 @media(max-width:520px){#glassLab {padding:16px} #glassLab div>* {font-size:15px;padding:0 6px}}
+
+/* 电脑端轮盘保持 48px，调试时只放大试片。 */
+html[data-desktop-lab] body:has(#settingsPanel.is-open) #devWheel {visibility:hidden}
+html[data-desktop-lab] #devWheel .sample-entry {
+  width:68px;height:38px;bottom:auto;place-items:center;
+  font:600 15px/1 var(--cjk);padding:0;cursor:pointer;color:var(--ink);
+  background:rgba(var(--sample-rgb),.86);border:1px solid #8884;
+  box-shadow:0 4px 15px #0002,inset 0 1px 1px #fff6;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+html[data-desktop-lab] #devWheel .dev-wheel-item {
+  visibility:hidden;min-width:76px;height:38px;font-size:14px;
+  transform:translate(-50%,-50%) translate(calc(var(--tools-x) + var(--curve,0px)),calc(var(--tools-y) + var(--row,0px)))!important;
+}
+html[data-desktop-lab] #devWheel.is-open .dev-wheel-item {visibility:visible}
+html[data-desktop-lab] #devWheel .dev-wheel-item:first-child {--row:-56px;--curve:var(--tools-curve)}
+html[data-desktop-lab] #devWheel .dev-wheel-item:last-child {--row:56px;--curve:var(--tools-curve)}
+html[data-desktop-lab] #devWheelToggle {cursor:grab;user-select:none}
+html[data-desktop-lab] #devWheel.is-dragging #devWheelToggle {cursor:grabbing}
+html[data-desktop-lab] #devWheel.sampling #devWheelToggle {
+  width:96px;height:96px;box-sizing:border-box;padding:0;transition:none;
+  inset:calc(-24px + var(--sample-y,0px)) auto auto calc(-24px + var(--sample-x,0px));
+}
+html[data-desktop-lab] #glassLab {
+  width:346px;padding:17px 20px 12px;border-radius:24px;font-size:15px;
+  max-height:calc(100dvh - 32px);scrollbar-width:thin;
+}
+html[data-desktop-lab] #glassLab.lab-stack {max-height:calc(50dvh - 72px)}
+html[data-desktop-lab] #glassLab header {font-size:21px}
+html[data-desktop-lab] #glassLab p {font-size:13px;margin:6px 0 10px}
+html[data-desktop-lab] #glassLab p:last-child {margin-bottom:0;min-height:18px}
+html[data-desktop-lab] #glassLab :is(button,select) {min-height:36px;padding:0 8px;font-size:14px}
+html[data-desktop-lab] #glassLab header button {width:36px;font-size:22px}
+html[data-desktop-lab] #glassLab input[type=range] {height:28px;cursor:pointer}
+html[data-desktop-lab] #glassLab output {font-size:14px}
+html[data-desktop-lab] #glassLab input[type=checkbox] {width:18px;height:18px;cursor:pointer}
+html[data-desktop-lab] #glassLab .lab-sync {min-height:32px;padding-top:7px}
+html[data-desktop-lab] #glassLab button:enabled:hover {box-shadow:inset 0 0 0 1px currentColor}
+html[data-desktop-lab] :is(#glassLab,#devWheel) :focus-visible {outline:2px solid currentColor;outline-offset:2px}

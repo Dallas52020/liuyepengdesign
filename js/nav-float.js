@@ -260,12 +260,15 @@
     })();
 })();
 
-/* iPad 开发工具：轮盘按钮即试片。仅在本机预览，不改写访客的玻璃设置。 */
+/* 桌面和 iPad 开发工具：轮盘按钮即试片。仅在本机预览，不改写访客的玻璃设置。 */
 (function initGlassSample() {
     const html = document.documentElement;
     const wheel = document.getElementById('devWheel');
     const knob = document.getElementById('devWheelToggle');
-    if (!html.hasAttribute('data-ipad') || !wheel || !knob) return;
+    const desktop = !html.hasAttribute('data-ipad');
+    if (!wheel || !knob) return;
+    if (desktop && !matchMedia('(any-pointer:fine), (hover:hover)').matches && navigator.maxTouchPoints>0) return;
+    if (desktop) html.setAttribute('data-desktop-lab','');
 
     const fields = [
         ['alpha','不透明度',100,'%'],
@@ -302,7 +305,35 @@
     enter.textContent = '试片';
     enter.setAttribute('aria-label','液态玻璃试片');
     wheel.append(enter);
-    knob.title = '轻点展开工具，长按调试玻璃';
+    knob.title = desktop ? '点击展开工具，长按鼠标左键调试玻璃' : '轻点展开工具，长按调试玻璃';
+    if (desktop) {
+        // 编辑时圆片扩大一倍，保留原轮盘的拖动坐标和存储位置。
+        const ring = document.getElementById('devWheelRing');
+        function fitDesktopWheel() {
+            if (wheel.hidden) return;
+            const r = wheel.getBoundingClientRect();
+            const x = r.left + 24, y = r.top + 24;
+            const direction = x < innerWidth/2 ? 1 : -1;
+            const clamp = (n,min,max)=>Math.max(min,Math.min(n,max));
+            knob.style.setProperty('--sample-x',clamp(x,52,innerWidth-52)-x+'px');
+            knob.style.setProperty('--sample-y',clamp(y,52,innerHeight-52)-y+'px');
+            enter.style.left = (clamp(x,38,innerWidth-38)-x-10)+'px';
+            enter.style.top = y<90?'58px':'-48px';
+            ring.style.setProperty('--tools-x',direction*110+'px');
+            ring.style.setProperty('--tools-y',clamp(y,86,innerHeight-86)-y+'px');
+            ring.style.setProperty('--tools-curve',-direction*20+'px');
+        }
+        fitDesktopWheel();
+        new MutationObserver(fitDesktopWheel).observe(wheel,{attributes:true,attributeFilter:['hidden','style']});
+        window.addEventListener('resize',fitDesktopWheel);
+        function collapseMenu() {
+            if (wheel.classList.contains('is-open')) knob.click();
+        }
+        document.addEventListener('pointerdown',e=>{if(!wheel.contains(e.target)) collapseMenu();});
+        document.addEventListener('keydown',e=>{
+            if(e.key==='Escape' && wheel.classList.contains('is-open')) {collapseMenu();knob.focus();}
+        });
+    }
     const panel = document.createElement('aside');
     panel.id = 'glassLab';
     panel.hidden = true;
@@ -315,6 +346,7 @@
         '<div><select aria-label="预设位置"></select><button data-act="save">保存</button><button data-act="load">载入</button></div>' +
         '<div><button data-act="clear">取消本机应用</button><button data-act="apply">应用到本机</button></div>' +
         '<p role="status"></p>';
+    if (desktop) panel.querySelector('p').textContent='拖动圆片查看背景 · 单击收放面板 · Esc 退出';
     document.body.append(panel);
     const find = s=>panel.querySelector(s);
     const sync = find('[type=checkbox]');
@@ -380,6 +412,7 @@
         message('仅调试圆片 · 预设保存在此浏览器');
         paint();
         showPanel(true);
+        if(desktop) find('[data-act=exit]').focus({preventScroll:true});
     }
     function close() {
         if(!editing) return;
@@ -441,13 +474,18 @@
     }
     knob.addEventListener('pointerup',finish);
     knob.addEventListener('pointercancel',finish);
+    knob.addEventListener('lostpointercapture',finish);
+    window.addEventListener('blur',()=>clearTimeout(timer));
     knob.addEventListener('click',e=>{
         if(!editing&&!held) return;
         e.stopImmediatePropagation();
         if(!held && (!start || !e.detail || Math.hypot(e.clientX-start[0],e.clientY-start[1])<=4)) showPanel(panel.hidden);
         held=false;
     },true);
-    window.addEventListener('resize',()=>{if(editing) position();});
+    window.addEventListener('resize',()=>{
+        if (desktop && innerWidth<=640 && editing) close();
+        if (editing && !panel.hidden) position();
+    });
     document.addEventListener('keydown',e=>{if(editing && e.key==='Escape') close();},true);
     new MutationObserver(()=>{if(wheel.hidden)close();paint();}).observe(wheel,{attributes:true,attributeFilter:['hidden']});
     const settings=document.getElementById('settingsPanel');
