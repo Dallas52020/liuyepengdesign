@@ -4800,14 +4800,21 @@ html:is([data-ipad],[data-desktop-lab])[data-glass-preview] :is(#devWheel button
   .m-setfab,.m-search,.m-botnav .lg-tab-bar-glass,.back-top-fab,#sbMenuBtn) {
   --sample-light:rgba(255,255,255,var(--sample-shine));
   --sample-shadow:rgba(0,0,0,var(--sample-shade));
-  background:linear-gradient(152deg,rgba(255,255,255,calc(var(--sample-shine)*.24)),transparent 42%),
-    rgba(var(--sample-rgb),var(--sample-alpha))!important;
+  background:rgba(var(--sample-rgb),var(--sample-alpha))!important;
   -webkit-backdrop-filter:blur(var(--sample-blur)) saturate(var(--sample-sat)) var(--sample-filter, )!important;
   backdrop-filter:blur(var(--sample-blur)) saturate(var(--sample-sat)) var(--sample-filter, )!important;
   border-color:transparent!important;
-  box-shadow:inset 0 0 0 var(--sample-rim) var(--sample-light),
-    inset 0 3px 8px -3px var(--sample-light),
-    0 8px 24px -7px var(--sample-shadow)!important;
+  box-shadow:0 var(--sample-drop,8px) var(--sample-soft,24px) max(-7px,calc(var(--sample-soft,24px)*-.3)) var(--sample-shadow)!important;
+}
+/* Reflection sits above content and never intercepts a click. */
+html:is([data-ipad],[data-desktop-lab]) #devWheel[data-sample] #devWheelToggle::before,
+html:is([data-ipad],[data-desktop-lab])[data-glass-preview] :is(#devWheel button,#settingsPanel .sg-panel,#settingsPanel .sg-head button,
+  #settingsPanel .lg-segmented-thumb,#settingsPanel .sg-actions button,
+  .lpf-root .lpf-panel,.lpf-collapse,.lpf-searchbtn,.lpf-searchfield .lg-input,.lpf-setbtn,
+  .m-setfab,.m-search,.m-botnav .lg-tab-bar-glass,.back-top-fab,#sbMenuBtn)::before {
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(var(--sample-angle,152deg),rgba(255,255,255,calc(var(--sample-shine)*.24)),transparent 42%);
+  box-shadow:inset 0 0 0 var(--sample-rim) var(--sample-light),inset 0 3px 8px -3px var(--sample-light);
 }
 html[data-glass-preview] .lpf-root .lpf-searchbox:has(> .lpf-searchbtn) {overflow:visible!important}
 /* Match the sample surface without stacking Glisse's separate light layer. */
@@ -4893,3 +4900,43 @@ html[data-desktop-lab] :is(#glassLab,#devWheel) :focus-visible {outline:2px soli
   html:not([data-ipad])[data-nav="float"] body.homepage {padding-left:96px!important}
 }
 body.homepage :is(#screen,#homeV2View) {isolation:isolate}
+
+/* Four-layer glass inspector */
+#glassLab [role=tablist] {display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--wash);padding:4px;border-radius:19px}
+#glassLab [role=tablist] button {display:grid;justify-items:center;gap:2px;background:none;padding:7px 0;border-radius:16px;font-size:.92em;white-space:nowrap}
+#glassLab [role=tablist] i {font:500 .77em/1.2 system-ui;letter-spacing:.08em;opacity:.72}
+#glassLab [role=tablist] [aria-selected=true] {background:#fff9;box-shadow:0 1px 5px #0002,inset 0 1px #fff9;font-weight:700}
+html.glass-dark #glassLab [role=tablist] [aria-selected=true] {background:#fff2}
+#glassLab .lab-controls {max-height:max(185px,calc(100dvh - 470px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 6px 0 2px;margin:6px 0}
+#glassLab [role=tabpanel][hidden] {display:none}
+#glassLab small {display:block;font-size:.86em;line-height:1.5;color:var(--quiet);padding:6px 0 12px}
+#glassLab .lab-range+.lab-range {margin-top:6px}
+#glassLab output {background:var(--wash);padding:2px 9px;border-radius:10px}
+#glassLab input[type=range] {appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:linear-gradient(to right,currentColor var(--fill),var(--wash) var(--fill)) center/100% 4px no-repeat;color:inherit}
+#glassLab input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:1.38em;height:1.38em;background:#fff;border-radius:50%;box-shadow:0 1px 5px #0004,0 0 0 1px #8883}
+#glassLab input[type=range]:disabled {opacity:.45}
+#glassLab div:has([data-act=layerReset]) {gap:5px}
+#glassLab div:has([data-act=layerReset]) button {padding:0 3px;white-space:nowrap;font-size:.86em}
+#glassLab header button {aspect-ratio:1;border-radius:50%;flex:none}
+#glassLab .lab-sync {cursor:pointer}
+.sample-glyph {display:none}
+#devWheel[data-sample].preview-icon #devWheelToggle .sample-glyph {
+  display:block;position:absolute;left:50%;top:50%;width:25px;height:25px;
+  transform:translate(-60%,-60%) scale(var(--sample-size,1));opacity:var(--sample-ink,1);
+  border:2.5px solid currentColor;border-radius:50%;pointer-events:none;
+}
+.sample-glyph::after {content:"";position:absolute;top:84%;left:84%;width:13px;height:3px;background:currentColor;border-radius:2px;transform-origin:left;transform:rotate(45deg)}
+html[data-glass-preview] :is(.lpf-searchbtn,.lpf-collapse,.lpf-setbtn,.m-setfab,#sbMenuBtn,.sg-head button,.back-top-fab) svg {
+  opacity:var(--sample-ink,1);scale:var(--sample-size,1);transform-origin:center;
+}
+
+html[data-desktop-lab] #glassLab .lab-controls {max-height:max(172px,calc(100dvh - 390px))}
+#glassLab .lab-controls {overscroll-behavior:auto}
+#glassLab .lab-controls:has(#layerBody2:not([hidden])) {padding-bottom:6px}
+#glassLab .lab-range input[type=range] {font-size:inherit}
+#glassLab [role=tablist] button {min-height:46px}
+
+/* Keep tab targets stationary when a shorter layer is selected. */
+#glassLab:not(.lab-stack) {transform:none;top:max(calc(24px + env(safe-area-inset-top)),calc(50dvh - 510px))}
+html[data-desktop-lab] #glassLab:not(.lab-stack) {top:max(16px,calc(50dvh - 394px))}
+#glassLab .lab-pin {width:100%;margin-top:12px}

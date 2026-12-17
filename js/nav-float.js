@@ -270,24 +270,30 @@
     if (desktop && !matchMedia('(any-pointer:fine), (hover:hover)').matches && navigator.maxTouchPoints>0) return;
     if (desktop) html.setAttribute('data-desktop-lab','');
 
-    const optics = {bend:2,split:0.6,band:25,curve:60};
-    const fields = [
-        ['bend','折射强度',5,'',0.1],
-        ['split','边缘色散',5,'',0.1],
-        ['band','边缘宽度（半径占比）',40,'%'],
-        ['curve','边缘曲率',100,'%'],
-        ['alpha','不透明度',100,'%'],
-        ['blur','背景模糊',32,'px'],
-        ['sat','饱和度',200,'%'],
-        ['rim','边缘厚度',8,'px'],
-        ['shine','高光',100,'%'],
-        ['shade','阴影',100,'%']
+    const optics = {bend:2,split:0.6,band:25,curve:60,drop:8,soft:24,ink:100,size:100,angle:152};
+    // Bottom to top. Each group owns its controls and reset values.
+    const layers = [
+        ['阴影层','控制玻璃在背景上的投影',[
+            ['shade','投影浓度',100,'%'],['drop','向下偏移',32,'px'],['soft','柔化半径',60,'px']]],
+        ['玻璃层','调整透光、背景和边缘折射',[
+            ['alpha','不透明度',100,'%'],['blur','背景模糊',32,'px'],['sat','背景饱和度',200,'%'],
+            ['bend','折射强度',5,'',0.1],['split','边缘色散',5,'',0.1],
+            ['band','边缘宽度 · 半径占比',40,'%'],['curve','边缘曲率',100,'%']]],
+        ['内容层','调整试片和同步按钮的前景图标',[
+            ['ink','图标不透明度',100,'%',1,20],['size','图标大小',150,'%',1,60]]],
+        ['强光层','调整玻璃表面的亮边和反光',[
+            ['shine','强光强度',100,'%'],['rim','亮边厚度',8,'px',0.5],['angle','光照角度',360,'°']]]
     ];
+    const fields = layers.flatMap(layer=>layer[2]);
+    const glyph = document.createElement('span');
+    glyph.className = 'sample-glyph';
+    glyph.setAttribute('aria-hidden','true');
+    knob.append(glyph);
     const key = 'lpf.dev.glass.v1';
     const read = () => {
         try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
     };
-    const valid = v => v && fields.every(([id,,max]) => Number.isFinite(v[id]) && v[id]>=0 && v[id]<=max);
+    const valid = v => v && fields.every(([id,,max,,,min=0]) => Number.isFinite(v[id]) && v[id]>=min && v[id]<=max);
     const defaults = () => ({...optics,alpha:10,blur:0,sat:100,rim:1,shine:65,shade:30});
     const stored = read();
     function upgrade(value) {
@@ -343,9 +349,16 @@
     panel.setAttribute('aria-label','液态玻璃试片');
     panel.innerHTML = '<header><strong>液态玻璃试片</strong><button data-act="exit" aria-label="退出试片">×</button></header>' +
         '<p>拖动圆片查看背景 · 轻点圆片收放面板</p>' +
-        fields.map(([id,label,max,,step=1])=>'<label class="lab-range">'+label+'<output></output><input type="range" name="'+id+'" step="'+step+'" min="0" max="'+max+'"></label>').join('') +
+        '<section role="tablist" aria-label="材质图层，从底到顶">'+
+        layers.map(([name],i)=>`<button role="tab" id="layerTab${i}" aria-controls="layerBody${i}" aria-selected="${i===1}" tabindex="${i===1?0:-1}"><i aria-hidden="true">0${i+1}</i>${name}</button>`).join('')+'</section>'+
+        '<section class="lab-controls">'+layers.map(([,hint,items],i)=>
+            `<section role="tabpanel" id="layerBody${i}" aria-labelledby="layerTab${i}" ${i===1?'':'hidden'}>
+            <small>${hint}</small>`+
+            items.map(([id,label,max,,step=1,min=0])=>`<label class="lab-range">${label}<output></output><input aria-label="${label}" type="range" name="${id}" step="${step}" min="${min}" max="${max}"></label>`).join('')+
+            (i===2?'<button type="button" class="lab-pin" aria-pressed="false">在其他层也显示图标</button>':'')+
+            '</section>').join('')+'</section>'+
         '<label class="lab-sync"><input type="checkbox">同步预览其他玻璃控件</label>' +
-        '<div><button data-act="compare" aria-pressed="false">对比原效果</button><button data-act="reset">恢复默认</button></div>' +
+        '<div><button data-act="compare" aria-pressed="false">对比原效果</button><button data-act="layerReset">重置本层</button><button data-act="reset">全部重置</button></div>' +
         '<div><select aria-label="预设位置"></select><button data-act="save">保存</button><button data-act="load">载入</button></div>' +
         '<div><button data-act="clear">取消本机应用</button><button data-act="apply">应用到本机</button></div>' +
         '<p role="status"></p>';
@@ -355,6 +368,35 @@
     const sync = find('[type=checkbox]');
     const picker = find('select');
     const message = text=>{find('[role=status]').textContent=text;};
+    const pin = find('.lab-pin');
+    pin.onclick=()=>{
+        const pinned=pin.getAttribute('aria-pressed')!=='true';
+        pin.setAttribute('aria-pressed',String(pinned));
+        pin.textContent=pinned?'仅在内容层显示图标':'在其他层也显示图标';
+    };
+    let layer = 1;
+    const tabs = [...panel.querySelectorAll('[role=tab]')];
+    function selectLayer(index) {
+        layer=index;
+        tabs.forEach((tab,i)=>{
+            tab.setAttribute('aria-selected',String(index===i));
+            tab.tabIndex=index===i?0:-1;
+            find('#layerBody'+i).hidden=index!==i;
+        });
+        find('.lab-controls').scrollTop=0;
+        wheel.classList.toggle('preview-icon',index===2 || pin.getAttribute('aria-pressed')==='true');
+        position();
+    }
+    tabs.forEach((tab,i)=>{
+        tab.onclick=()=>selectLayer(i);
+        tab.onkeydown=e=>{
+            const next={ArrowLeft:(i+3)%4,ArrowRight:(i+1)%4,Home:0,End:3}[e.key];
+            if(next===undefined) return;
+            e.preventDefault();
+            selectLayer(next);
+            tabs[next].focus();
+        };
+    });
     function options() {
         const index = picker.selectedIndex;
         picker.replaceChildren(...slots.map((v,i)=>new Option('预设 '+(i+1)+(v?'':' · 空'),String(i))));
@@ -366,7 +408,7 @@
     function material(node,v) {
         for(const [id,,,unit] of fields) {
             const prop = '--sample-'+id;
-            if(v) node.style.setProperty(prop,unit==='%'?String(v[id]/100):v[id]+unit);
+            if(v) node.style.setProperty(prop,unit==='%'?String(v[id]/100):v[id]+(unit==='°'?'deg':unit));
             else node.style.removeProperty(prop);
         }
     }
@@ -394,6 +436,7 @@
             const input = find('[name='+id+']');
             input.value = draft[id];
             input.previousElementSibling.value = draft[id]+unit;
+            input.style.setProperty('--fill',100*(draft[id]-Number(input.min))/(Number(input.max)-Number(input.min))+'%');
             input.disabled = comparing;
         }
         find('[data-act=compare]').setAttribute('aria-pressed',String(comparing));
@@ -459,6 +502,11 @@
             message(comparing?'显示网站原效果':'显示试片效果');
         } else {
             comparing=false;
+            if(action==='layerReset') {
+                const base=defaults();
+                for(const [id] of layers[layer][2]) draft[id]=base[id];
+                message(layers[layer][0]+'已重置');
+            }
             if(action==='reset') { draft=defaults(); message('已重置试片参数'); }
             if(action==='save') {
                 slots[i]={...draft};options();
