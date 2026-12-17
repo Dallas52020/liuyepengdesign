@@ -270,7 +270,12 @@
     if (desktop && !matchMedia('(any-pointer:fine), (hover:hover)').matches && navigator.maxTouchPoints>0) return;
     if (desktop) html.setAttribute('data-desktop-lab','');
 
+    const optics = {bend:2,split:0.6,band:25,curve:60};
     const fields = [
+        ['bend','折射强度',5,'',0.1],
+        ['split','边缘色散',5,'',0.1],
+        ['band','边缘宽度（半径占比）',40,'%'],
+        ['curve','边缘曲率',100,'%'],
         ['alpha','不透明度',100,'%'],
         ['blur','背景模糊',32,'px'],
         ['sat','饱和度',200,'%'],
@@ -283,17 +288,15 @@
         try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
     };
     const valid = v => v && fields.every(([id,,max]) => Number.isFinite(v[id]) && v[id]>=0 && v[id]<=max);
-    const defaults = () => {
-        const c = getComputedStyle(html);
-        const alpha = parseFloat(c.getPropertyValue('--card-alpha'));
-        const blur = parseFloat(c.getPropertyValue('--glass-blur'));
-        return {alpha:Number.isFinite(alpha)?Math.round(100*alpha):55,
-            blur:Number.isFinite(blur)?Math.min(32,blur):7,sat:100,rim:1,shine:65,shade:30};
-    };
+    const defaults = () => ({...optics,alpha:10,blur:0,sat:100,rim:1,shine:65,shade:30});
     const stored = read();
-    const slots = [0,1,2].map(i=>valid(stored.slots?.[i])?stored.slots[i]:null);
-    let draft = valid(stored.draft)?stored.draft:null;
-    let applied = valid(stored.applied)?stored.applied:null;
+    function upgrade(value) {
+        const next = {...optics,...value};
+        return valid(next) ? next : null;
+    }
+    const slots = [0,1,2].map(i=>upgrade(stored.slots?.[i]));
+    let draft = upgrade(stored.draft);
+    let applied = upgrade(stored.applied);
     let editing = false, comparing = false, timer, start, held = false;
     const persist = () => {
         try { localStorage.setItem(key,JSON.stringify({draft,applied,slots})); return true; }
@@ -340,7 +343,7 @@
     panel.setAttribute('aria-label','液态玻璃试片');
     panel.innerHTML = '<header><strong>液态玻璃试片</strong><button data-act="exit" aria-label="退出试片">×</button></header>' +
         '<p>拖动圆片查看背景 · 轻点圆片收放面板</p>' +
-        fields.map(([id,label,max])=>'<label class="lab-range">'+label+'<output></output><input type="range" name="'+id+'" min="0" max="'+max+'"></label>').join('') +
+        fields.map(([id,label,max,,step=1])=>'<label class="lab-range">'+label+'<output></output><input type="range" name="'+id+'" step="'+step+'" min="0" max="'+max+'"></label>').join('') +
         '<label class="lab-sync"><input type="checkbox">同步预览其他玻璃控件</label>' +
         '<div><button data-act="compare" aria-pressed="false">对比原效果</button><button data-act="reset">恢复默认</button></div>' +
         '<div><select aria-label="预设位置"></select><button data-act="save">保存</button><button data-act="load">载入</button></div>' +
@@ -358,10 +361,12 @@
         picker.selectedIndex = Math.max(0,index);
         find('[data-act=load]').disabled = !slots[picker.selectedIndex];
     }
+    window.addEventListener('lpf:optics-ready',paint);
+    window.addEventListener('resize',()=>{if(editing || applied) paint();});
     function material(node,v) {
         for(const [id,,,unit] of fields) {
             const prop = '--sample-'+id;
-            if(v) node.style.setProperty(prop,unit==='%'?String(v[id]/100):v[id]+'px');
+            if(v) node.style.setProperty(prop,unit==='%'?String(v[id]/100):v[id]+unit);
             else node.style.removeProperty(prop);
         }
     }
@@ -371,7 +376,19 @@
         html.toggleAttribute('data-glass-preview',!!shared);
         material(html,shared);
         wheel.toggleAttribute('data-sample',editing && active);
-        material(wheel,editing && active?draft:null);
+        const sample = editing && active ? draft : null;
+        material(wheel,sample);
+        if (window.__LPFNavGlass?.previewOptics) {
+            window.__LPFNavGlass.previewOptics(knob,sample,shared);
+        } else if ((sample || shared) && !document.querySelector('script[data-sample-engine]')) {
+            const nav = document.querySelector('script[src*="js/nav.js"]');
+            if (!nav) return;
+            const script = document.createElement('script');
+            script.dataset.sampleEngine = '';
+            script.src = new URL('nav-glass.js?v=optics1',nav.src).href;
+            script.onerror = () => { script.remove(); message('折射组件加载失败，调节参数可重试'); };
+            document.body.append(script);
+        }
         if(!editing) return;
         for (const [id,,,unit] of fields) {
             const input = find('[name='+id+']');

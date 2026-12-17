@@ -74,10 +74,77 @@ function boot() {
   });
 }
 
-window.__LPFNavGlass = { mount, unmount, sync, version: VERSION };
+import { GLASS, bend, createBackdropLens, refractsBackdrop } from 'glisse';
 
-if (document.readyState === 'loading') {
+const lenses = new Map();
+let frame;
+function previewOptics(knob, sample, shared) {
+  cancelAnimationFrame(frame);
+  for (const [el, lens] of lenses) {
+    if (!shared && (el !== knob || !sample)) {
+      lens.stop();
+      lenses.delete(el);
+    }
+  }
+  if (!sample && !shared) return;
+  frame = requestAnimationFrame(() => {
+    const targets = new Map();
+    if (shared) {
+      document.querySelectorAll('.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,#sbMenuBtn,.sg-head button')
+        .forEach(el => targets.set(el, shared));
+    }
+    if (sample || shared) targets.set(knob, sample || shared);
+    const source = !refractsBackdrop() && [...document.querySelectorAll('main')].find(el => el.offsetWidth);
+    for (const [el, lens] of lenses) {
+      const v = targets.get(el);
+      if (v?.bend && v.band && el.offsetWidth && lens.source === source) continue;
+      lens.stop();
+      lenses.delete(el);
+    }
+    for (const [el, v] of targets) {
+      if (!v.band || !v.bend || !el.offsetWidth || !el.offsetHeight) continue;
+      const current = lenses.get(el);
+      const options = current?.options || { ...GLASS };
+      Object.assign(options, { depth: v.band / 200, profile: 2 ** ((60 - v.curve) / 60) });
+      const props = ['--lg-glass-bend','--lg-glass-dispersion','--lg-blur','--lg-filter','--lg-rim'];
+      const old = props.map(k => el.style.getPropertyValue(k));
+      el.style.setProperty(props[0], v.bend);
+      el.style.setProperty(props[1], v.split);
+      el.style.setProperty(props[2], v.blur + 'px');
+      if (current) {
+        current.refit();
+        continue;
+      }
+      let stop, refit;
+      if (refractsBackdrop()) {
+        const lens = createBackdropLens(el, options);
+        lens.update(1);
+        refit = () => {
+          lens.refit();
+          el.style.setProperty('--sample-filter', el.style.getPropertyValue('--lg-filter'));
+        };
+        refit();
+        stop = () => lens.destroy();
+      } else if (source) {
+        ({ stop, refit } = bend(el, source, options));
+      }
+      lenses.set(el, { source, options, refit: refit || (() => {}), stop() {
+        stop?.();
+        el.style.removeProperty('--sample-filter');
+        props.forEach((k,i) => el.style.setProperty(k,old[i]));
+      }});
+    }
+  });
+}
+
+const existing = window.__LPFNavGlass;
+window.__LPFNavGlass = existing || { mount, unmount, sync, version: VERSION };
+window.__LPFNavGlass.previewOptics ??= previewOptics;
+
+window.dispatchEvent(new Event('lpf:optics-ready'));
+
+if (!existing && document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', boot);
-} else {
+} else if (!existing) {
   boot();
 }
