@@ -6,7 +6,7 @@
         root.setAttribute('data-ipad', '');
     }
     if (!root.hasAttribute('data-ipad')) return;
-    var revision = 334;
+    var revision = 335;
     var pending = false;
     function checkStyles() {
         if (pending || Number(getComputedStyle(root).getPropertyValue('--ipad-settings-revision')) >= revision) return;
@@ -258,4 +258,199 @@
         setTimeout(function () { place(false); }, 500);
         setTimeout(function () { place(false); }, 1200);
     })();
+})();
+
+/* iPad 开发工具：轮盘按钮即试片。仅在本机预览，不改写访客的玻璃设置。 */
+(function initGlassSample() {
+    const html = document.documentElement;
+    const wheel = document.getElementById('devWheel');
+    const knob = document.getElementById('devWheelToggle');
+    if (!html.hasAttribute('data-ipad') || !wheel || !knob) return;
+
+    const fields = [
+        ['alpha','不透明度',100,'%'],
+        ['blur','背景模糊',32,'px'],
+        ['sat','饱和度',200,'%'],
+        ['rim','边缘厚度',8,'px'],
+        ['shine','高光',100,'%'],
+        ['shade','阴影',100,'%']
+    ];
+    const key = 'lpf.dev.glass.v1';
+    const read = () => {
+        try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+    };
+    const valid = v => v && fields.every(([id,,max]) => Number.isFinite(v[id]) && v[id]>=0 && v[id]<=max);
+    const defaults = () => {
+        const c = getComputedStyle(html);
+        const alpha = parseFloat(c.getPropertyValue('--card-alpha'));
+        const blur = parseFloat(c.getPropertyValue('--glass-blur'));
+        return {alpha:Number.isFinite(alpha)?Math.round(100*alpha):55,
+            blur:Number.isFinite(blur)?Math.min(32,blur):7,sat:100,rim:1,shine:65,shade:30};
+    };
+    const stored = read();
+    const slots = [0,1,2].map(i=>valid(stored.slots?.[i])?stored.slots[i]:null);
+    let draft = valid(stored.draft)?stored.draft:null;
+    let applied = valid(stored.applied)?stored.applied:null;
+    let editing = false, comparing = false, timer, start, held = false;
+    const persist = () => {
+        try { localStorage.setItem(key,JSON.stringify({draft,applied,slots})); return true; }
+        catch { return false; }
+    };
+    const enter = document.createElement('button');
+    enter.type = 'button';
+    enter.className = 'sample-entry';
+    enter.textContent = '试片';
+    enter.setAttribute('aria-label','液态玻璃试片');
+    wheel.append(enter);
+    knob.title = '轻点展开工具，长按调试玻璃';
+    const panel = document.createElement('aside');
+    panel.id = 'glassLab';
+    panel.hidden = true;
+    panel.setAttribute('aria-label','液态玻璃试片');
+    panel.innerHTML = '<header><strong>液态玻璃试片</strong><button data-act="exit" aria-label="退出试片">×</button></header>' +
+        '<p>拖动圆片查看背景 · 轻点圆片收放面板</p>' +
+        fields.map(([id,label,max])=>'<label class="lab-range">'+label+'<output></output><input type="range" name="'+id+'" min="0" max="'+max+'"></label>').join('') +
+        '<label class="lab-sync"><input type="checkbox">同步预览其他玻璃控件</label>' +
+        '<div><button data-act="compare" aria-pressed="false">对比原效果</button><button data-act="reset">恢复默认</button></div>' +
+        '<div><select aria-label="预设位置"></select><button data-act="save">保存</button><button data-act="load">载入</button></div>' +
+        '<div><button data-act="clear">取消本机应用</button><button data-act="apply">应用到本机</button></div>' +
+        '<p role="status"></p>';
+    document.body.append(panel);
+    const find = s=>panel.querySelector(s);
+    const sync = find('[type=checkbox]');
+    const picker = find('select');
+    const message = text=>{find('[role=status]').textContent=text;};
+    function options() {
+        const index = picker.selectedIndex;
+        picker.replaceChildren(...slots.map((v,i)=>new Option('预设 '+(i+1)+(v?'':' · 空'),String(i))));
+        picker.selectedIndex = Math.max(0,index);
+        find('[data-act=load]').disabled = !slots[picker.selectedIndex];
+    }
+    function material(node,v) {
+        for(const [id,,,unit] of fields) {
+            const prop = '--sample-'+id;
+            if(v) node.style.setProperty(prop,unit==='%'?String(v[id]/100):v[id]+'px');
+            else node.style.removeProperty(prop);
+        }
+    }
+    function paint() {
+        const active = !wheel.hidden && !comparing;
+        const shared = active && (editing && sync.checked ? draft : applied);
+        html.toggleAttribute('data-glass-preview',!!shared);
+        material(html,shared);
+        wheel.toggleAttribute('data-sample',editing && active);
+        material(wheel,editing && active?draft:null);
+        if(!editing) return;
+        for (const [id,,,unit] of fields) {
+            const input = find('[name='+id+']');
+            input.value = draft[id];
+            input.previousElementSibling.value = draft[id]+unit;
+            input.disabled = comparing;
+        }
+        find('[data-act=compare]').setAttribute('aria-pressed',String(comparing));
+        find('[data-act=compare]').textContent = comparing?'返回试片':'对比原效果';
+        find('[data-act=apply]').disabled = comparing;
+        find('[data-act=clear]').disabled = !applied;
+        sync.disabled = comparing;
+        panel.classList.toggle('comparing',comparing);
+    }
+    function position() {
+        const r = knob.getBoundingClientRect();
+        const left = r.left + r.width/2;
+        panel.classList.toggle('lab-right',left<innerWidth/2);
+        panel.classList.toggle('lab-bottom',r.top+48<innerHeight/2);
+        panel.classList.toggle('lab-stack',Math.max(r.left,innerWidth-r.right)<panel.offsetWidth+28);
+    }
+    function showPanel(show) {
+        panel.hidden = !show;
+        if(show) position();
+        knob.setAttribute('aria-expanded',String(show));
+    }
+    function open() {
+        if (wheel.hidden || editing) return;
+        if (wheel.classList.contains('is-open')) knob.click();
+        draft ||= defaults();
+        editing = true;
+        comparing = false;
+        sync.checked = false;
+        wheel.classList.add('sampling');
+        knob.setAttribute('aria-controls','glassLab');
+        knob.setAttribute('aria-label','玻璃试片，轻点收放面板，长按退出');
+        options();
+        message('仅调试圆片 · 预设保存在此浏览器');
+        paint();
+        showPanel(true);
+    }
+    function close() {
+        if(!editing) return;
+        editing = comparing = false;
+        wheel.classList.remove('sampling');
+        knob.setAttribute('aria-label','开发工具轮盘');
+        knob.setAttribute('aria-controls','devWheelRing');
+        showPanel(false);
+        paint();
+        knob.focus({preventScroll:true});
+    }
+    panel.addEventListener('input',e=>{
+        if(e.target.type!=='range') return;
+        draft[e.target.name] = e.target.valueAsNumber;
+        message(sync.checked?'正在同步预览 · 退出后还原':'仅调试圆片');
+        paint();
+    });
+    sync.onchange = ()=>{paint();message(sync.checked?'正在同步预览 · 退出后还原':'仅调试圆片');};
+    picker.onchange = ()=>{find('[data-act=load]').disabled=!slots[picker.selectedIndex];};
+    panel.addEventListener('click',e=>{
+        const action=e.target.closest('button')?.dataset.act;
+        if(!action) return;
+        const i=picker.selectedIndex;
+        if(action==='exit') return close();
+        if(action==='compare') {
+            comparing=!comparing;
+            message(comparing?'显示网站原效果':'显示试片效果');
+        } else {
+            comparing=false;
+            if(action==='reset') { draft=defaults(); message('已重置试片参数'); }
+            if(action==='save') {
+                slots[i]={...draft};options();
+                message(persist()?'已保存到预设 '+(i+1):'本机存储不可用');
+            }
+            if(action==='load' && slots[i]) {draft={...slots[i]};message('已载入预设 '+(i+1));}
+            if(action==='apply'||action==='clear') {
+                applied=action==='apply'?{...draft}:null;
+                sync.checked=false;
+                message(persist()?(applied?'已应用 · 仅此浏览器，关闭轮盘后停用':'已恢复网站原效果'):'仅在此页生效');
+            }
+        }
+        paint();
+    });
+    enter.onclick=open;
+    knob.addEventListener('contextmenu',e=>e.preventDefault());
+    knob.addEventListener('pointerdown',e=>{
+        if(e.button!==0||!e.isPrimary) return;
+        held=false;
+        start=[e.clientX,e.clientY];
+        clearTimeout(timer);
+        timer=setTimeout(()=>{editing?close():open();held=true;},550);
+    });
+    knob.addEventListener('pointermove',e=>{
+        if(start && Math.hypot(e.clientX-start[0],e.clientY-start[1])>4) clearTimeout(timer);
+    });
+    function finish() {
+        clearTimeout(timer);
+        if(editing && !panel.hidden) position();
+    }
+    knob.addEventListener('pointerup',finish);
+    knob.addEventListener('pointercancel',finish);
+    knob.addEventListener('click',e=>{
+        if(!editing&&!held) return;
+        e.stopImmediatePropagation();
+        if(!held && (!start || !e.detail || Math.hypot(e.clientX-start[0],e.clientY-start[1])<=4)) showPanel(panel.hidden);
+        held=false;
+    },true);
+    window.addEventListener('resize',()=>{if(editing) position();});
+    document.addEventListener('keydown',e=>{if(editing && e.key==='Escape') close();},true);
+    new MutationObserver(()=>{if(wheel.hidden)close();paint();}).observe(wheel,{attributes:true,attributeFilter:['hidden']});
+    const settings=document.getElementById('settingsPanel');
+    if(settings) new MutationObserver(()=>{if(settings.classList.contains('is-open'))close();}).observe(settings,{attributes:true,attributeFilter:['class']});
+    paint();
 })();

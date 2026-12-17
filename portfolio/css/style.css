@@ -4637,7 +4637,7 @@ html[data-ipad] .lpf-searchbox[data-closing="true"] .lpf-results {display:none}
 }
 
 /* WebKit 下 zoom 会使容器查询宽度被重复放大。设置面板使用实际尺寸。 */
-html[data-ipad] { --ipad-settings-revision:334 }
+html[data-ipad] { --ipad-settings-revision:335 }
 html[data-ipad]:not(.m-bottom-nav) #settingsPanel {width:min(740px,100vw)}
 html[data-ipad] #settingsPanel .sg-root {padding:16px}
 html[data-ipad] #settingsPanel .sg-panel {
@@ -4781,3 +4781,63 @@ html[data-ipad] #devWheel button {-webkit-tap-highlight-color:transparent}
 html[data-ipad] #devWheel .dev-wheel-item {
   text-shadow:0 0 2px rgb(var(--wheel-bg)),0 0 4px rgb(var(--wheel-bg)),0 0 8px rgb(var(--wheel-bg));
 }
+
+/* 试片的材质直接供其他玻璃控件复用，调参面板本身不受预览影响。 */
+html[data-ipad] #devWheel .sample-entry {
+  display:none;position:absolute;left:0;bottom:calc(100% + 14px);
+  width:96px;height:60px;font:600 23px/1 var(--cjk);border-radius:36px;
+}
+html[data-ipad] #devWheel.is-open .sample-entry {display:grid}
+html[data-ipad] #devWheel.sampling #devWheelToggle svg {visibility:hidden}
+html[data-ipad] #devWheel.sampling {z-index:1950}
+html[data-ipad] #devWheelToggle {-webkit-touch-callout:none}
+html[data-ipad] {--sample-rgb:255,255,255}
+html[data-ipad].glass-dark {--sample-rgb:28,28,28}
+html[data-ipad] #devWheel[data-sample] #devWheelToggle,
+html[data-ipad][data-glass-preview] :is(#devWheel button,#settingsPanel .sg-panel,#settingsPanel .sg-head button,
+  #settingsPanel .lg-segmented-thumb,#settingsPanel .sg-actions button,
+  .lpf-root .lpf-panel,.lpf-collapse,.lpf-searchbtn,.lpf-searchfield .lg-input,.lpf-setbtn,
+  .m-setfab,.m-search,.m-botnav .lg-tab-bar-glass,.back-top-fab,#sbMenuBtn) {
+  --sample-light:rgba(255,255,255,var(--sample-shine));
+  --sample-shadow:rgba(0,0,0,var(--sample-shade));
+  background:linear-gradient(152deg,rgba(255,255,255,calc(var(--sample-shine)*.24)),transparent 42%),
+    rgba(var(--sample-rgb),var(--sample-alpha))!important;
+  -webkit-backdrop-filter:blur(var(--sample-blur)) saturate(var(--sample-sat))!important;
+  backdrop-filter:blur(var(--sample-blur)) saturate(var(--sample-sat))!important;
+  border-color:transparent!important;
+  box-shadow:inset 0 0 0 var(--sample-rim) var(--sample-light),
+    inset 0 3px 8px -3px var(--sample-light),inset 0 -5px 12px -7px var(--sample-shadow),
+    0 8px 24px -7px var(--sample-shadow)!important;
+}
+#glassLab {
+  position:fixed;z-index:1940;top:50%;left:max(20px,env(safe-area-inset-left));
+  transform:translateY(-50%);box-sizing:border-box;width:min(430px,calc(100vw - 40px));
+  max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow:auto;overscroll-behavior:contain;padding:22px 26px 16px;border-radius:32px;
+  background:rgba(249,249,249,.95);color:#191919;--quiet:#565656;--wash:#0001;
+  box-shadow:inset 0 1px 2px #fffa,0 0 0 1px #8883,0 16px 54px -14px #0005;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  font:500 20px/1.35 var(--cjk);accent-color:currentColor;
+}
+html.glass-dark #glassLab {background:rgba(30,30,30,.96);color:#fafafa;--quiet:#c7c7c7;--wash:#fff2;color-scheme:dark}
+#glassLab.lab-right {left:auto;right:max(20px,env(safe-area-inset-right))}
+#glassLab.lab-stack {transform:none;top:18px;max-height:calc(50dvh - 84px)}
+#glassLab.lab-stack.lab-bottom {top:auto;bottom:18px}
+#glassLab :is(header,div,.lab-sync) {display:flex;align-items:center;gap:10px}
+#glassLab header {justify-content:space-between;font-size:27px}
+#glassLab p {margin:8px 0 12px;color:var(--quiet);font-size:16px}
+#glassLab p:last-child {margin-bottom:0;min-height:22px}
+#glassLab :is(button,select) {border:0;border-radius:26px;padding:0 12px;min-height:48px;font:inherit;color:inherit;background:var(--wash);cursor:pointer}
+#glassLab header button {width:48px;font:30px/1 system-ui}
+#glassLab div {margin-top:10px}
+#glassLab div>* {flex:1;min-width:0;font-size:18px}
+#glassLab select {flex:1.6}
+#glassLab button:disabled {opacity:.42}
+#glassLab :is([aria-pressed=true],[data-act=apply]) {background:#242424;color:white}
+html.glass-dark #glassLab :is([aria-pressed=true],[data-act=apply]) {background:#eee;color:#151515}
+#glassLab .lab-range {display:grid;grid-template-columns:1fr auto;align-items:center}
+#glassLab output {font:500 18px/1.3 system-ui;font-variant-numeric:tabular-nums}
+#glassLab input[type=range] {grid-column:1/-1;width:100%;height:38px;margin:0;touch-action:pan-y}
+#glassLab .lab-sync {border-top:1px solid #8884;padding-top:10px;min-height:46px}
+#glassLab input[type=checkbox] {width:26px;height:26px;flex:none}
+@media(max-width:520px){#glassLab {padding:16px} #glassLab div>* {font-size:15px;padding:0 6px}}
