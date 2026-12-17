@@ -133,6 +133,44 @@ function BackBtn({ onClick, label }) {
   );
 }
 
+function BuildCheck() {
+  const current = document.documentElement.dataset.build;
+  const [status, setStatus] = useState("idle");
+  const [available, setAvailable] = useState("");
+  if (!current) return null;
+  async function check() {
+    const url = new URL(location.href);
+    if (available) {
+      url.searchParams.set("v", available);
+      location.assign(url.href);
+      return;
+    }
+    setStatus("checking");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      url.searchParams.set("_check", Date.now());
+      const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+      if (!res.ok) throw Error();
+      const id = /<html[^>]* data-build="([0-9a-f]{10})"/i.exec(await res.text())?.[1];
+      if (!id) throw Error();
+      if (id !== current) setAvailable(id);
+      setStatus(id === current ? "same" : "new");
+    } catch {
+      setStatus("error");
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  return <>
+    <Row label="构建版本"><span className="sg-val">{current}</span></Row>
+    <button type="button" className="sg-entry" disabled={status === "checking"} onClick={check}>
+      <span aria-live="polite">{{idle:"检查更新",checking:"正在检查…",same:"已是最新版 · 重新检查",new:"发现新版本 · 刷新更新",error:"检查失败 · 重试"}[status]}</span>
+      <Chevron />
+    </button>
+  </>;
+}
+
 function Row({ label, value, children }) {
   return (
     <div className="sg-row">
@@ -490,6 +528,7 @@ export default function SiteSettings() {
                 <Row label="当前版本">
                   <span className="sg-val">{version || "—"}</span>
                 </Row>
+                <BuildCheck />
                 <button type="button" className="sg-entry" onClick={e => enter("cl", e)}>
                   <span>更新日志</span>
                   <Chevron />

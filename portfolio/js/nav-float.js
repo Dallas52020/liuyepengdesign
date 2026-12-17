@@ -427,7 +427,7 @@
             if (!nav) return;
             const script = document.createElement('script');
             script.dataset.sampleEngine = '';
-            script.src = new URL('nav-glass.js?v=optics1',nav.src).href;
+            script.src = new URL('nav-glass.js'+(new URL(nav.src).search || '?v=optics1'),nav.src).href;
             script.onerror = () => { script.remove(); message('折射组件加载失败，调节参数可重试'); };
             document.body.append(script);
         }
