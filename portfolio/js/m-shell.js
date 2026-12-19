@@ -5,7 +5,7 @@
 */
 (function () {
   var SHELL_V = 2;
-  var TABBAR_V = 21;
+  var TABBAR_V = document.currentScript && new URL(document.currentScript.src).searchParams.get('v') || 21;
   var root = "";
   try {
     if (/\/category\//.test(location.pathname) || /\/project\//.test(location.pathname)) root = "../";

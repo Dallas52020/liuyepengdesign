@@ -24,7 +24,26 @@
     }
     checkStyles();
     window.addEventListener('pageshow', function (event) {
-        if (event.persisted) checkStyles();
+        if (!event.persisted) return;
+        checkStyles();
+        // A restored page may predate a deployment. Never discard a form or scroll state.
+        if (!root.dataset.build || location.protocol === 'file:' || document.getElementById('buildRefresh')) return;
+        const url = new URL(location.href);
+        url.searchParams.set('_check',Date.now());
+        fetch(url,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(text=>{
+            const next=/<html[^>]* data-build="([0-9a-f]{10})"/i.exec(text)?.[1];
+            if (!next || next===root.dataset.build || document.getElementById('buildRefresh')) return;
+            const link=document.createElement('a');
+            link.id='buildRefresh';
+            link.textContent='发现新版本 · 刷新更新';
+            const target=new URL(location.href);
+            target.searchParams.set('v',next);
+            link.href=target.href;
+            link.style.cssText='position:fixed;z-index:1100;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:14px 20px;border-radius:40px;background:var(--ink,#111);color:var(--paper,#fff);white-space:nowrap';
+            if(root.classList.contains('m-bottom-nav')) link.style.bottom='calc(164px + env(safe-area-inset-bottom))';
+            document.body.append(link);
+        }).catch(()=>{});
+
     });
 })();
 
@@ -403,7 +422,37 @@
         picker.selectedIndex = Math.max(0,index);
         find('[data-act=load]').disabled = !slots[picker.selectedIndex];
     }
-    window.addEventListener('lpf:optics-ready',paint);
+    // React mounts after the resize event. Observe only real controls, never the
+    // inert copies or SVG nodes that Glisse creates while fitting a lens.
+    const lensTargets='.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,#sbMenuBtn,.sg-head button';
+    let syncFrame=0;
+    function scheduleSync() {
+        if(syncFrame || wheel.hidden || (!applied && !editing)) return;
+        syncFrame=requestAnimationFrame(()=>{
+            syncFrame=0;
+            paint();
+            if(editing && !panel.hidden) position();
+        });
+    }
+    const changes=new MutationObserver(records=>{
+        for(const record of records) {
+            for(const node of [...record.addedNodes,...record.removedNodes]) {
+                if(node.nodeType!==1 || node.closest('[inert]')) continue;
+                if(node.matches(lensTargets) || node.querySelector(lensTargets)) return scheduleSync();
+            }
+        }
+    });
+    let observing=false;
+    document.addEventListener('transitionend',e=>{
+        if(e.propertyName==='width' && e.target.matches('.lpf-searchbox')) scheduleSync();
+    });
+    window.addEventListener('pageshow',e=>{
+        if(!e.persisted) return;
+        applied=upgrade(read().applied);
+        paint();
+        scheduleSync();
+    });
+    window.addEventListener('lpf:optics-ready',scheduleSync);
     window.addEventListener('resize',()=>{if(editing || applied) paint();});
     function material(node,v) {
         for(const [id,,,unit] of fields) {
@@ -415,6 +464,11 @@
     function paint() {
         const active = !wheel.hidden && !comparing;
         const shared = active && (editing && sync.checked ? draft : applied);
+        if(observing!==!!shared) {
+            observing=!!shared;
+            if(observing) changes.observe(document.body,{subtree:true,childList:true});
+            else changes.disconnect();
+        }
         html.toggleAttribute('data-glass-preview',!!shared);
         material(html,shared);
         wheel.toggleAttribute('data-sample',editing && active);

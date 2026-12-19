@@ -3691,7 +3691,7 @@ html.glass-dark .update-note__ok { background: rgba(255, 255, 255, .92); color: 
 }
 /* 手机端：开发者工具轮盘会浮在正文上，移动端不显示 */
 @media (max-width: 640px) {
-    .dev-wheel { display: none !important; }
+    html:not([data-ipad]) .dev-wheel { display: none !important; }
     .home-v2-view .pv-foot p { white-space: normal; }
 }
 

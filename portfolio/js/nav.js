@@ -39,9 +39,12 @@ window.portfolioFeedback = {
             return html.getAttribute('data-nav') === 'float' && window.innerWidth > 1000;
         }
         function ensure() {
-            if (!want() || loaded || !document.body) return;
+            if (!want() || loaded || !document.body || window.__LPFNavGlass ||
+                document.querySelector('script[data-sample-engine]')) return;
             loaded = true;
             var s = document.createElement('script');
+            s.dataset.sampleEngine = '';
+            s.onerror = function () { loaded = false; s.remove(); };
             s.src = BASE + 'js/nav-glass.js' + q;
             s.defer = true;
             document.body.appendChild(s);
@@ -417,6 +420,23 @@ window.portfolioFeedback = {
     var savedCol = null;
     try { savedCol = localStorage.getItem(COL_KEY); } catch (e) {}
     if (!document.documentElement.classList.contains('sb-collapsed')) setCollapsed(savedCol === '1' && !isNarrow(), false, false);
+
+    // The drawer and the wide rail share markup but keep independent open states.
+    function syncBreakpoint() {
+        setDrawer(false);
+        closeFly();
+        hideTip();
+        var folded = false;
+        try { folded = localStorage.getItem(COL_KEY) === '1'; } catch (e) {}
+        setCollapsed(!isNarrow() && folded, false, false);
+    }
+    window.matchMedia('(max-width: 1000px)').addEventListener('change', syncBreakpoint);
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            syncBreakpoint();
+            window.dispatchEvent(new Event('resize'));
+        }
+    });
 
     if (colBtn) {
         colBtn.addEventListener('click', function () {

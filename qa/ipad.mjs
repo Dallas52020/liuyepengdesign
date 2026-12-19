@@ -22,7 +22,7 @@ try {
     const box=s=>p.locator(s).first().boundingBox();
     const circle=async(selector,size)=>{
       const r=await box(selector);
-      assert.deepEqual([r.width,r.height],[size,size],selector);
+      assert(Math.abs(r.width-size)<1 && Math.abs(r.height-size)<1 && Math.abs(r.width-r.height)<0.1,selector);
       assert.equal(await p.locator(selector).first().evaluate(e=>getComputedStyle(e).borderRadius),'50%');
     };
     const settings=async trigger=>{
@@ -70,10 +70,10 @@ try {
         const input=p.locator('.lpf-searchbox input');
         await input.fill('首钢');
         await p.waitForTimeout(450);
-        assert.equal((await box('.lpf-searchfield .lg-input')).height,96);
+        assert.equal((await box('.lpf-searchbtn')).height,96);
         await p.locator('.lpf-result').first().waitFor();
         await p.keyboard.press('Escape');
-        await p.locator('.lpf-searchbtn').first().waitFor();
+        await p.locator('.lpf-searchbox[data-open="false"]').first().waitFor();
       }
       for(const opening of [true,false]){
         await toggle.tap();

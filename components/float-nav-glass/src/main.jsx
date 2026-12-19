@@ -91,7 +91,7 @@ function previewOptics(knob, sample, shared) {
     const targets = new Map();
     if (shared) {
       document.querySelectorAll('.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,#sbMenuBtn,.sg-head button')
-        .forEach(el => targets.set(el, shared));
+        .forEach(el => { if (!el.closest('[inert]')) targets.set(el, shared); });
     }
     if (sample || shared) targets.set(knob, sample || shared);
     const source = !refractsBackdrop() && [...document.querySelectorAll('main')].find(el => el.offsetWidth);
