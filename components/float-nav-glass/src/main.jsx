@@ -90,10 +90,11 @@ function previewOptics(knob, sample, shared) {
   frame = requestAnimationFrame(() => {
     const targets = new Map();
     if (shared) {
-      document.querySelectorAll('.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,#sbMenuBtn,.sg-head button')
+      document.querySelectorAll('.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,.m-search,.back-top-fab,#sbMenuBtn,.sg-head button')
         .forEach(el => { if (!el.closest('[inert]')) targets.set(el, shared); });
     }
     if (sample || shared) targets.set(knob, sample || shared);
+    const paperTone = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#ffffff';
     const source = !refractsBackdrop() && [...document.querySelectorAll('main')].find(el => el.offsetWidth);
     for (const [el, lens] of lenses) {
       const v = targets.get(el);
@@ -105,12 +106,16 @@ function previewOptics(knob, sample, shared) {
       if (!v.band || !v.bend || !el.offsetWidth || !el.offsetHeight) continue;
       const current = lenses.get(el);
       const options = current?.options || { ...GLASS };
-      Object.assign(options, { depth: v.band / 200, profile: 2 ** ((60 - v.curve) / 60) });
-      const props = ['--lg-glass-bend','--lg-glass-dispersion','--lg-blur','--lg-filter','--lg-rim'];
+      Object.assign(options, { paperTone, depth: v.band / 200, profile: 2 ** ((60 - v.curve) / 60) });
+      const props = ['--lg-glass-bend','--lg-glass-dispersion','--lg-blur','--lg-filter','--lg-rim','--lg-gain','--lg-saturate'];
       const old = props.map(k => el.style.getPropertyValue(k));
       el.style.setProperty(props[0], v.bend);
       el.style.setProperty(props[1], v.split);
-      el.style.setProperty(props[2], v.blur + 'px');
+      const unit = parseFloat(getComputedStyle(el).getPropertyValue('--sample-unit')) || 1;
+      el.style.setProperty(props[2], v.blur * unit + 'px');
+      el.style.setProperty('--lg-gain', '1');
+      el.style.setProperty('--lg-saturate', String(v.sat / 100));
+      if (!refractsBackdrop()) el.style.setProperty('--lg-filter', 'saturate(' + v.sat / 100 + ')');
       if (current) {
         current.refit();
         continue;

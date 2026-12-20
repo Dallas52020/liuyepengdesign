@@ -3,6 +3,34 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// WebKit draws DOM text into a transparent, premultiplied texture. Averaging
+// coverage erases the colour separation on black type. Recompose each channel
+// against the page colour, leaving unsampled areas fully transparent.
+function drawnDispersion(source) {
+  const patches = [
+    ['uniform float split;\nin vec2 st;\nout vec4 colour;\n\nvec4 at(',
+     'uniform float split;\nuniform vec4 paperTone;\nin vec2 st;\nout vec4 colour;\n\nvec4 at('],
+    ['colour = vec4(red.r, green.g, blue.b, (red.a + green.a + blue.a) / 3.0);',
+     `vec3 coverage = vec3(red.a, green.a, blue.a);
+  float alpha = max(coverage.r, max(coverage.g, coverage.b));
+  vec3 rgb = vec3(red.r, green.g, blue.b);
+  if (paperTone.a > 0.0) {
+    colour = vec4(rgb + (alpha - coverage) * paperTone.rgb, alpha);
+  } else {
+    colour = vec4(rgb, (red.a + green.a + blue.a) / 3.0);
+  }`],
+    ['step(BEND, "size", "window", "origin", "scale", "reach", "split")',
+     'step(BEND, "size", "window", "origin", "scale", "reach", "split", "paperTone")'],
+    ['gl.uniform1f(bent.split, dispersion);',
+     'gl.uniform1f(bent.split, dispersion); gl.uniform4f(bent.paperTone, ...parse(pen, options.paperTone || "transparent"));']
+  ];
+  for (const [before, after] of patches) {
+    if (!source.includes(before)) throw Error('Review Glisse drawn lens shader');
+    source = source.replace(before, after);
+  }
+  return source;
+}
+
 export default defineConfig({
   root,
   plugins: [{
@@ -17,7 +45,7 @@ export default defineConfig({
       if (start < 0 || end < start || !code.includes(profile)) this.error('Review Glisse optical adapter');
       const custom = code.slice(start, end).replace('bend(element, source)', 'bend(element, source, optics = GLASS)')
         .replaceAll(', GLASS', ', optics');
-      return (code.slice(0, start) + custom + code.slice(end))
+      return drawnDispersion(code.slice(0, start) + custom + code.slice(end))
         .replace(profile, 'bezel(Math.pow(-pull.edge / depth, options.profile ?? 1))')
         + '\nexport { GLASS, bend, createBackdropLens, refractsBackdrop };';
     }
