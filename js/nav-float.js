@@ -424,7 +424,7 @@
     }
     // React mounts after the resize event. Observe only real controls, never the
     // inert copies or SVG nodes that Glisse creates while fitting a lens.
-    const lensTargets='.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,#sbMenuBtn,.sg-head button';
+    const lensTargets='.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,.m-search,.back-top-fab,#sbMenuBtn,.sg-head button';
     let syncFrame=0;
     function scheduleSync() {
         if(syncFrame || wheel.hidden || (!applied && !editing)) return;
@@ -442,6 +442,7 @@
             }
         }
     });
+    const themeChanges=new MutationObserver(scheduleSync);
     let observing=false;
     document.addEventListener('transitionend',e=>{
         if(e.propertyName==='width' && e.target.matches('.lpf-searchbox')) scheduleSync();
@@ -466,8 +467,13 @@
         const shared = active && (editing && sync.checked ? draft : applied);
         if(observing!==!!shared) {
             observing=!!shared;
-            if(observing) changes.observe(document.body,{subtree:true,childList:true});
-            else changes.disconnect();
+            if(observing) {
+                changes.observe(document.body,{subtree:true,childList:true});
+                themeChanges.observe(html,{attributes:true,attributeFilter:['class']});
+            } else {
+                changes.disconnect();
+                themeChanges.disconnect();
+            }
         }
         html.toggleAttribute('data-glass-preview',!!shared);
         material(html,shared);
