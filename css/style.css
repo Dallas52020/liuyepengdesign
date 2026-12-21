@@ -4947,3 +4947,25 @@ html[data-desktop-lab] #glassLab .lab-controls {max-height:max(172px,calc(100dvh
 #glassLab:not(.lab-stack) {transform:none;top:max(calc(24px + env(safe-area-inset-top)),calc(50dvh - 510px))}
 html[data-desktop-lab] #glassLab:not(.lab-stack) {top:max(16px,calc(50dvh - 394px))}
 #glassLab .lab-pin {width:100%;margin-top:12px}
+
+/* iPad icons: rail and drawer are zoomed 2x. Keep the existing hit areas. */
+html[data-ipad] .lpf-root :is(.lpf-ico,.lpf-search-toggle) svg {width:24px;height:24px}
+html[data-ipad] .lpf-root .lpf-collapse svg {width:27px;height:27px}
+html[data-ipad] .lpf-setfab .lpf-setbtn svg,
+html[data-ipad].m-bottom-nav :is(.m-setfab,.m-search__btn) svg {width:48px;height:48px}
+html[data-ipad] .sidebar .sb-ico svg {transform:scale(1.3333)}
+html[data-ipad] .sidebar .sb-search-ico svg {transform:scale(1.4)}
+html[data-ipad] .sidebar .sb-search-clear svg {width:18px;height:18px}
+html[data-ipad] .sidebar .sb-collapse-ico svg {scale:1.4}
+html[data-ipad] .sidebar .sb-toggle {font-size:18px;padding:0}
+html[data-ipad] #settingsPanel .sg-head button svg {width:40px;height:40px}
+html[data-ipad] #settingsPanel :is(.sg-entry,.sg-back) svg {width:32px;height:32px}
+html[data-ipad] .back-top-fab svg {width:26px;height:26px}
+@media (max-width:1000px) {
+  html[data-ipad] #sbMenuBtn .bars {font-size:56px;line-height:1}
+  html[data-ipad] #sbMenuBtn .x {font-size:48px;line-height:1}
+  html[data-ipad].m-bottom-nav .m-botnav__host .m-tab-face svg {width:56px;height:56px}
+}
+@media (max-width:699px) {
+  html[data-ipad].m-bottom-nav .m-botnav__host .m-tab-face svg {width:32px;height:32px}
+}
