@@ -4969,3 +4969,38 @@ html[data-ipad] .back-top-fab svg {width:26px;height:26px}
 @media (max-width:699px) {
   html[data-ipad].m-bottom-nav .m-botnav__host .m-tab-face svg {width:32px;height:32px}
 }
+
+/* iPad: sidebar and floating panel already use zoom:2. */
+html[data-ipad] .sidebar { --fs-ui:16px; --fs-label:13px; }
+html[data-ipad] :is(.sidebar .sb-link,.lpf-panel .lpf-row) { font-size:16px; }
+html[data-ipad] :is(.sb-group-title,.lpf-group-title,.lpf-count,.lpf-contact li,.lpf-result .c) { font-size:12px; }
+html[data-ipad] :is(.lpf-result .t,.sb-search-result-t) { font-size:15px; }
+html[data-ipad] :is(.lpf-fly-title,.lpf-fly-item .t,.sb-flyout-item .t,.m-catsheet__row) { font-size:18px; }
+html[data-ipad].m-bottom-nav .m-botnav__host .m-tab-face { font-size:clamp(16px,3.2vw,25px); }
+
+html[data-ipad] .sub-main :is(.cat-desc,.about-lead,.contact-lead,.contact-info-value,.cv-row dd),
+html[data-ipad] .modal :is(.modal__tagline,.modal__desc) {
+  font-size:clamp(18px,2.35vw,21px);
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+html[data-ipad] .cat-work .work-card__title { font-size:clamp(20px,2.6vw,24px); line-height:1.4; }
+html[data-ipad] :is(.breadcrumb,.cat-en,.cat-no,.wc-tag,.work-card__cat,.contact-section-label,
+  .contact-info-label,.contact-eyebrow,.about-eyebrow,.about-en,.cv-row dt) { font-size:15px; }
+html[data-ipad] .home-v2-view :is(.pv-mark,.pv-studio,.pv-foot) { font-size:clamp(13px,1.5vw,17px); }
+html[data-ipad] .home-v2-view .pv-foot { flex-wrap:wrap; }
+html[data-ipad] .home-v2-view .pv-foot p { white-space:normal; }
+html[data-ipad] .home-v2-view .pv-pair .pv-bar {
+  font-size:clamp(14px,1.55vw,18px);
+  line-height:1.25;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html[data-ipad] .pv-bar--stmt br { display:none; }
+/* Leave room for the full statement beside “Works” in the five-row layout. */
+@media (min-width:1001px), (min-width:480px) and (min-aspect-ratio:4/5) {
+  html[data-ipad] .home-v2-view .pv-pair .pv-bar--stmt {
+    width:54%;
+    font-size:clamp(12px,min(1.75cqw,2.55cqh),18px);
+  }
+}
