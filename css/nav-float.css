@@ -472,6 +472,11 @@ html.glass-dark[data-nav="float"] .sidebar::before {
    第三阶段：悬浮版式改由 React + Glisse 渲染（js/nav-glass.js）
    原生侧栏与飞出面板在玻璃导航接管时让位，其余版式不受影响
    ============================================================ */
+/* Keep the source menu in the DOM for Glisse without painting it first. */
+@media (min-width:1001px) {
+  html[data-nav-pending] :is(.sidebar,.sb-backdrop,.sb-flyout,.sb-hoverglass) { display:none !important; }
+  html.home-v2[data-nav-pending] .pv-head { padding-right:64px; }
+}
 html[data-nav="float"][data-glass-nav] .sidebar,
 html[data-nav="float"][data-glass-nav] .sb-backdrop,
 html[data-nav="float"][data-glass-nav] .sb-flyout,
@@ -479,6 +484,7 @@ html[data-nav="float"][data-glass-nav] .sb-hoverglass { display: none !important
 
 /* 让联系地址和作品正文避开桌面悬浮导航。 */
 @media (min-width:1001px) {
+  html:not([data-ipad])[data-nav="float"][data-nav-pending="open"]:not(:has(.lpf-root)) body.subpage .sub-main,
   html:not([data-ipad])[data-nav="float"]:has(.lpf-root[data-expanded="true"]) body.subpage .sub-main {
     margin-left: max(332px,calc(50vw - 620px));
     width: min(1240px,calc(100% - 332px));

@@ -7,8 +7,21 @@
     <meta name="description" content="刘业鹏，设计师，工作方向集中在建筑改造、商业展示与品牌视觉。以空间为语言，处理城市更新、商业场景与品牌表达之间的关系。">
     <meta name="theme-color" content="#F4F1E9">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <link rel="preload" as="script" href="js/nav-glass.js?v=2026122202" media="(min-width:1001px)">
+    <script>
+    (function (root) {
+        if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+            root.setAttribute('data-ipad', '');
+        if (innerWidth <= 1000) return;
+        var collapsed = false;
+        try { collapsed = localStorage.getItem('lpf.sb.collapsed') === '1'; } catch (e) {}
+        root.dataset.navPending = collapsed ? 'closed' : 'open';
+        // Restore the native menu if the page scripts never start.
+        setTimeout(function () { delete root.dataset.navPending; }, 8000);
+    })(document.documentElement);
+    </script>
     <link rel="stylesheet" href="css/style.css?v=2026122201">
-    <link rel="stylesheet" href="css/nav-float.css?v=2026122201">
+    <link rel="stylesheet" href="css/nav-float.css?v=2026122202">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{var c=document.documentElement.classList,d=localStorage.getItem('lpf.theme.dark')==='1';if(d)c.add('site-dark');if(d||localStorage.getItem('lpf.glass.dark')==='1')c.add('glass-dark');}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
@@ -331,7 +344,7 @@
     <script src="js/data.js?v=13475586634169"></script>
 
     <script src="js/changelog.js?v=212707438152368"></script>
-    <script src="js/nav.js?v=2026122201"></script>
+    <script src="js/nav.js?v=2026122202"></script>
 <script src="js/nav-float.js?v=71353434093513"></script>
     <script src="js/site.js?v=41497441681682"></script>
     <script src="js/update-note.js?v=92641328408501"></script>

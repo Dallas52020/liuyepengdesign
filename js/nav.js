@@ -45,16 +45,24 @@ window.portfolioFeedback = {
             loaded = true;
             var s = document.createElement('script');
             s.dataset.sampleEngine = '';
-            s.onerror = function () { loaded = false; s.remove(); };
+            function finish() { delete document.documentElement.dataset.navPending; }
+            s.onerror = function () { finish(); loaded = false; s.remove(); };
+            s.onload = function () {
+                function ready() {
+                    if (document.querySelector('.lpf-root') || !want()) return finish();
+                    // The bundle ran but failed to render. Restore native links.
+                    document.documentElement.removeAttribute('data-glass-nav');
+                    finish();
+                }
+                function check() { setTimeout(ready, 1000); }
+                if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
+                else check();
+            };
             s.src = BASE + 'js/nav-glass.js' + q;
             s.defer = true;
             document.body.appendChild(s);
         }
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', ensure);
-        } else {
-            ensure();
-        }
+        ensure();
         var rt = 0;
         window.addEventListener('resize', function () {
             clearTimeout(rt);
