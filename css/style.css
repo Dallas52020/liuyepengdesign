@@ -3598,28 +3598,6 @@ html.glass-dark .wall-card::after { border-color: rgba(255, 255, 255, .22); }
 .settings-seg-btn:hover { color: var(--ink); }
 .settings-seg-btn.is-on { background: var(--ink); color: #fff; }
 
-/* ============================================================
-导航栏样式（开发者模式里切换：标准 / 紧凑 / 极简）
-只动导航栏自身的排布，不改内容与站点其它部分；
-所有字号仍 ≥ 12px（设计检查的下限）。
------------------------------------------------------------- */
-/* 紧凑：行高与分区间距收紧，一屏能多放几项 */
-html[data-nav="compact"] .sidebar .sb-group { padding-top: 14px; }
-html[data-nav="compact"] .sidebar .sb-link { padding: 6px 0; }
-html[data-nav="compact"] .sidebar .sb-item { min-height: 32px; }
-html[data-nav="compact"] .sidebar .sb-search { height: 30px; margin-top: 18px; }
-html[data-nav="compact"] .sidebar .sb-collapse { margin-top: 14px; }
-html[data-nav="compact"] .sidebar .sb-foot { padding-top: 10px; }
-html[data-nav="compact"] .sidebar .sb-copy { margin-top: 6px; line-height: 1.45; }
-
-/* 极简：去掉搜索框、计数与分组标题，只留图标 + 文字 */
-html[data-nav="minimal"] .sidebar .sb-search,
-html[data-nav="minimal"] .sidebar .sb-count,
-html[data-nav="minimal"] .sidebar .sb-group-title { display: none; }
-html[data-nav="minimal"] .sidebar .sb-group { padding-top: 10px; }
-html[data-nav="minimal"] .sidebar .sb-collapse { margin-top: 10px; }
-html[data-nav="minimal"] .sidebar .sb-foot { padding-top: 12px; }
-
 /* ---------- 分类页卡片墙（复用首页卡片 .work-card 的版式与标签样式） ---------- */
 .cat-cards {
     display: grid;

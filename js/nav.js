@@ -19,6 +19,8 @@ window.portfolioFeedback = {
    · BASE 由 <body data-base="../"> 决定，首页为空
    ============================================================ */
 (function () {
+    document.documentElement.setAttribute('data-nav', 'float');
+    try { localStorage.removeItem('lpf.nav.style'); } catch (e) {}
     // iPadOS 的桌面网站模式会使用 Mac 平台标识。
     if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
         document.documentElement.setAttribute('data-ipad', '');
@@ -29,14 +31,13 @@ window.portfolioFeedback = {
 
     /* ---------- 悬浮版式：按需加载 Glisse 玻璃导航（js/nav-glass.js） ---------- */
     (function loadNavGlass() {
-        var html = document.documentElement;
         var me = document.currentScript;
         var src = me ? (me.getAttribute('src') || '') : '';
         var hit = src.match(/[?&]v=([^&]+)/);
         var q = hit ? '?v=' + hit[1] : '';
         var loaded = false;
         function want() {
-            return html.getAttribute('data-nav') === 'float' && window.innerWidth > 1000;
+            return window.innerWidth > 1000;
         }
         function ensure() {
             if (!want() || loaded || !document.body || window.__LPFNavGlass ||
@@ -54,7 +55,6 @@ window.portfolioFeedback = {
         } else {
             ensure();
         }
-        new MutationObserver(ensure).observe(html, { attributes: true, attributeFilter: ['data-nav'] });
         var rt = 0;
         window.addEventListener('resize', function () {
             clearTimeout(rt);
@@ -1575,31 +1575,3 @@ window.addEventListener('storage', function (e) {
     })();
 })();
 
-    /* ---------- 导航栏样式（开发者模式）：标准 / 紧凑 / 极简 ---------- */
-    (function navStyle() {
-        var KEY = 'lpf.nav.style';
-        var list = ['standard', 'compact', 'minimal', 'float'];
-        function read() {
-            try {
-                var v = localStorage.getItem(KEY);
-                return list.indexOf(v) >= 0 ? v : 'float';
-            } catch (e) { return 'float'; }
-        }
-        function paint(v) {
-            document.documentElement.setAttribute('data-nav', v);
-            var btns = document.querySelectorAll('#navStyleSeg .settings-seg-btn[data-nav-style]');
-            for (var i = 0; i < btns.length; i++) {
-                btns[i].classList.toggle('is-on', btns[i].getAttribute('data-nav-style') === v);
-            }
-        }
-        paint(read());
-        document.addEventListener('click', function (e) {
-            var btn = e.target.closest ? e.target.closest('#navStyleSeg .settings-seg-btn[data-nav-style]') : null;
-            if (!btn) return;
-            var v = btn.getAttribute('data-nav-style');
-            if (list.indexOf(v) < 0) return;
-            try { localStorage.setItem(KEY, v); } catch (err) {}
-            paint(v);
-            window.dispatchEvent(new Event('resize'));
-        });
-    })();
