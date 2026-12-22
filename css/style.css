@@ -4982,3 +4982,17 @@ html[data-ipad] .pv-bar--stmt br { display:none; }
     font-size:clamp(12px,min(1.75cqw,2.55cqh),18px);
   }
 }
+
+/* 分类卡片墙使用品牌绿铺底。文字变量只在绿色区域内调整，卡片和导航沿用当前主题。 */
+html.chapter-grid,
+html.chapter-grid body.subpage {
+  background: var(--led-green) !important;
+}
+html.chapter-grid :is(.cat-hero, .breadcrumb) {
+  --ink: #101010;
+  --ink-2: var(--c4-deep-green);
+  --muted: var(--c4-deep-green);
+  --red: var(--c4-deep-green);
+  color: var(--ink);
+}
+html.chapter-grid .breadcrumb a:hover { text-decoration: underline; }
