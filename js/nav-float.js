@@ -303,35 +303,53 @@
         ['强光层','调整玻璃表面的亮边和反光',[
             ['shine','强光强度',100,'%'],['rim','亮边厚度',8,'px',0.5],['angle','光照角度',360,'°']]]
     ];
-    const fields = layers.flatMap(layer=>layer[2]);
+    // Large surfaces use diffusion and readable foregrounds, never the button lens.
+    const surfaces = [
+        ['阴影层','浮窗与页面之间的投影',layers[0][2]],
+        ['玻璃层','调节大面积磨砂玻璃的透光和背景色彩',[
+            ...layers[1][2].slice(0,3),['light','背景亮度',150,'%',1,50]]],
+        ['内容层','为浮窗文字增加柔和衬底，不改变按钮图标',[
+            ['halo','文字衬底浓度',100,'%'],['radius','衬底半径',12,'px']]],
+        ['强光层','控制沿窗框分布的高光',layers[3][2]]
+    ];
+    const groups = [layers,surfaces];
+    const fieldSets = groups.map(group=>group.flatMap(layer=>layer[2]));
+    const initial = [
+        {...optics,alpha:10,blur:0,sat:100,rim:1,shine:65,shade:30},
+        {alpha:62,blur:22,sat:125,light:100,halo:45,radius:4,rim:1,shine:55,angle:145,shade:18,drop:12,soft:36}
+    ];
     const glyph = document.createElement('span');
     glyph.className = 'sample-glyph';
     glyph.setAttribute('aria-hidden','true');
     knob.append(glyph);
-    const key = 'lpf.dev.glass.v1';
-    const read = () => {
-        try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
-    };
-    const valid = v => v && fields.every(([id,,max,,,min=0]) => Number.isFinite(v[id]) && v[id]>=min && v[id]<=max);
-    const defaults = () => ({...optics,alpha:10,blur:0,sat:100,rim:1,shine:65,shade:30});
-    const stored = read();
-    function upgrade(value) {
-        const next = {...optics,...value};
-        return valid(next) ? next : null;
+    const keys = ['lpf.dev.glass.v1','lpf.dev.surface.v1'];
+    function read(index) {
+        const validate = value => {
+            if(!value) return null;
+            const v = index ? value : {...optics,...value};
+            return fieldSets[index].every(([id,,max,,,min=0]) =>
+                Number.isFinite(v[id]) && v[id]>=min && v[id]<=max) ? v : null;
+        };
+        let saved;
+        try { saved=JSON.parse(localStorage.getItem(keys[index])); } catch {}
+        return {draft:validate(saved?.draft),applied:validate(saved?.applied),
+            slots:[0,1,2].map(i=>validate(saved?.slots?.[i]))};
     }
-    const slots = [0,1,2].map(i=>upgrade(stored.slots?.[i]));
-    let draft = upgrade(stored.draft);
-    let applied = upgrade(stored.applied);
+    const banks=keys.map((_,i)=>read(i));
+    let mode=0;
+    const defaults=()=>({...initial[mode]});
+    let {draft,applied,slots}=banks[0];
+    function remember() { banks[mode]={draft,applied,slots}; }
     let editing = false, comparing = false, timer, start, held = false;
     const persist = () => {
-        try { localStorage.setItem(key,JSON.stringify({draft,applied,slots})); return true; }
+        try { remember(); localStorage.setItem(keys[mode],JSON.stringify(banks[mode])); return true; }
         catch { return false; }
     };
     const enter = document.createElement('button');
     enter.type = 'button';
     enter.className = 'sample-entry';
-    enter.textContent = '试片';
-    enter.setAttribute('aria-label','液态玻璃试片');
+    enter.textContent = '玻璃';
+    enter.setAttribute('aria-label','按钮试片与浮窗材质');
     wheel.append(enter);
     knob.title = desktop ? '点击展开工具，长按鼠标左键调试玻璃' : '轻点展开工具，长按调试玻璃';
     if (desktop) {
@@ -365,34 +383,61 @@
     const panel = document.createElement('aside');
     panel.id = 'glassLab';
     panel.hidden = true;
-    panel.setAttribute('aria-label','液态玻璃试片');
-    panel.innerHTML = '<header><strong>液态玻璃试片</strong><button data-act="exit" aria-label="退出试片">×</button></header>' +
+    panel.setAttribute('aria-label','按钮试片与浮窗材质');
+    panel.innerHTML = '<header><strong>玻璃调试</strong><button data-act="exit" aria-label="退出试片">×</button></header>' +
+        '<div class="lab-modes" role="group" aria-label="调节对象"><button data-mode="0" aria-pressed="true">按钮试片</button><button data-mode="1" aria-pressed="false">浮窗材质</button></div>'+
         '<p>拖动圆片查看背景 · 轻点圆片收放面板</p>' +
+        '<section class="surface-scene" aria-hidden="true"><span>浮窗预览</span></section>'+
         '<section role="tablist" aria-label="材质图层，从底到顶">'+
         layers.map(([name],i)=>`<button role="tab" id="layerTab${i}" aria-controls="layerBody${i}" aria-selected="${i===1}" tabindex="${i===1?0:-1}"><i aria-hidden="true">0${i+1}</i>${name}</button>`).join('')+'</section>'+
-        '<section class="lab-controls">'+layers.map(([,hint,items],i)=>
-            `<section role="tabpanel" id="layerBody${i}" aria-labelledby="layerTab${i}" ${i===1?'':'hidden'}>
-            <small>${hint}</small>`+
-            items.map(([id,label,max,,step=1,min=0])=>`<label class="lab-range">${label}<output></output><input aria-label="${label}" type="range" name="${id}" step="${step}" min="${min}" max="${max}"></label>`).join('')+
-            (i===2?'<button type="button" class="lab-pin" aria-pressed="false">在其他层也显示图标</button>':'')+
-            '</section>').join('')+'</section>'+
-        '<label class="lab-sync"><input type="checkbox">同步预览其他玻璃控件</label>' +
+        '<section class="lab-controls"></section>'+
+        '<label class="lab-sync"><input type="checkbox"><span>同步预览按钮</span></label>' +
         '<div><button data-act="compare" aria-pressed="false">对比原效果</button><button data-act="layerReset">重置本层</button><button data-act="reset">全部重置</button></div>' +
         '<div><select aria-label="预设位置"></select><button data-act="save">保存</button><button data-act="load">载入</button></div>' +
         '<div><button data-act="clear">取消本机应用</button><button data-act="apply">应用到本机</button></div>' +
         '<p role="status"></p>';
-    if (desktop) panel.querySelector('p').textContent='拖动圆片查看背景 · 单击收放面板 · Esc 退出';
+
     document.body.append(panel);
     const find = s=>panel.querySelector(s);
     const sync = find('[type=checkbox]');
     const picker = find('select');
     const message = text=>{find('[role=status]').textContent=text;};
-    const pin = find('.lab-pin');
-    pin.onclick=()=>{
-        const pinned=pin.getAttribute('aria-pressed')!=='true';
-        pin.setAttribute('aria-pressed',String(pinned));
-        pin.textContent=pinned?'仅在内容层显示图标':'在其他层也显示图标';
-    };
+    function configure() {
+        panel.dataset.mode=mode;
+        panel.querySelectorAll('button[data-mode]').forEach(btn=>{
+            btn.setAttribute('aria-pressed',String(Number(btn.dataset.mode)===mode));
+        });
+        find('p').textContent=mode?'预览导航、设置、搜索和提示浮窗 · 不影响按钮':'拖动圆片查看背景 · 轻点收放面板';
+        find('.lab-sync span').textContent=mode?'同步预览浮窗':'同步预览按钮';
+        find('.lab-controls').innerHTML=groups[mode].map(([,hint,items],i)=>
+            `<section role="tabpanel" id="layerBody${i}" aria-labelledby="layerTab${i}" ${i===1?'':'hidden'}>
+            <small>${hint}</small>`+
+            items.map(([id,label,max,,step=1,min=0])=>`<label class="lab-range">${label}<output></output><input aria-label="${label}" type="range" name="${id}" step="${step}" min="${min}" max="${max}"></label>`).join('')+
+            (!mode && i===2?'<button type="button" class="lab-pin" aria-pressed="false">在其他层也显示图标</button>':'')+
+            '</section>').join('');
+        const pin=find('.lab-pin');
+        if(pin) pin.onclick=()=>{
+            const pinned=pin.getAttribute('aria-pressed')!=='true';
+            pin.setAttribute('aria-pressed',String(pinned));
+            pin.textContent=pinned?'仅在内容层显示图标':'在其他层也显示图标';
+            selectLayer(layer);
+        };
+        sync.checked=!!mode;
+        comparing=false;
+        draft ||= defaults();
+        selectLayer(1);
+        options();
+        message(mode?'实时预览 · 未应用的调整退出后还原':'仅调试圆片 · 预设保存在此浏览器');
+    }
+    panel.querySelectorAll('button[data-mode]').forEach(btn=>btn.onclick=()=>{
+        const next=Number(btn.dataset.mode);
+        if(next===mode) return;
+        remember();
+        mode=next;
+        ({draft,applied,slots}=banks[mode]);
+        configure();
+        paint();
+    });
     let layer = 1;
     const tabs = [...panel.querySelectorAll('[role=tab]')];
     function selectLayer(index) {
@@ -403,7 +448,7 @@
             find('#layerBody'+i).hidden=index!==i;
         });
         find('.lab-controls').scrollTop=0;
-        wheel.classList.toggle('preview-icon',index===2 || pin.getAttribute('aria-pressed')==='true');
+        wheel.classList.toggle('preview-icon',!mode && (index===2 || find('.lab-pin')?.getAttribute('aria-pressed')==='true'));
         position();
     }
     tabs.forEach((tab,i)=>{
@@ -424,10 +469,10 @@
     }
     // React mounts after the resize event. Observe only real controls, never the
     // inert copies or SVG nodes that Glisse creates while fitting a lens.
-    const lensTargets='.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,.m-search,.back-top-fab,#sbMenuBtn,.sg-head button';
+    const lensTargets='.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,.m-search:not(.is-open),.back-top-fab,#sbMenuBtn,.sg-head button';
     let syncFrame=0;
     function scheduleSync() {
-        if(syncFrame || wheel.hidden || (!applied && !editing)) return;
+        if(syncFrame || wheel.hidden || (!banks[0].applied && !editing)) return;
         syncFrame=requestAnimationFrame(()=>{
             syncFrame=0;
             paint();
@@ -445,30 +490,45 @@
     const themeChanges=new MutationObserver(scheduleSync);
     let observing=false;
     document.addEventListener('transitionend',e=>{
-        if(e.propertyName==='width' && e.target.matches('.lpf-searchbox')) scheduleSync();
+        if(e.propertyName==='width' && e.target.matches('.lpf-searchbox,.m-search')) scheduleSync();
     });
     window.addEventListener('pageshow',e=>{
         if(!e.persisted) return;
-        applied=upgrade(read().applied);
+        banks.forEach((bank,i)=>bank.applied=read(i).applied);
+        applied=banks[mode].applied;
         paint();
         scheduleSync();
     });
     window.addEventListener('lpf:optics-ready',scheduleSync);
-    window.addEventListener('resize',()=>{if(editing || applied) paint();});
-    function material(node,v) {
-        for(const [id,,,unit] of fields) {
-            const prop = '--sample-'+id;
+    window.addEventListener('resize',()=>{if(editing || banks[0].applied) paint();});
+    function material(node,v,index=0) {
+        for(const [id,,,unit] of fieldSets[index]) {
+            const prop = (index?'--surface-lab-':'--sample-')+id;
             if(v) node.style.setProperty(prop,unit==='%'?String(v[id]/100):v[id]+(unit==='°'?'deg':unit));
             else node.style.removeProperty(prop);
         }
     }
     function paint() {
-        const active = !wheel.hidden && !comparing;
-        const shared = active && (editing && sync.checked ? draft : applied);
+        remember();
+        const active = !wheel.hidden;
+        function live(i) {
+            if(!active) return null;
+            if(editing && mode===i) {
+                if(comparing) return null;
+                if(sync.checked) return draft;
+            }
+            return banks[i].applied;
+        }
+        const shared=live(0), surface=live(1);
+        html.toggleAttribute('data-surface-preview',!!surface);
+        material(html,surface,1);
+        material(find('.surface-scene span'),editing && mode && !comparing ? draft : null,1);
         if(observing!==!!shared) {
             observing=!!shared;
             if(observing) {
                 changes.observe(document.body,{subtree:true,childList:true});
+                const search=document.querySelector('.m-search');
+                if(search) themeChanges.observe(search,{attributes:true,attributeFilter:['class']});
                 themeChanges.observe(html,{attributes:true,attributeFilter:['class']});
             } else {
                 changes.disconnect();
@@ -477,8 +537,8 @@
         }
         html.toggleAttribute('data-glass-preview',!!shared);
         material(html,shared);
-        wheel.toggleAttribute('data-sample',editing && active);
-        const sample = editing && active ? draft : null;
+        const sample = editing && active && !mode && !comparing ? draft : null;
+        wheel.toggleAttribute('data-sample',!!sample);
         material(wheel,sample);
         if (window.__LPFNavGlass?.previewOptics) {
             window.__LPFNavGlass.previewOptics(knob,sample,shared);
@@ -492,7 +552,7 @@
             document.body.append(script);
         }
         if(!editing) return;
-        for (const [id,,,unit] of fields) {
+        for (const [id,,,unit] of fieldSets[mode]) {
             const input = find('[name='+id+']');
             input.value = draft[id];
             input.previousElementSibling.value = draft[id]+unit;
@@ -500,7 +560,7 @@
             input.disabled = comparing;
         }
         find('[data-act=compare]').setAttribute('aria-pressed',String(comparing));
-        find('[data-act=compare]').textContent = comparing?'返回试片':'对比原效果';
+        find('[data-act=compare]').textContent = comparing?'返回预览':'对比原效果';
         find('[data-act=apply]').disabled = comparing;
         find('[data-act=clear]').disabled = !applied;
         sync.disabled = comparing;
@@ -509,7 +569,10 @@
     function position() {
         const r = knob.getBoundingClientRect();
         const left = r.left + r.width/2;
-        panel.classList.toggle('lab-right',left<innerWidth/2);
+        const settingsOpen=document.getElementById('settingsPanel')?.classList.contains('is-open');
+        panel.classList.toggle('lab-right',settingsOpen ?
+            document.getElementById('settingsPanel').getBoundingClientRect().left<innerWidth/2 :
+            mode ? true : left<innerWidth/2);
         panel.classList.toggle('lab-bottom',r.top+48<innerHeight/2);
         panel.classList.toggle('lab-stack',Math.max(r.left,innerWidth-r.right)<panel.offsetWidth+28);
     }
@@ -528,8 +591,7 @@
         wheel.classList.add('sampling');
         knob.setAttribute('aria-controls','glassLab');
         knob.setAttribute('aria-label','玻璃试片，轻点收放面板，长按退出');
-        options();
-        message('仅调试圆片 · 预设保存在此浏览器');
+        configure();
         paint();
         showPanel(true);
         if(desktop) find('[data-act=exit]').focus({preventScroll:true});
@@ -547,10 +609,10 @@
     panel.addEventListener('input',e=>{
         if(e.target.type!=='range') return;
         draft[e.target.name] = e.target.valueAsNumber;
-        message(sync.checked?'正在同步预览 · 退出后还原':'仅调试圆片');
+        message(sync.checked?'正在同步预览 · 退出后还原':(mode?'仅调试浮窗样块':'仅调试圆片'));
         paint();
     });
-    sync.onchange = ()=>{paint();message(sync.checked?'正在同步预览 · 退出后还原':'仅调试圆片');};
+    sync.onchange = ()=>{paint();message(sync.checked?'正在同步预览 · 退出后还原':(mode?'仅调试浮窗样块':'仅调试圆片'));};
     picker.onchange = ()=>{find('[data-act=load]').disabled=!slots[picker.selectedIndex];};
     panel.addEventListener('click',e=>{
         const action=e.target.closest('button')?.dataset.act;
@@ -564,10 +626,10 @@
             comparing=false;
             if(action==='layerReset') {
                 const base=defaults();
-                for(const [id] of layers[layer][2]) draft[id]=base[id];
-                message(layers[layer][0]+'已重置');
+                for(const [id] of groups[mode][layer][2]) draft[id]=base[id];
+                message(groups[mode][layer][0]+'已重置');
             }
-            if(action==='reset') { draft=defaults(); message('已重置试片参数'); }
+            if(action==='reset') { draft=defaults(); message(mode?'已重置浮窗参数':'已重置按钮参数'); }
             if(action==='save') {
                 slots[i]={...draft};options();
                 message(persist()?'已保存到预设 '+(i+1):'本机存储不可用');
@@ -611,9 +673,9 @@
         if (desktop && innerWidth<=640 && editing) close();
         if (editing && !panel.hidden) position();
     });
-    document.addEventListener('keydown',e=>{if(editing && e.key==='Escape') close();},true);
+    document.addEventListener('keydown',e=>{if(editing && e.key==='Escape') { e.stopPropagation(); close(); }},true);
     new MutationObserver(()=>{if(wheel.hidden)close();paint();}).observe(wheel,{attributes:true,attributeFilter:['hidden']});
     const settings=document.getElementById('settingsPanel');
-    if(settings) new MutationObserver(()=>{if(settings.classList.contains('is-open'))close();}).observe(settings,{attributes:true,attributeFilter:['class']});
+    if(settings) new MutationObserver(()=>{if(editing && settings.classList.contains('is-open')) { showPanel(true); position(); }}).observe(settings,{attributes:true,attributeFilter:['class']});
     paint();
 })();

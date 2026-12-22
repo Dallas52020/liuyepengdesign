@@ -1410,7 +1410,7 @@ window.addEventListener('storage', function (e) {
         });
         document.addEventListener('mousedown', function (e) {
             if (!settingsPanel.classList.contains('is-open')) return;
-            if (settingsPanel.contains(e.target)) return;
+            if (settingsPanel.contains(e.target) || e.target.closest('#glassLab, #devWheel.sampling')) return;
             if (settingsLink && settingsLink.contains(e.target)) return;
             setSettings(false);
         });
