@@ -13,15 +13,13 @@
         if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
             root.setAttribute('data-ipad', '');
         if (innerWidth <= 1000) return;
-        var collapsed = false;
-        try { collapsed = localStorage.getItem('lpf.sb.collapsed') === '1'; } catch (e) {}
-        root.dataset.navPending = collapsed ? 'closed' : 'open';
+        root.dataset.navPending = '';
         // Restore the native menu if the page scripts never start.
         setTimeout(function () { delete root.dataset.navPending; }, 8000);
     })(document.documentElement);
     </script>
     <link rel="stylesheet" href="css/style.css?v=2026122201">
-    <link rel="stylesheet" href="css/nav-float.css?v=2026122202">
+    <link rel="stylesheet" href="css/nav-float.css?v=2026122204">
     <script>/* 首帧前同步侧栏状态，避免展开/收起闪一下 */
         (function(){try{document.documentElement.setAttribute('data-bg',localStorage.getItem('lpf.bg.preset')||'crease');}catch(e){}})();(function(){try{var c=document.documentElement.classList,d=localStorage.getItem('lpf.theme.dark')==='1';if(d)c.add('site-dark');if(d||localStorage.getItem('lpf.glass.dark')==='1')c.add('glass-dark');}catch(e){}})();(function(){try{
             var a=localStorage.getItem('lpf.glass.alpha');
