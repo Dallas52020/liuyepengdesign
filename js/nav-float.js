@@ -391,7 +391,7 @@
         '<section role="tablist" aria-label="材质图层，从底到顶">'+
         layers.map(([name],i)=>`<button role="tab" id="layerTab${i}" aria-controls="layerBody${i}" aria-selected="${i===1}" tabindex="${i===1?0:-1}"><i aria-hidden="true">0${i+1}</i>${name}</button>`).join('')+'</section>'+
         '<section class="lab-controls"></section>'+
-        '<label class="lab-sync"><input type="checkbox"><span>同步预览按钮</span></label>' +
+        '<label class="lab-sync"><input type="checkbox"><span>同步独立按钮（不含导航栏）</span></label>' +
         '<div><button data-act="compare" aria-pressed="false">对比原效果</button><button data-act="layerReset">重置本层</button><button data-act="reset">全部重置</button></div>' +
         '<div><select aria-label="预设位置"></select><button data-act="save">保存</button><button data-act="load">载入</button></div>' +
         '<div><button data-act="clear">取消本机应用</button><button data-act="apply">应用到本机</button></div>' +
@@ -408,7 +408,7 @@
             btn.setAttribute('aria-pressed',String(Number(btn.dataset.mode)===mode));
         });
         find('p').textContent=mode?'预览导航、设置、搜索和提示浮窗 · 不影响按钮':'拖动圆片查看背景 · 轻点收放面板';
-        find('.lab-sync span').textContent=mode?'同步预览浮窗':'同步预览按钮';
+        find('.lab-sync span').textContent=mode?'同步预览浮窗':'同步独立按钮（不含导航栏）';
         find('.lab-controls').innerHTML=groups[mode].map(([,hint,items],i)=>
             `<section role="tabpanel" id="layerBody${i}" aria-labelledby="layerTab${i}" ${i===1?'':'hidden'}>
             <small>${hint}</small>`+
@@ -469,7 +469,7 @@
     }
     // React mounts after the resize event. Observe only real controls, never the
     // inert copies or SVG nodes that Glisse creates while fitting a lens.
-    const lensTargets='.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-setfab,.m-search:not(.is-open),.back-top-fab,#sbMenuBtn,.sg-head button';
+    const lensTargets='.sg-actions button,.lpf-setbtn,.m-setfab,.m-search:not(.is-open),.back-top-fab,#sbMenuBtn,.sg-head button';
     let syncFrame=0;
     function scheduleSync() {
         if(syncFrame || wheel.hidden || (!banks[0].applied && !editing)) return;
@@ -535,11 +535,22 @@
                 themeChanges.disconnect();
             }
         }
-        html.toggleAttribute('data-glass-preview',!!shared);
-        material(html,shared);
+        // Keep the entire navigation subtree out of both the CSS and optical previews.
+        const targets = new Set(shared ? [...document.querySelectorAll(lensTargets)]
+            .filter(node=>!node.closest('.lpf-root,.sidebar,.m-botnav,[inert]')) : []);
+        document.querySelectorAll('[data-button-glass]').forEach(node=>{
+            if(targets.has(node)) return;
+            node.removeAttribute('data-button-glass');
+            material(node,null);
+        });
+        targets.forEach(node=>{
+            node.toggleAttribute('data-button-glass',true);
+            material(node,shared);
+        });
+        wheel.toggleAttribute('data-button-preview',!!shared);
         const sample = editing && active && !mode && !comparing ? draft : null;
         wheel.toggleAttribute('data-sample',!!sample);
-        material(wheel,sample);
+        material(wheel,sample || shared);
         if (window.__LPFNavGlass?.previewOptics) {
             window.__LPFNavGlass.previewOptics(knob,sample,shared);
         } else if ((sample || shared) && !document.querySelector('script[data-sample-engine]')) {

@@ -4771,18 +4771,11 @@ html:is([data-ipad],[data-desktop-lab]) #devWheel.sampling {z-index:1950}
 html:is([data-ipad],[data-desktop-lab]) #devWheelToggle {-webkit-touch-callout:none}
 html:is([data-ipad],[data-desktop-lab]) {--sample-rgb:255,255,255}
 html:is([data-ipad],[data-desktop-lab]).glass-dark {--sample-rgb:28,28,28}
-/* Match the wheel's physical light and shadow widths inside the 2x iPad rail. */
-@media (min-width:1001px) {
-  html[data-ipad][data-glass-preview] .lpf-root :is(.lpf-panel,.lpf-searchbox) {--sample-unit:.5}
-}
-html[data-glass-preview] .m-search:not(.is-open) .m-search__lens {display:none}
-html[data-glass-preview] :is(.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,.m-search:not(.is-open),.m-setfab,#sbMenuBtn,.back-top-fab),
+.m-search[data-button-glass] .m-search__lens {display:none}
+[data-button-glass],
 #devWheel[data-sample] #devWheelToggle {isolation:isolate}
 html:is([data-ipad],[data-desktop-lab]) #devWheel[data-sample] #devWheelToggle,
-html:is([data-ipad],[data-desktop-lab])[data-glass-preview] :is(#devWheel button,#settingsPanel .sg-head button,
-  #settingsPanel .sg-actions button,
-  .lpf-collapse,.lpf-searchbtn,.lpf-setbtn,
-  .m-setfab,.m-search:not(.is-open),.back-top-fab,#sbMenuBtn) {
+html:is([data-ipad],[data-desktop-lab]) :is(#devWheel[data-button-preview] button,[data-button-glass]) {
   --sample-light:rgba(255,255,255,var(--sample-shine));
   --sample-shadow:rgba(0,0,0,var(--sample-shade));
   background:rgba(var(--sample-rgb),var(--sample-alpha))!important;
@@ -4793,18 +4786,12 @@ html:is([data-ipad],[data-desktop-lab])[data-glass-preview] :is(#devWheel button
 }
 /* Reflection sits above content and never intercepts a click. */
 html:is([data-ipad],[data-desktop-lab]) #devWheel[data-sample] #devWheelToggle::before,
-html:is([data-ipad],[data-desktop-lab])[data-glass-preview] :is(#devWheel button,#settingsPanel .sg-head button,
-  #settingsPanel .sg-actions button,
-  .lpf-collapse,.lpf-searchbtn,.lpf-setbtn,
-  .m-setfab,.m-search:not(.is-open),.back-top-fab,#sbMenuBtn)::before {
+html:is([data-ipad],[data-desktop-lab]) :is(#devWheel[data-button-preview] button,[data-button-glass])::before {
   content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;
   background:linear-gradient(var(--sample-angle,152deg),rgba(255,255,255,calc(var(--sample-shine)*.24)),transparent 42%);
   box-shadow:inset 0 0 0 calc(var(--sample-rim) * var(--sample-unit,1)) var(--sample-light),inset 0 calc(3px * var(--sample-unit,1)) calc(8px * var(--sample-unit,1)) calc(-3px * var(--sample-unit,1)) var(--sample-light);
 }
-html[data-glass-preview] .lpf-root .lpf-searchbox[data-open="false"]:has(> .lpf-searchbtn) {overflow:visible!important}
-/* Match the sample surface without stacking Glisse's separate light layer. */
-html[data-glass-preview] .lg-glass:is(.lpf-collapse,.lpf-searchbtn,.lpf-setbtn,
-  .m-setfab,.sg-head button,.sg-actions button,.back-top-fab,#sbMenuBtn)::after {
+.lg-glass[data-button-glass]::after {
   background-image:none!important;
 }
 #glassLab {
@@ -4911,7 +4898,7 @@ html.glass-dark #glassLab [role=tablist] [aria-selected=true] {background:#fff2}
   border:2.5px solid currentColor;border-radius:50%;pointer-events:none;
 }
 .sample-glyph::after {content:"";position:absolute;top:84%;left:84%;width:13px;height:3px;background:currentColor;border-radius:2px;transform-origin:left;transform:rotate(45deg)}
-html[data-glass-preview] :is(.lpf-searchbtn,.lpf-collapse,.lpf-setbtn,.m-setfab,.m-search:not(.is-open),#sbMenuBtn,.sg-head button,.back-top-fab) svg {
+[data-button-glass] svg {
   opacity:var(--sample-ink,1);scale:var(--sample-size,1);transform-origin:center;
 }
 
