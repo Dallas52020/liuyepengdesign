@@ -70,38 +70,43 @@ window.portfolioFeedback = {
         });
     })();
 
-    /* ---------- 设置面板：按需加载 Glisse 玻璃设置（js/settings-glass.js） ---------- */
+    // Keep the legacy panel available for recovery, but never paint it during startup.
     (function loadSettingsGlass() {
-        var me = document.currentScript;
-        var src = me ? (me.getAttribute('src') || '') : '';
-        var hit = src.match(/[?&]v=([^&]+)/);
-        var q = hit ? '?v=' + hit[1] : '';
-        var loaded = false;
-        function ensure() {
-            if (loaded || !document.body) return;
-            var panel = document.getElementById('settingsPanel');
-            if (!panel) return;
-            loaded = true;
-            var s = document.createElement('script');
-            s.src = BASE + 'js/settings-glass.js' + q;
-            s.defer = true;
-            document.body.appendChild(s);
+        var panel = document.getElementById('settingsPanel');
+        if (!panel) return;
+        var script = document.createElement('script');
+        var version = new URL(document.currentScript.src).search;
+        var timer, finished = false;
+        function reveal(fallback) {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            observer.disconnect();
+            if (fallback) {
+                document.documentElement.removeAttribute('data-settings-glass');
+                var host = panel.querySelector('.lpf-set-root');
+                if (host) host.remove();
+            }
+            panel.style.removeProperty('display');
+            if (panel.classList.contains('is-open')) {
+                var close = panel.querySelector(fallback ? '#settingsClose' : '.sg-head button');
+                if (close) close.focus({preventScroll:true});
+            }
         }
-        document.addEventListener('click', function (e) {
-            var t = e.target;
-            if (t && t.closest && t.closest('.sb-item[data-nav="settings"]')) ensure();
-        }, true);
-        document.addEventListener('mouseover', function (e) {
-            var t = e.target;
-            if (t && t.closest && t.closest('.sb-item[data-nav="settings"]')) ensure();
-        }, true);
-        var setPanel = document.getElementById('settingsPanel');
-        if (setPanel) {
-            new MutationObserver(function () {
-                if (setPanel.classList.contains('is-open')) ensure();
-            }).observe(setPanel, { attributes: true, attributeFilter: ['class'] });
+        function check() {
+            if (panel.querySelector('.sg-panel .sg-head button')) return reveal(false);
+            if (!timer && panel.classList.contains('is-open')) {
+                timer = setTimeout(function () { reveal(true); }, 8000);
+            }
         }
-        window.__lpfLoadSettingsGlass = ensure;
+        var observer = new MutationObserver(check);
+        observer.observe(panel, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+        window.__lpfLoadSettingsGlass = check;
+        script.onerror = function () { reveal(true); };
+        script.src = BASE + 'js/settings-glass.js' + version;
+        script.fetchPriority = 'low';
+        document.body.appendChild(script);
+        check();
     })();
 
     var sidebar = document.getElementById('sidebar');
@@ -828,7 +833,10 @@ window.addEventListener('storage', function (e) {
         settingsPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
         if (settingsLink) settingsLink.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (!open && typeof setDevMode === 'function') setDevMode(false);
-        if (open && settingsClose) settingsClose.focus({ preventScroll: true });
+        if (open) {
+            var closeButton = settingsPanel.querySelector('.sg-head button') || settingsClose;
+            if (closeButton && settingsPanel.offsetWidth) closeButton.focus({preventScroll:true});
+        }
         if (!open) {
             var triggers = document.querySelectorAll('.m-setfab, .lpf-setbtn, .sb-item[data-nav="settings"] .sb-link');
             var trigger = Array.from(triggers).find(function (el) {
