@@ -312,17 +312,20 @@
             ['halo','文字衬底浓度',100,'%'],['radius','衬底半径',12,'px']]],
         ['强光层','控制沿窗框分布的高光',layers[3][2]]
     ];
-    const groups = [layers,surfaces];
+    const groups = [[['', '', []],
+        ['玻璃层','透明玻璃的着色量及拖动跟随。轮盘自身保留位置拖动。',[
+            ['alpha','着色量',100,'%'],['pull','拖动跟随（0 关 / 1 开）',1,'']]],
+        layers[2],['','',[]]],surfaces];
     const fieldSets = groups.map(group=>group.flatMap(layer=>layer[2]));
     const initial = [
-        {...optics,alpha:10,blur:0,sat:100,rim:1,shine:65,shade:30},
+        {...optics,pull:1,alpha:35,blur:0,sat:100,rim:1,shine:65,shade:30},
         {alpha:62,blur:22,sat:125,light:100,halo:45,radius:4,rim:1,shine:55,angle:145,shade:18,drop:12,soft:36}
     ];
     const glyph = document.createElement('span');
     glyph.className = 'sample-glyph';
     glyph.setAttribute('aria-hidden','true');
     knob.append(glyph);
-    const keys = ['lpf.dev.glass.v1','lpf.dev.surface.v1'];
+    const keys = ['lpf.dev.button.v2','lpf.dev.surface.v1'];
     function read(index) {
         const validate = value => {
             if(!value) return null;
@@ -391,7 +394,7 @@
         '<section role="tablist" aria-label="材质图层，从底到顶">'+
         layers.map(([name],i)=>`<button role="tab" id="layerTab${i}" aria-controls="layerBody${i}" aria-selected="${i===1}" tabindex="${i===1?0:-1}"><i aria-hidden="true">0${i+1}</i>${name}</button>`).join('')+'</section>'+
         '<section class="lab-controls"></section>'+
-        '<label class="lab-sync"><input type="checkbox"><span>同步独立按钮（不含导航栏）</span></label>' +
+        '<label class="lab-sync"><input type="checkbox"><span>同步玻璃按钮（不影响浮窗）</span></label>' +
         '<div><button data-act="compare" aria-pressed="false">对比原效果</button><button data-act="layerReset">重置本层</button><button data-act="reset">全部重置</button></div>' +
         '<div><select aria-label="预设位置"></select><button data-act="save">保存</button><button data-act="load">载入</button></div>' +
         '<div><button data-act="clear">取消本机应用</button><button data-act="apply">应用到本机</button></div>' +
@@ -404,11 +407,12 @@
     const message = text=>{find('[role=status]').textContent=text;};
     function configure() {
         panel.dataset.mode=mode;
+        tabs.forEach((tab,i)=>tab.hidden=!mode && (i===0||i===3));
         panel.querySelectorAll('button[data-mode]').forEach(btn=>{
             btn.setAttribute('aria-pressed',String(Number(btn.dataset.mode)===mode));
         });
         find('p').textContent=mode?'预览导航、设置、搜索和提示浮窗 · 不影响按钮':'拖动圆片查看背景 · 轻点收放面板';
-        find('.lab-sync span').textContent=mode?'同步预览浮窗':'同步独立按钮（不含导航栏）';
+        find('.lab-sync span').textContent=mode?'同步预览浮窗':'同步玻璃按钮（不影响浮窗）';
         find('.lab-controls').innerHTML=groups[mode].map(([,hint,items],i)=>
             `<section role="tabpanel" id="layerBody${i}" aria-labelledby="layerTab${i}" ${i===1?'':'hidden'}>
             <small>${hint}</small>`+
@@ -454,7 +458,7 @@
     tabs.forEach((tab,i)=>{
         tab.onclick=()=>selectLayer(i);
         tab.onkeydown=e=>{
-            const next={ArrowLeft:(i+3)%4,ArrowRight:(i+1)%4,Home:0,End:3}[e.key];
+            const next=(mode?{ArrowLeft:(i+3)%4,ArrowRight:(i+1)%4,Home:0,End:3}:{ArrowLeft:3-i,ArrowRight:3-i,Home:1,End:2})[e.key];
             if(next===undefined) return;
             e.preventDefault();
             selectLayer(next);
@@ -467,41 +471,15 @@
         picker.selectedIndex = Math.max(0,index);
         find('[data-act=load]').disabled = !slots[picker.selectedIndex];
     }
-    // React mounts after the resize event. Observe only real controls, never the
-    // inert copies or SVG nodes that Glisse creates while fitting a lens.
-    const chapterTargets='.horizontal .chapter-controls button,.horizontal .breadcrumb :is(.chapter-home,summary)';
-    const lensTargets=chapterTargets+',.sg-actions button,.lpf-setbtn,.m-setfab,.m-search:not(.is-open),.back-top-fab,#sbMenuBtn,.sg-head button';
-    let syncFrame=0;
-    function scheduleSync() {
-        if(syncFrame) return;
-        syncFrame=requestAnimationFrame(()=>{
-            syncFrame=0;
-            paint();
-            if(editing && !panel.hidden) position();
-        });
-    }
-    const changes=new MutationObserver(records=>{
-        for(const record of records) {
-            for(const node of [...record.addedNodes,...record.removedNodes]) {
-                if(node.nodeType!==1 || node.closest('[inert]')) continue;
-                if(node.matches(lensTargets) || node.querySelector(lensTargets)) return scheduleSync();
-            }
-        }
-    });
-    const themeChanges=new MutationObserver(scheduleSync);
-    let observing=false;
-    document.addEventListener('transitionend',e=>{
-        if(e.propertyName==='width' && e.target.matches('.lpf-searchbox,.m-search')) scheduleSync();
-    });
     window.addEventListener('pageshow',e=>{
         if(!e.persisted) return;
         banks.forEach((bank,i)=>bank.applied=read(i).applied);
         applied=banks[mode].applied;
         paint();
-        scheduleSync();
+
     });
-    window.addEventListener('lpf:optics-ready',scheduleSync);
-    window.addEventListener('chapter:layout',scheduleSync);
+
+
     window.addEventListener('resize',()=>{if(editing || banks[0].applied) paint();});
     function material(node,v,index=0) {
         for(const [id,,,unit] of fieldSets[index]) {
@@ -522,49 +500,14 @@
             return banks[i].applied;
         }
         const buttons=live(0), surface=live(1);
-        const shared=buttons || (html.matches('.chapter-grid.horizontal') ? initial[0] : null);
+
         html.toggleAttribute('data-surface-preview',!!surface);
         material(html,surface,1);
         material(find('.surface-scene span'),editing && mode && !comparing ? draft : null,1);
-        if(observing!==!!shared) {
-            observing=!!shared;
-            if(observing) {
-                changes.observe(document.body,{subtree:true,childList:true});
-                const search=document.querySelector('.m-search');
-                if(search) themeChanges.observe(search,{attributes:true,attributeFilter:['class']});
-                themeChanges.observe(html,{attributes:true,attributeFilter:['class']});
-            } else {
-                changes.disconnect();
-                themeChanges.disconnect();
-            }
-        }
-        // Keep the entire navigation subtree out of both the CSS and optical previews.
-        const targets = new Set(shared ? [...document.querySelectorAll(buttons ? lensTargets : chapterTargets)]
-            .filter(node=>!node.closest('.lpf-root,.sidebar,.m-botnav,[inert]')) : []);
-        document.querySelectorAll('[data-button-glass]').forEach(node=>{
-            if(targets.has(node)) return;
-            node.removeAttribute('data-button-glass');
-            material(node,null);
-        });
-        targets.forEach(node=>{
-            node.toggleAttribute('data-button-glass',true);
-            material(node,shared);
-        });
-        wheel.toggleAttribute('data-button-preview',!!shared);
         const sample = editing && active && !mode && !comparing ? draft : null;
         wheel.toggleAttribute('data-sample',!!sample);
-        material(wheel,sample || shared);
-        if (window.__LPFNavGlass?.previewOptics) {
-            window.__LPFNavGlass.previewOptics(knob,sample,shared);
-        } else if ((sample || shared) && !document.querySelector('script[data-sample-engine]')) {
-            const nav = document.querySelector('script[src*="js/nav.js"]');
-            if (!nav) return;
-            const script = document.createElement('script');
-            script.dataset.sampleEngine = '';
-            script.src = new URL('nav-glass.js'+(new URL(nav.src).search || '?v=optics1'),nav.src).href;
-            script.onerror = () => { script.remove(); message('折射组件加载失败，调节参数可重试'); };
-            document.body.append(script);
-        }
+        material(wheel,sample || buttons);
+        window.dispatchEvent(new CustomEvent('portfolio:glass',{detail:{sample,buttons}}));
         if(!editing) return;
         for (const [id,,,unit] of fieldSets[mode]) {
             const input = find('[name='+id+']');

@@ -68,9 +68,7 @@ html.horizontal .cat-work .wc-tag {font-size:13px;padding:2px 7px}
 }
 .chapter-controls button:disabled {opacity:.48;cursor:default}
 .chapter-controls button:disabled svg {color:rgba(0,42,32,.6)}
-@media(hover:hover) {
-  .chapter-controls button:not([data-button-glass]):enabled:hover {background-color:#ffffffb3}
-}
+
 
 .chapter-controls button:focus-visible {outline:2px solid var(--c4-deep-green);outline-offset:3px}
 @media(prefers-reduced-motion:reduce) {
@@ -119,7 +117,7 @@ html.chapter-grid.horizontal #backTop {display:none!important}
 .horizontal .breadcrumb summary::-webkit-details-marker {display:none}
 .horizontal .breadcrumb details {position:relative}
 .horizontal .breadcrumb details[open] summary svg {transform:rotate(180deg)}
-.horizontal .breadcrumb :is(.chapter-home,summary):not([data-button-glass]):hover,.horizontal .breadcrumb details[open] summary {background:#ffffffb3}
+.horizontal .breadcrumb details[open] summary {background:#ffffffb3}
 .chapter-links {
   position:absolute;top:calc(100% + 9px);right:0;min-width:184px;padding:7px;
   border-radius:20px;background:#fffffff0;box-shadow:0 10px 32px #002a2026;
@@ -141,19 +139,6 @@ html.chapter-grid.horizontal #backTop {display:none!important}
 @media(min-width:1001px) {
   html.chapter-grid.horizontal body.subpage .breadcrumb {left:calc(24px + 72px + 24px)}
   html.chapter-grid.horizontal[data-ipad] body.subpage .breadcrumb {left:calc(24px + 144px + 24px)}
-}
-
-/* Keep press feedback independent of the wheel's drag transform and icon scale. */
-:is([data-button-glass],#devWheel[data-sample] #devWheelToggle) {
-  transition:scale .16s ease,filter .16s ease,opacity .18s ease;
-}
-@media (hover:hover) {
-  :is([data-button-glass],#devWheel[data-sample] #devWheelToggle):not(:disabled):hover {
-    filter:brightness(1.08);
-  }
-}
-@media (prefers-reduced-motion:no-preference) {
-  :is([data-button-glass],#devWheel[data-sample] #devWheelToggle):not(:disabled):active {scale:.94}
 }
 
 /* Project detail pages use the same scroll surface and fixed controls. */

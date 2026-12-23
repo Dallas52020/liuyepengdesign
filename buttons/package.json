@@ -1,0 +1,20 @@
+{
+  "name": "buttons",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "esbuild adapter.tsx --bundle --jsx=automatic --minify --target=es2020 --outfile=../js/glass-buttons.js --legal-comments=inline"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "esbuild": "0.25.12",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "private": true
+}

@@ -1,0 +1,72 @@
+/* Buttons own their lens. Search fields and panels keep the separate surface theme. */
+html body .kit-action,html body .project-nav a,html body .sg-back {
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ height:48px;padding:0 18px;border:1px solid #ffffff65;border-radius:999px;
+ background:rgba(255,255,255,.48);color:var(--ink,#101010);font:inherit;cursor:pointer;
+}
+html body .kit-action:is(.lpf-collapse,.lpf-setbtn),html body .sg-head .kit-action {
+ width:48px;min-width:48px;height:48px;padding:0;flex:none;
+}
+html body .sg-panel .kit-filled {background:var(--sg-text);color:var(--sg-bg)}
+html body .sg-panel .sg-head .kit-action {color:var(--sg-text)}
+html body .sg-head .kit-action svg {width:20px;height:20px}
+html body .kit-action:disabled {opacity:.45;cursor:default}
+html body .lpf-root .lpf-searchbox[data-open="false"] .lpf-searchbtn,
+html body .m-search:not(.is-open) {
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body .lpf-searchbox[data-open="false"] .lpf-search-entry {visibility:hidden}
+html body .lpf-searchbox[data-open="true"] .lpf-searchbtn {background:var(--lg-field-glass,#ffffffdf);backdrop-filter:blur(18px)}
+html body .m-search .m-search__lens {display:none}
+html body .m-search__btn,html body .lpf-searchbox .lpf-searchbtn .lpf-search-toggle {
+ border-radius:50%;background:#ffffff85
+}
+html body .chapter-controls {gap:12px}
+html.horizontal body .chapter-controls button {width:48px;height:48px}
+html.horizontal body .breadcrumb :is(.chapter-home,summary) {height:48px;box-sizing:border-box}
+html.horizontal body .chapter-controls {top:calc(var(--head)/2 - 24px)}
+html body [data-glass-host] {
+ isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;cursor:pointer;
+}
+html body [data-glass-host]:focus-visible {outline:2px solid currentColor;outline-offset:4px}
+html body [data-glass-host]:is(:disabled,[aria-disabled=true]) {cursor:default}
+
+html body [data-glass-host] > canvas {display:block;max-width:none!important;max-height:none!important}
+html body [data-glass-host][data-glass-ready] {
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important
+}
+html body [data-glass-host][data-glass-tone=dark] {color:white!important}
+html body [data-glass-host][data-glass-tone=light] {color:#101010!important}
+html body .project-nav a {text-decoration:none!important;white-space:nowrap}
+html body #glassLab [role=tab][hidden] {display:none}
+html body #glassLab[data-mode="0"] [role=tablist] {grid-template-columns:repeat(2,1fr)}
+html body #devWheel[data-sample] #devWheelToggle:before {display:none!important}
+@media(max-width:700px) {
+ html.horizontal body .chapter-controls {top:98px}
+}
+@media(max-width:460px) {
+ html.horizontal body .chapter-controls {top:25px}
+}
+html body [data-glass-host] {transition-property:opacity,color,transform!important}
+html body [data-glass-host]:is(.kit-action,.m-setfab,.back-top-fab,.m-search__btn,.lpf-search-toggle) {transition-property:opacity,color!important}
+html body #glassLab button[hidden] {display:none!important}
+html body .sg-entry[data-glass-host] {border-radius:16px;padding-inline:12px}
+html body .lpf-root .lpf-searchbox[data-open="true"] .lpf-search-toggle {background:transparent}
+html body .sg-head .kit-action svg {display:block}
+html body #devWheel .dev-wheel-item[data-glass-ready], html body #devWheelToggle[data-glass-ready] {background:transparent!important;box-shadow:none!important}
+html body .kit-action:not(.kit-filled),html body .chapter-controls button,html body .album-nav,html body .album-back,html body .sg-entry {cursor:pointer}
+html body .sg-panel button:disabled {cursor:default}
+html body :is(.admin-edit,.admin-new,.adm-save,.adm-cancel,.settings-entry,.sg-entry,.sg-apply,.update-note button)[data-glass-host] {position:relative}
+html body .sg-panel .sg-entry[data-glass-host] {margin-block:6px}
+html body .kit-action.lpf-collapse svg {width:18px;height:18px}
+html[data-ipad] body .kit-action.lpf-collapse svg {width:27px;height:27px}
+html.m-bottom-nav .m-search:not(.is-open)::before,html.m-bottom-nav .m-search:not(.is-open)::after {content:none}
+html body #glassLab button[data-act][data-glass-host] {position:relative;border-radius:16px}
+html body #glassLab button[data-act][data-glass-ready] {background:transparent!important;box-shadow:none!important}
+html body [data-glass-host][data-glass-ready]:is(.back-top-fab,.m-setfab,.kit-action,.m-search__btn,.lpf-search-toggle) {
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;box-shadow:none!important
+}
+html body [data-glass-host]:is(:disabled,[aria-disabled=true]) {cursor:default}
