@@ -1,3 +1,4 @@
+import "./cards"
 import "./navigation"
 import React, {useLayoutEffect} from 'react'
 import {createRoot} from 'react-dom/client'

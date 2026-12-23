@@ -119,3 +119,56 @@ html body [data-glass-host]:is(:disabled,[aria-disabled=true]) {cursor:default}
  html[data-ipad] .lpf-root .portfolio-tabs {gap:0;padding-block:0}
  html[data-ipad] .lpf-root .portfolio-tabs [role=radio] {margin-top:0}
 }
+
+/* GlassCard owns the material. Keep deck positioning and native link hit areas. */
+html body :is(.work-card,.cat-card>a,.arc-stat,.arc-item-in,.contact-email-card,.project-info):has(>.portfolio-card) {
+ isolation:isolate;background:transparent!important;border-color:transparent!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border-radius:22px;
+}
+html body :is(.work-card:not(.deck-card),.cat-card>a,.arc-stat,.arc-item-in,.contact-email-card,.project-info):has(>.portfolio-card) {
+ position:relative;transform:none!important;will-change:auto;transform-style:flat;
+}
+html body .work-card:has(>.portfolio-card) {--lift:0!important}
+html body .work-card:has(>.portfolio-card) .work-card__glow {display:none}
+html body .arc-stats:has(.portfolio-card) {background:transparent;border:0;gap:12px}
+html body :is(.contact-email-card,.project-info):has(>.portfolio-card) {padding:clamp(16px,2vw,28px);box-sizing:border-box}
+html body .contact-email-card .contact-email {overflow-wrap:anywhere}
+html body .portfolio-card[data-glass-host] {
+ position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+ cursor:inherit;touch-action:auto;--glass-tint:#fff;
+ background:rgb(255 255 255 / var(--glass-card-tint));
+ backdrop-filter:blur(var(--glass-card-blur)) saturate(1.5);
+ -webkit-backdrop-filter:blur(var(--glass-card-blur)) saturate(1.5);
+}
+html body .portfolio-card>span {position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+html.site-dark body .portfolio-card,html.glass-dark body .wall-card>.portfolio-card {
+ --glass-tint:#282828;background:rgb(40 40 40 / var(--glass-card-tint-dark));
+}
+html body .cat-work:has(>.portfolio-card) {overflow:visible}
+
+@media (any-hover:hover) and (prefers-reduced-motion:no-preference) {
+ html body :is(.work-card:not(.deck-card),.cat-card>a,.arc-stat,.arc-item-in,.contact-email-card,.project-info):has(>.portfolio-card) {
+   transform:var(--card-turn,none)!important;
+   transition:transform .36s cubic-bezier(.2,.75,.25,1)!important;
+ }
+ html body [data-card-hover]:has(>.portfolio-card):not(.deck-card) {
+   transition-duration:.14s!important;
+ }
+ html body .portfolio-card::after {
+   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+   background:radial-gradient(ellipse 65% 75% at var(--card-x,50%) var(--card-y,50%),rgb(255 255 255 / .27),transparent);
+   box-shadow:inset 0 0 0 1px #ffffff70;opacity:0;transition:opacity .22s;
+ }
+ html body [data-card-hover]>.portfolio-card::after {opacity:1}
+ html.site-dark body .portfolio-card::after,html.glass-dark body .wall-card>.portfolio-card::after {filter:opacity(.38)}
+}
+
+/* Inset the cover without changing the card or grid track size. */
+html body .work-card .work-card__thumb {
+ display:block;width:calc(100% - 20px);margin:10px 10px 0;
+ border:0;border-radius:12px;overflow:hidden;isolation:isolate;
+}
+html body .work-card .work-card__thumb img {
+ object-fit:cover;object-position:center;transform:none!important;transition:none;
+}
