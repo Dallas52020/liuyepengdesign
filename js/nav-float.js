@@ -422,12 +422,12 @@
             pin.textContent=pinned?'仅在内容层显示图标':'在其他层也显示图标';
             selectLayer(layer);
         };
-        sync.checked=!!mode;
+        sync.checked=true;
         comparing=false;
         draft ||= defaults();
         selectLayer(1);
         options();
-        message(mode?'实时预览 · 未应用的调整退出后还原':'仅调试圆片 · 预设保存在此浏览器');
+        message('实时预览 · 未应用的调整退出后还原');
     }
     panel.querySelectorAll('button[data-mode]').forEach(btn=>btn.onclick=()=>{
         const next=Number(btn.dataset.mode);
@@ -469,10 +469,11 @@
     }
     // React mounts after the resize event. Observe only real controls, never the
     // inert copies or SVG nodes that Glisse creates while fitting a lens.
-    const lensTargets='.sg-actions button,.lpf-setbtn,.m-setfab,.m-search:not(.is-open),.back-top-fab,#sbMenuBtn,.sg-head button';
+    const chapterTargets='.horizontal .chapter-controls button,.horizontal .breadcrumb :is(.chapter-home,summary)';
+    const lensTargets=chapterTargets+',.sg-actions button,.lpf-setbtn,.m-setfab,.m-search:not(.is-open),.back-top-fab,#sbMenuBtn,.sg-head button';
     let syncFrame=0;
     function scheduleSync() {
-        if(syncFrame || wheel.hidden || (!banks[0].applied && !editing)) return;
+        if(syncFrame) return;
         syncFrame=requestAnimationFrame(()=>{
             syncFrame=0;
             paint();
@@ -500,6 +501,7 @@
         scheduleSync();
     });
     window.addEventListener('lpf:optics-ready',scheduleSync);
+    window.addEventListener('chapter:layout',scheduleSync);
     window.addEventListener('resize',()=>{if(editing || banks[0].applied) paint();});
     function material(node,v,index=0) {
         for(const [id,,,unit] of fieldSets[index]) {
@@ -512,14 +514,15 @@
         remember();
         const active = !wheel.hidden;
         function live(i) {
-            if(!active) return null;
+            if(!active) return i===0 ? banks[0].applied : null;
             if(editing && mode===i) {
                 if(comparing) return null;
                 if(sync.checked) return draft;
             }
             return banks[i].applied;
         }
-        const shared=live(0), surface=live(1);
+        const buttons=live(0), surface=live(1);
+        const shared=buttons || (html.matches('.chapter-grid.horizontal') ? initial[0] : null);
         html.toggleAttribute('data-surface-preview',!!surface);
         material(html,surface,1);
         material(find('.surface-scene span'),editing && mode && !comparing ? draft : null,1);
@@ -536,7 +539,7 @@
             }
         }
         // Keep the entire navigation subtree out of both the CSS and optical previews.
-        const targets = new Set(shared ? [...document.querySelectorAll(lensTargets)]
+        const targets = new Set(shared ? [...document.querySelectorAll(buttons ? lensTargets : chapterTargets)]
             .filter(node=>!node.closest('.lpf-root,.sidebar,.m-botnav,[inert]')) : []);
         document.querySelectorAll('[data-button-glass]').forEach(node=>{
             if(targets.has(node)) return;
@@ -648,8 +651,8 @@
             if(action==='load' && slots[i]) {draft={...slots[i]};message('已载入预设 '+(i+1));}
             if(action==='apply'||action==='clear') {
                 applied=action==='apply'?{...draft}:null;
-                sync.checked=false;
-                message(persist()?(applied?'已应用 · 仅此浏览器，关闭轮盘后停用':'已恢复网站原效果'):'仅在此页生效');
+                sync.checked=!!applied && !mode;
+                message(persist()?(applied?(mode?'已应用 · 仅此浏览器，关闭轮盘后停用':'按钮已应用到本机'):'已恢复网站原效果'):'仅在此页生效');
             }
         }
         paint();
