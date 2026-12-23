@@ -1,10 +1,11 @@
-// Native horizontal scrolling for the three chapter pages.
+// Native horizontal scrolling for chapter and project pages.
 (() => {
   const root = document.documentElement;
   const rail = document.querySelector('.sub-main');
   const hero = rail.querySelector('.cat-hero');
   const cards = [...rail.querySelectorAll('.cat-work')];
-  if (!cards.length) return;
+  const project = root.classList.contains('project-page');
+  if (!project && !cards.length) return;
   const desktop = matchMedia('(min-width:1001px), (min-width:701px) and (pointer:fine)');
   const motion = matchMedia('(prefers-reduced-motion:reduce)');
   const controls = document.createElement('div');
@@ -48,12 +49,21 @@
   function stylePath(enabled) {
     closeMenu();
     home.classList.toggle('chapter-home',enabled);
+    if (project) {
+      root.classList.toggle('chapter-grid',enabled);
+      const gallery = rail.querySelector('.project-gallery');
+      if (gallery) {
+        if (enabled) rail.querySelector('.project-info').before(gallery);
+        else rail.querySelector('.project-features').before(gallery);
+      }
+      breadcrumb.querySelectorAll('a')[1].classList.toggle('chapter-home',enabled);
+    }
     if (enabled) {
       home.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>'+homeLabel;
-      current.replaceWith(menu);
+      if (!project) current.replaceWith(menu);
     } else {
       home.textContent=homeLabel;
-      menu.replaceWith(current);
+      if (!project) menu.replaceWith(current);
     }
   }
   rail.before(controls);
@@ -79,8 +89,17 @@
     buttons[1].disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
   }
   function step(direction) {
-    const start = hero.getBoundingClientRect().left;
-    const stops = [hero,...cards.filter((_,i)=>i%2===0)].map(el=>el.getBoundingClientRect().left-start);
+    const panels = project
+      ? [...rail.querySelectorAll('.project-head,.project-hero,.project-desc,.project-gallery figure:nth-child(odd),.project-info,.project-nav')]
+      : [hero,...cards.filter((_,i)=>i%2===0)];
+    const start = panels[0].getBoundingClientRect().left;
+    const stops = panels.map(el=>el.getBoundingClientRect().left-start);
+    // Keep the far edge of wide panels reachable on narrow screens.
+    if (project) {
+      const stride = rail.clientWidth * .85;
+      stops.push(rail.scrollWidth - rail.clientWidth,rail.scrollLeft + stride,Math.max(0,rail.scrollLeft-stride));
+      stops.sort((a,b)=>a-b);
+    }
     const left = direction > 0 ? stops.find(x=>x>rail.scrollLeft+2) ?? rail.scrollWidth :
       stops.reverse().find(x=>x<rail.scrollLeft-2) ?? 0;
     rail.scrollTo({left,behavior:motion.matches?'auto':'smooth'});

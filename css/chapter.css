@@ -155,3 +155,35 @@ html.chapter-grid.horizontal #backTop {display:none!important}
 @media (prefers-reduced-motion:no-preference) {
   :is([data-button-glass],#devWheel[data-sample] #devWheelToggle):not(:disabled):active {scale:.94}
 }
+
+/* Project detail pages use the same scroll surface and fixed controls. */
+html.project-page.horizontal body.subpage {
+  --ink:#002a20;--ink-2:#073c2c;--muted:#19523d;--line:#002a2055;--line-soft:#002a2030;
+  --red:#002a20;--panel:min(78vw,480px);
+}
+.project-page.horizontal .breadcrumb :is(.current,.sep:nth-child(4)) {display:none}
+html.project-page.horizontal body.subpage .sub-main {gap:clamp(32px,4.5vw,100px);color:var(--ink)}
+.project-page.horizontal .project-head {flex:0 0 var(--panel);padding:0}
+.project-page.horizontal .project-cat {font-size:16px;color:var(--ink)}
+.project-page.horizontal .project-title {font-size:clamp(30px,min(4vw,6vh),62px);line-height:1.22;text-wrap:balance;margin-block:20px}
+.project-page.horizontal .project-meta {font-size:16px}
+.project-page.horizontal .project-hero {flex:none;height:100%;margin:0;max-width:78vw}
+.project-page.horizontal .project-hero-link {height:100%;display:flex;align-items:center;justify-content:center}
+.project-page.horizontal .project-hero img {width:auto;height:auto;max-height:100%;max-width:78vw;object-fit:contain;aspect-ratio:auto;border:0;background:none;border-radius:18px}
+.project-page.horizontal .project-body {display:contents}
+.project-page.horizontal .project-body>div {display:flex;flex-direction:column;flex:0 0 var(--panel);gap:24px}
+.project-page.horizontal .project-desc {font-size:clamp(18px,1.4vw,23px);line-height:1.8;margin:0}
+.project-page.horizontal .project-features {margin:0;font-size:18px;gap:10px}
+.project-page.horizontal .project-features li {border-radius:18px;line-height:1.5}
+.project-page.horizontal .project-info {flex:0 0 min(78vw,390px)}
+.project-page.horizontal .project-info h2 {font-size:23px;color:var(--ink)}
+.project-page.horizontal .project-info dl {display:grid;grid-template-columns:92px 1fr;margin:0}
+.project-page.horizontal .project-info :is(dt,dd) {margin:0;font-size:16px;line-height:1.6}
+.project-page.horizontal .project-nav {flex:none;margin:0;padding:0;border:none;display:flex;flex-direction:column;gap:22px;font-size:18px}
+.project-page.horizontal .project-nav a {color:var(--ink);white-space:nowrap}
+.project-page.horizontal .project-nav a:hover {text-decoration:underline}
+.project-page.horizontal .project-gallery {flex:none;display:grid;height:100%;grid-template-columns:none;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:min(72vw,54vh);gap:18px;margin:0}
+.project-page.horizontal .project-gallery figure {min-height:0;margin:0}
+.project-page.horizontal .project-gallery img {height:100%;width:100%;aspect-ratio:auto;object-fit:contain;background:transparent;border:0}
+.project-page.horizontal .project-gallery:has(figure:only-child) {grid-template-rows:minmax(0,1fr);grid-auto-columns:min(75vw,80vh)}
+@media(max-width:830px){.project-page.horizontal .chapter-controls span {display:none}}
