@@ -138,8 +138,8 @@ html body .portfolio-card[data-glass-host] {
  position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
  cursor:inherit;touch-action:auto;--glass-tint:#fff;
  background:rgb(255 255 255 / var(--glass-card-tint));
- backdrop-filter:blur(var(--glass-card-blur)) saturate(1.5);
- -webkit-backdrop-filter:blur(var(--glass-card-blur)) saturate(1.5);
+ backdrop-filter:blur(var(--glass-card-blur));
+ -webkit-backdrop-filter:blur(var(--glass-card-blur));
 }
 html body .portfolio-card>span {position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 html.site-dark body .portfolio-card,html.glass-dark body .wall-card>.portfolio-card {

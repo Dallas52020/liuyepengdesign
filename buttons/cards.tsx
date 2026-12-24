@@ -5,6 +5,7 @@ import {GlassCard} from './src/components/liquid-glass/glass-card'
 
 // The existing element keeps its link, focus target, layout and content. Only
 // its decorative surface belongs to React. Ignore the wall's measuring copies.
+const cardOptics = {saturation: 1} // Match the CSS fallback without boosting the backdrop.
 const selector = '.work-card,.cat-card>a,.arc-stat,.arc-item-in,.contact-email-card,.project-info'
 const root = createRoot(document.createDocumentFragment())
 const keys = new WeakMap<Element, number>()
@@ -33,7 +34,7 @@ function refresh() {
   previous = signature
   root.render(cards.map((card,i) => createPortal(
     <GlassCard aria-hidden="true" className="portfolio-card rounded-[inherit]"
-      tint={tint} blur={blur} />, card, String(ids[i])
+      tint={tint} blur={blur} optics={cardOptics} />, card, String(ids[i])
   )))
 }
 function schedule() {

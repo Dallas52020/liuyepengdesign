@@ -4526,10 +4526,6 @@ body.sb-open :is(.update-note,.back-top-fab),body:has(.update-note.is-on) .back-
   html[data-ipad] .lpf-root .lpf-searchbox .lpf-results {max-height:min(300px,calc(50dvh - 72px))}
   html[data-ipad] .lpf-root .lpf-scroll { -webkit-overflow-scrolling:touch; touch-action:pan-y; }
   html[data-ipad] .lpf-root .lpf-fly { max-width:calc(100vw - 636px); }
-  html[data-ipad] .lpf-root[data-expanded="true"] .lpf-panel {
-    background-color:rgba(248,248,248,.94);
-    box-shadow:inset 0 0 0 1px #fff6, 0 18px 50px -14px #0004;
-  }
 }
 @media (max-width:1000px) {
   html[data-ipad] .sidebar { zoom:2; width:min(320px,calc(50vw - 52px)) !important; }
