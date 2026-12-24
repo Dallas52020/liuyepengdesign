@@ -5,9 +5,19 @@
 
 window.SITE_CHANGELOG = [
     {
-        version: '0.12.10',
+        version: '0.12.11',
         date: '2026-12-24',
         latest: true,
+        title: '统一 iPad 横竖屏悬浮导航',
+        items: [
+            'iPad 常用竖屏宽度下沿用桌面悬浮导航，横竖屏切换时保留展开状态。',
+            '玻璃背景按原尺寸渲染，文字和操作控件保留适合触控的大小。'
+        ],
+    },
+    {
+        version: '0.12.10',
+        date: '2026-12-24',
+        latest: false,
         title: '统一 iPad 和电脑端的导航栏饱和度',
         items: [
             '导航栏展开、收起及切换时使用同一套主题饱和度，适配 iPad 横屏与窄屏侧栏。'

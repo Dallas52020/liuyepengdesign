@@ -106,7 +106,7 @@ html body [data-glass-host]:is(:disabled,[aria-disabled=true]) {cursor:default}
 @media(prefers-reduced-motion:reduce) {
  .lpf-root[data-expanded=true] .portfolio-label {transition:none}
 }
-@media(min-width:1001px) and (max-height:1150px) {
+@media(min-width:701px) and (max-height:1150px) {
  html[data-ipad] .lpf-root .portfolio-tabs {gap:2px;font-size:11px}
  html[data-ipad] .lpf-root .portfolio-tabs [role=radio] {height:clamp(22px,calc(6.25dvh - 29.5px),40px)}
  html[data-ipad] .lpf-root .portfolio-icon {height:100%}
@@ -115,7 +115,7 @@ html body [data-glass-host]:is(:disabled,[aria-disabled=true]) {cursor:default}
  html[data-ipad] .lpf-root[data-expanded=false] .portfolio-tabs [role=radio] {width:clamp(22px,calc(6.25dvh - 29.5px),40px);align-self:center}
  html[data-ipad] .lpf-root[data-expanded=false] .portfolio-icon {width:clamp(22px,calc(6.25dvh - 29.5px),40px)}
 }
-@media(min-width:1001px) and (max-height:825px) {
+@media(min-width:701px) and (max-height:825px) {
  html[data-ipad] .lpf-root .portfolio-tabs {gap:0;padding-block:0}
  html[data-ipad] .lpf-root .portfolio-tabs [role=radio] {margin-top:0}
 }
@@ -214,11 +214,39 @@ html[data-ipad]:not([data-surface-preview]) body .sidebar {
  -webkit-backdrop-filter:var(--nav-field-filter)!important;
  backdrop-filter:var(--nav-field-filter)!important;
 }
-html[data-ipad] body :is(.lpf-root .lpf-panel,.sidebar) {--nav-blur-scale:1}
+html[data-ipad] body .sidebar {--nav-blur-scale:1}
 html[data-ipad]:not([data-surface-preview]) body .sidebar {
  background:rgba(252,252,252,var(--card-alpha,.55))!important;
 }
 html[data-ipad].glass-dark:not([data-surface-preview]) body .sidebar {
  --nav-field-sat:1.7;--nav-field-gain:1.1;
  background:rgba(29,30,33,calc(.83 + .16 * var(--nav-alpha,.55)))!important;
+}
+
+/* Keep the actual backdrop at 1:1. Zoom only its contents, never the filter. */
+@media(min-width:701px) {
+ html[data-ipad] .lpf-root[data-expanded] .lg-glass.lpf-panel {
+  zoom:1;padding:48px 0;max-height:calc(100vh - 184px);max-height:calc(100dvh - 184px);
+ }
+ html[data-ipad] .lpf-root .lpf-panel > :is(.lpf-head,.lpf-scroll) {zoom:2;flex-shrink:0}
+ html[data-ipad] .lpf-root[data-expanded] .lpf-scroll {flex-shrink:1;min-height:0;overflow:hidden auto;scrollbar-width:thin}
+ html[data-ipad] .lpf-root .lpf-panel .portfolio-nav {flex:none}
+ html[data-ipad] .lpf-root .lpf-searchbox {zoom:2}
+ html[data-ipad][data-surface-preview] .lpf-root .lg-glass.lpf-panel {--pane-u:1}
+}
+@media(min-width:701px) and (max-width:1000px) {
+ html[data-ipad][data-glass-nav] .lpf-root {display:block!important}
+ html[data-ipad][data-glass-nav] :is(#sbMenuBtn,.sidebar,.sb-backdrop,.sb-flyout),
+ html[data-ipad][data-nav-pending] :is(#sbMenuBtn,.sidebar) {display:none!important}
+ html[data-ipad][data-glass-nav] .lpf-setfab {top:24px;bottom:auto}
+ html[data-ipad][data-glass-nav] body:not(.album-page) {padding-left:168px!important}
+ html[data-ipad][data-glass-nav].chapter-grid.horizontal body.subpage {padding:0!important;--rail:168px}
+ html[data-ipad][data-glass-nav].chapter-grid.horizontal body.subpage .breadcrumb {left:192px}
+ html[data-ipad][data-glass-nav] .chapter-controls span {display:none}
+ html[data-ipad][data-glass-nav] .lpf-root .lpf-fly {max-width:calc(100vw - 626px);overflow-wrap:anywhere}
+ html[data-ipad][data-glass-nav] .lpf-root .lpf-results {max-height:min(300px,calc(50dvh - 72px))}
+}
+@media(min-width:701px) and (max-width:1000px) {
+ html[data-ipad][data-glass-nav] .update-note {left:auto;right:16px;width:254px;bottom:16px}
+ html[data-ipad][data-glass-nav]:has(.lpf-root[data-expanded=true]) .update-note {visibility:hidden}
 }

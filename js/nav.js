@@ -37,7 +37,8 @@ window.portfolioFeedback = {
         var q = hit ? '?v=' + hit[1] : '';
         var loaded = false;
         function want() {
-            return window.innerWidth > 1000;
+            return window.innerWidth > 1000 || (window.innerWidth >= 701 &&
+                document.documentElement.hasAttribute('data-ipad'));
         }
         function ensure() {
             if (!want() || loaded || !document.body || window.__LPFNavGlass ||
