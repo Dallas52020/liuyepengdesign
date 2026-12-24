@@ -172,3 +172,34 @@ html body .work-card .work-card__thumb {
 html body .work-card .work-card__thumb img {
  object-fit:cover;object-position:center;transform:none!important;transition:none;
 }
+
+/* Keep the toggle on the moving edge, with 12px and 24px end insets. */
+html .lpf-root[data-expanded] .lpf-head {
+ position:relative;justify-content:flex-end;padding:0 clamp(12px,calc(8px + 100% / 18),24px) 0 0;
+}
+html .lpf-root[data-expanded] .lpf-head .lpf-brand {
+ position:absolute;left:24px;width:max-content;max-width:max(0px,100% - 104px);animation:none;
+}
+html .lpf-root[data-expanded=false] .lpf-head .lpf-brand {
+ opacity:0;visibility:hidden;pointer-events:none;
+}
+html .lpf-root[data-expanded=true] .lpf-collapse svg {rotate:180deg}
+@media (prefers-reduced-motion:no-preference) {
+ html .lpf-root[data-expanded] .lpf-panel {
+  transition:width 380ms cubic-bezier(.38,.02,.24,1);
+ }
+ html .lpf-root[data-expanded=true] .lpf-panel {
+  transition:width 480ms cubic-bezier(.25,.05,.14,1);
+ }
+ html .lpf-root[data-expanded] .lpf-collapse svg {
+  transition:rotate 360ms cubic-bezier(.3,.05,.15,1);
+ }
+ html .lpf-root[data-expanded=false] :is(.portfolio-label,.lpf-brand) {
+  translate:-6px 0;transition:opacity 100ms ease-out,translate 150ms ease-out,visibility 0s 100ms;
+ }
+ html .lpf-root[data-expanded=true] :is(.portfolio-label,.lpf-brand) {
+  transition:opacity 190ms ease-out 135ms,translate 250ms ease-out 135ms;
+ }
+ html .lpf-root[data-expanded=true] .lpf-brand {transition-delay:185ms}
+}
+html .lpf-root[data-expanded] .lpf-head .lpf-brand .brand-ver {display:inline-flex;gap:2px;font-size:9px;opacity:.42}
