@@ -203,3 +203,22 @@ html .lpf-root[data-expanded=true] .lpf-collapse svg {rotate:180deg}
  html .lpf-root[data-expanded=true] .lpf-brand {transition-delay:185ms}
 }
 html .lpf-root[data-expanded] .lpf-head .lpf-brand .brand-ver {display:inline-flex;gap:2px;font-size:9px;opacity:.42}
+
+/* The desktop field palette is the reference for all navigation surfaces.
+   Keep the developer's explicit floating-surface preview in control. */
+html:not([data-surface-preview]) :is(.lpf-root[data-expanded],.lpf-root.is-animating) .lg-glass.lpf-panel,
+html[data-ipad]:not([data-surface-preview]) body .sidebar {
+ --nav-field-sat:var(--lg-field-saturate,1.95);
+ --nav-field-gain:var(--lg-field-gain,1);
+ --nav-field-filter:blur(calc(var(--glass-blur,7px) * var(--nav-blur-scale,2))) brightness(var(--nav-field-gain)) saturate(var(--nav-field-sat));
+ -webkit-backdrop-filter:var(--nav-field-filter)!important;
+ backdrop-filter:var(--nav-field-filter)!important;
+}
+html[data-ipad] body :is(.lpf-root .lpf-panel,.sidebar) {--nav-blur-scale:1}
+html[data-ipad]:not([data-surface-preview]) body .sidebar {
+ background:rgba(252,252,252,var(--card-alpha,.55))!important;
+}
+html[data-ipad].glass-dark:not([data-surface-preview]) body .sidebar {
+ --nav-field-sat:1.7;--nav-field-gain:1.1;
+ background:rgba(29,30,33,calc(.83 + .16 * var(--nav-alpha,.55)))!important;
+}
