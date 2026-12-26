@@ -2,6 +2,7 @@
 (() => {
   const root = document.documentElement;
   const rail = document.querySelector('.sub-main');
+  const contact = root.classList.contains('contact-page');
   const hero = rail.querySelector('.cat-hero');
   const cards = [...rail.querySelectorAll('.cat-work')];
   const project = root.classList.contains('project-page');
@@ -77,7 +78,7 @@
       root.classList.toggle('horizontal',active);
       if (active) {
         rail.tabIndex = 0;
-        rail.setAttribute('aria-label','作品横向浏览，使用左右方向键切换');
+        rail.setAttribute('aria-label',contact ? '联系横向浏览，使用左右方向键切换' : '作品横向浏览，使用左右方向键切换');
       } else {
         rail.removeAttribute('tabindex');
         rail.removeAttribute('aria-label');
@@ -89,7 +90,7 @@
     buttons[1].disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
   }
   function step(direction) {
-    const panels = project
+    const panels = contact ? [...rail.querySelectorAll(".contact-column")] : project
       ? [...rail.querySelectorAll('.project-head,.project-hero,.project-desc,.project-gallery figure:nth-child(odd),.project-info,.project-nav')]
       : [hero,...cards.filter((_,i)=>i%2===0)];
     const start = panels[0].getBoundingClientRect().left;
