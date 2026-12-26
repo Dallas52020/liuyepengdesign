@@ -18,6 +18,8 @@
     if (q.indexOf("nav=side") >= 0) { localStorage.removeItem("lpf.navbottom"); }
     enabled = localStorage.getItem("lpf.navbottom") === "1";
   } catch (e) {}
+  // Contact uses tabs on phones without changing preferences on other pages.
+  if (document.documentElement.hasAttribute('data-phone-tabs')) enabled = true;
   if (!enabled) return;
   var narrow = window.matchMedia("(max-width: 1000px)");
   function syncLayout() {
