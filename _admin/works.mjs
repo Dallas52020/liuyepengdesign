@@ -1,4 +1,5 @@
 import {readFileSync,existsSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {load} from 'cheerio'
 
@@ -44,14 +45,14 @@ function archive($,works,meta,work){
   }
   const years=[...new Set(ordered.map(w=>String(w.start).slice(0,4)))].reverse()
   $('.cat-desc').text($('.cat-desc').text().replace(/全部\s*\d+/, '全部 '+works.length))
-  const values=[works.length,date(ordered.at(-1).start)+' – '+date(ordered[0].start),groups.get('ongoing')?.length||0,groups.size]
+  const values=[works.length,works.length?date(ordered.at(-1).start)+' – '+date(ordered[0].start):'—',groups.get('ongoing')?.length||0,groups.size]
   values.forEach((v,i)=>$('.arc-stat-num').eq(i).text(String(v)))
   $('.arc-stat-sub').eq(0).text('覆盖 '+new Set(works.map(w=>w.cat)).size+' 个板块，含进行中与归档')
   $('.arc-stat-sub').eq(1).text('跨越 '+years.length+' 个年份 · '+years.join('、'))
   $('.arc-stat-sub').eq(2).text('已建成 '+works.filter(x=>x.status==='已建成').length+' 项')
   $('.arc-index ul').empty()
-  const template=$('.arc-stage').first().clone()
-  if(!template.length)problem('档案模板不完整。')
+  let template=$('.arc-stage').first().clone()
+  if(!template.length)template=$('<section class="arc-stage"><header class="arc-stage-head"><span class="arc-stage-no"></span><h2 class="arc-stage-title"></h2><span class="arc-stage-en"></span><p class="arc-stage-sum"></p></header><ol class="arc-list"></ol></section>')
   const sections=[]
   for(const [key,list] of groups){
     const id='stage-'+key, name=key==='ongoing'?'进行中':key+' 年'
@@ -79,16 +80,16 @@ function archive($,works,meta,work){
   for(const el of sections)$('main').append(el)
 }
 
-export function build(root,s,w,create){
-  const read=name=>readFileSync(join(root,name),'utf8')
-  const files=new Map()
+export function build(root,s,w,create,files=new Map(),hidden=false,source=null){
+  const read=name=>files.get(name)??readFileSync(join(root,name),'utf8')
   const works=s.works.slice()
   const old=works.find(x=>x.slug===w.slug)
   const path='project/'+w.slug+'.html'
-  if(create&&existsSync(join(root,path)))problem('该详情页已存在。',409)
-  if(create)works.push(w)
+  if(create&&!source&&existsSync(join(root,path)))problem('该详情页已存在。',409)
+  if(hidden)works.splice(works.indexOf(old),1)
+  else if(create)works.push(w)
   else works[works.indexOf(old)]=w
-  const data=JSON.stringify(works,null,4)
+  const data=works.length?JSON.stringify(works,null,4):"[\n]"
   for(const name of ['js/data.js','js/main.js']){
     const src=read(name),re=/((?:const|var) works\s*=\s*)\[[\s\S]*?\n\s*\];/
     if(!re.test(src))problem('数据格式已改变，未写入文件。')
@@ -96,7 +97,7 @@ export function build(root,s,w,create){
   }
   const meta=x=>s.catMeta[x.cat]||s.catMeta['其他作品']
   const m=meta(w), url='../category/'+m.slug+'.html'
-  const $=load(read(create?'project/modular-homestay.html':path))
+  const $=load(source||(create?readFileSync(fileURLToPath(new URL('./template.html',import.meta.url)),'utf8'):read(path)))
   if(!$('.project-title').length)problem('详情模板不完整。')
   $('title').text(w.title+' · 刘业鹏作品集')
   $('meta[name=description]').attr('content',w.title+' — '+m.label+'。'+w.desc)
@@ -107,13 +108,18 @@ export function build(root,s,w,create){
   $('.project-meta').html('<span>'+esc(w.loc)+'</span>'+badge(w))
   $('.project-desc').text(w.desc)
   $('.project-nav .back').attr('href',url)
-  if(create){
+  if(create&&!source){
     $('.project-features,.project-hero,.project-nav .prev,.project-nav .next').remove()
   }
   $('.project-hero img').attr('alt',w.title)
   $('.project-hero-link').attr('aria-label','查看'+w.title+'的图片')
   ;[w.title,m.title,w.loc||'—',w.status||'状态未注明'].forEach((v,i)=>$('.project-info dd').eq(i).text(v))
-  files.set(path,$.html())
+  const cover=s.albums?.[w.slug]?.[0]
+  if(cover){
+    $('.project-hero').remove()
+    $('.project-head').after('<figure class="project-hero" data-album="1"><a class="project-hero-link" href="../album.html?slug='+w.slug+'#i=0"><img src="../'+esc(cover.src)+'" alt="'+esc(w.title)+'"></a></figure>')
+  }else if(s.albums)$('.project-hero').remove()
+  files.set(path,hidden?'<meta charset="utf-8"><meta name="robots" content="noindex"><title>项目未公开</title><a href="../category/archive.html">项目暂未公开，返回档案</a>':$.html())
   // Keep next/previous links in the same chronological order as the admin list.
   const ordered=works.slice().sort((a,b)=>b.period-a.period)
   for(const [i,x] of ordered.entries()){
@@ -134,8 +140,9 @@ export function build(root,s,w,create){
     if(!slug||slug==='archive')continue
     const name='category/'+slug+'.html',c=load(read(name))
     const card=c('.cat-cards a[href="../'+path+'"]')
-    if(card.length)thumb=card.find('.work-card__thumb').html()
-    if(slug!==m.slug)card.remove()
+    if(cover)thumb='<img src="../'+esc(cover.thumb||cover.src)+'" loading="lazy">'
+    else if(!s.albums&&card.length)thumb=card.find('.work-card__thumb').html()
+    if(hidden||slug!==m.slug)card.remove()
     else{
       if(!c('.cat-cards').length)problem('分类模板不完整。')
       const el=card.length?card:c('<a class="work-card cat-work"></a>').attr('href','../'+path).appendTo('.cat-cards')

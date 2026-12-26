@@ -28,7 +28,29 @@
     </script>
     <script src="js/albums.js?v=106476866614301"></script>
     <link rel="stylesheet" href="css/glass-buttons.css?v=2026122403">
-</head>
+<style>
+#workFilters,.pageTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 0}
+#workFilters input,#workFilters select,.pageTools select,.pageTools button,#workFilters button{box-sizing:border-box;border:1px solid #8885;border-radius:24px;background:var(--paper,#fff);color:var(--ink);padding:0 14px;min-height:42px;font:inherit;font-size:13px}
+#workFilters input{flex:1 1 240px;min-width:0}
+#workFilters select,.pageTools select,button{cursor:pointer}
+.pageTools{font-size:13px;border-top:1px solid #8884}
+#range{margin-right:auto}
+.pageTools button:disabled{opacity:.4;cursor:default}
+#workFilters[hidden],.pageTools[hidden],#noMatch[hidden]{display:none}
+#noMatch{padding:36px 0;text-align:center;color:var(--muted)}
+@media(max-width:680px){#workFilters select{flex:1 1 42%}.admin-toolbar{flex-wrap:wrap}#range{width:100%}}
+#manage{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#manage[hidden]{display:none}
+#manage select,#manage button,#records button,#records input{font:inherit;font-size:13px;min-height:40px;border-radius:20px;border:1px solid #8886;background:transparent;color:inherit;padding:6px 13px}
+#records{border:none;border-radius:22px;width:min(680px,92vw);max-height:80vh;padding:22px;background:var(--paper,#fff);color:var(--ink)}
+#records::backdrop{background:#1116}
+#entries article{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid #8884;font-size:14px}
+#entries article span{flex:1;min-width:130px}
+#entries img{width:80px;height:64px;object-fit:contain}
+#entries input{max-width:100%}
+.admin-table .c-act{width:auto;white-space:nowrap}
+.admin-table input[type=checkbox]{width:18px;height:18px;accent-color:#45654d}
+</style></head>
 <body class="subpage" data-base="" data-nav="admin">
     <!-- ============ 左侧导航边栏（磨砂玻璃 · 图标 / 文字两档） ============ -->
     <aside class="sidebar" id="sidebar">
@@ -341,6 +363,21 @@
                 <button class="admin-chip" id="logout">退出登录</button><button type="button" class="admin-new" id="adminNew" disabled>新建作品</button>
             </div>
 
+            <form id="workFilters" role="search" aria-label="筛选后台作品" hidden>
+                <input type="search" id="query" aria-label="搜索后台作品" placeholder="搜索标题、地点、标签或标识" maxlength="160">
+                <select id="categoryFilter" aria-label="分类"><option value="">全部分类</option></select>
+                <select id="yearFilter" aria-label="年份"><option value="">全部年份</option></select>
+                <select id="stateFilter" aria-label="建设状态"><option value="">全部状态</option><option>已建成</option><option>建设中</option><option>未标注</option></select>
+                <select id="order" aria-label="排序"><option value="desc">时间从新到旧</option><option value="asc">时间从旧到新</option><option value="title">标题顺序</option><option value="category">分类顺序</option></select>
+                <button type="button" id="clearFilters">重置</button>
+            </form>
+            <div id="manage" hidden>
+                <select id="scope" aria-label="作品可见范围"><option value="public">公开列表</option><option value="draft">草稿</option><option value="hidden">已隐藏</option><option value="trash">回收站</option></select>
+                <label><input type="checkbox" id="pickPage"> 本页全选</label>
+                <select id="action" aria-label="批量操作"></select>
+                <button id="apply" disabled>执行</button><button id="log">操作记录</button>
+            </div>
+            <dialog id="records"><button id="dismiss" style="float:right">关闭</button><h2 id="heading"></h2><p id="notice" role="status"></p><div id="entries"></div></dialog>
             <p class="admin-toast" id="adminToast" role="status" aria-live="polite"></p>
             <button class="admin-chip" id="retryRead" hidden>重新读取作品</button><div class="admin-table-wrap">
                 <table class="admin-table">
@@ -358,6 +395,12 @@
                 </table>
             </div>
 
+            <p id="noMatch" hidden>没有匹配的作品，请调整条件或重置筛选。</p>
+            <div class="pageTools" id="pager" hidden>
+                <span id="range" role="status"></span>
+                <select id="size" aria-label="每页数量"><option value="10">每页 10 件</option><option value="20">每页 20 件</option><option value="50">每页 50 件</option><option value="0">全部显示</option></select>
+                <button id="prevPage">上一页</button><span id="pageNo"></span><button id="nextPage">下一页</button>
+            </div>
         </section>
 
         <section class="admin-panel" id="panelFb" hidden>
@@ -383,7 +426,106 @@
                     }
                 };
             }
-            let version,works=[],busy=false;
+            let version,works=[],busy=false,historyItems=[],albums={},currentPage=[],allWorks=[];
+            const scope=byId('scope'), selected=new Set(),dialog=byId('records'),entries=byId('entries');
+            const actions={public:'加入公开列表',hidden:'隐藏',draft:'转为草稿',trash:'移至回收站'};
+            function selection(){
+                byId('apply').disabled=!selected.size||busy;
+                byId('apply').textContent='执行（'+selected.size+'）';
+                byId('pickPage').checked=currentPage.length>0&&currentPage.every(w=>selected.has(w.slug));
+            }
+            function chooseScope(){
+                const key=scope.value;
+                selected.clear();
+                works=allWorks.filter(x=>(x.visibility||'public')===key);
+                const action=byId('action');
+                action.replaceChildren();
+                for(const id of Object.keys(actions)){
+                    if(id===key||key==='trash'&&id!=='draft')continue;
+                    action.add(new Option(key==='trash'?'恢复到草稿':actions[id],id));
+                }
+                count.textContent=works.length;
+                options('categoryFilter',works.map(w=>w.cat));
+                options('yearFilter',works.map(yearOf).sort().reverse());
+                render();
+            }
+            scope.onchange=()=>{filters.reset();page=1;chooseScope();toast.textContent=works.length?'':'该列表暂无作品。'};
+            byId('pickPage').onchange=e=>{
+                for(const w of currentPage)selected[e.target.checked?'add':'delete'](w.slug);
+                render();
+            };
+            async function mutate(path,payload,message,after){
+                if(busy)return;
+                busy=true;
+                const status=dialog.open?byId('notice'):toast;
+                status.textContent='正在保存…';
+                rows.inert=true;byId('manage').inert=true;entries.inert=true;
+                let done=false;
+                try{
+                    await request(path,{...payload,version});done=true;
+                    await refresh();
+                    if(after)after();else dialog.close();
+                    toast.textContent=message+' · 仅本机生效，尚未发布。';
+                    if(dialog.open)byId('notice').textContent=toast.textContent;
+                }catch(err){
+                    if(done){dialog.close();readError('已保存，列表读取失败。请重新读取。')}
+                    else status.textContent=err.message+' 请刷新核对后再操作。';
+                }finally{
+                    busy=false;rows.inert=false;byId('manage').inert=false;entries.inert=false;selection();
+                }
+            }
+            byId('apply').onclick=()=>{
+                const action=byId('action').value;
+                if(selected.size>100){toast.textContent='单次最多操作 100 件作品。';return;}
+                if(!selected.size||!confirm('将 '+selected.size+' 件作品'+actions[action]+'？仅修改本机文件。移出公开列表后原详情页将不再显示内容，图片原件保留。'))return;
+                mutate('/api/change',{action,slugs:[...selected]},'作品状态已更新');
+            };
+            function panel(title,tip){
+                entries.replaceChildren();byId('notice').textContent=tip;
+                byId('heading').textContent=title;if(!dialog.open)dialog.showModal();
+            }
+            function add(parent,tag,label,handler){
+                const el=document.createElement(tag);el.textContent=label;
+                if(handler)el.onclick=handler;
+                parent.append(el);return el;
+            }
+            byId('dismiss').onclick=()=>{if(!busy)dialog.close()};
+            dialog.oncancel=e=>{if(busy)e.preventDefault()};
+            byId('log').onclick=()=>{
+                panel('操作记录',historyItems.length?'仅恢复作品文字与分类等资料，图片和可见状态保持不变。':'暂无记录。');
+                historyItems.forEach((x,index)=>{
+                    const row=add(entries,'article','');
+                    add(row,'span',new Date(x.at).toLocaleString()+' · '+x.action+' · '+x.title+' ('+x.slug+')');
+                    if(!x.action.startsWith('图片'))add(row,'button','恢复资料',()=>{
+                        if(confirm('恢复「'+x.title+'」在该记录中的资料？'))mutate('/api/change',{action:'restore',slugs:[x.slug],index},'已恢复资料');
+                    });
+                });
+            };
+            function images(slug){
+                panel('作品图片','首图为封面。支持 JPG、PNG、WebP，单张最多 5 MB。移除只修改图集，保留原文件。');
+                function send(operation,index,image){
+                    mutate('/api/images',{slug,operation,index,image},'图集已更新',()=>images(slug));
+                }
+                const file=add(entries,'input','');file.type='file';file.accept='image/jpeg,image/png,image/webp';
+                file.onchange=async()=>{
+                    const f=file.files[0];if(!f)return;
+                    try{
+                        if(f.size>5242880)throw Error();
+                        const bmp=await createImageBitmap(f);bmp.close();
+                        const reader=new FileReader();
+                        reader.onload=()=>send('upload',null,reader.result);
+                        reader.readAsDataURL(f);
+                    }catch{byId('notice').textContent='请选择不超过 5 MB 的有效图片。'}
+                };
+                (albums[slug]||[]).forEach((x,i)=>{
+                    const row=add(entries,'article','');
+                    const image=add(row,'img','');image.src=x.thumb||x.src;image.alt=x.caption||slug;
+                    add(row,'span',i?'第 '+(i+1)+' 张':'封面');
+                    if(i)add(row,'button','设为封面',()=>send('cover',i));
+                    if(i>1)add(row,'button','前移',()=>send('up',i));
+                    add(row,'button','移除',()=>{if(confirm('从图集移除这张图片？'))send('remove',i)});
+                });
+            }
             byId('copyMail').onclick=async()=>{
                 try{await navigator.clipboard.writeText('dallasliu2000@icloud.com');byId('mailStatus').textContent=' 已复制';}
                 catch{byId('mailStatus').textContent=' 请手动复制邮箱地址';}
@@ -429,31 +571,87 @@
                 toast.textContent='正在读取本机作品…';
                 const data=await request('/api/works');
                 if(!Array.isArray(data.works)||!data.version)throw Error('数据格式错误。');
-                works=data.works;version=data.version;
+                allWorks=data.works.concat(data.privateWorks||[]);version=data.version;
+                historyItems=data.history;albums=data.albums;
+                byId('manage').hidden=false;chooseScope();
                 newBtn.disabled=false;rows.inert=false;
                 toast.textContent=works.length?'':'暂无作品，可以新建第一件作品。';
-            works.sort(function (a, b) { return (b.period || 0) - (a.period || 0); });
-            count.textContent = String(works.length);
+                count.textContent=String(works.length);
+                options('categoryFilter',works.map(w=>w.cat));
+                options('yearFilter',works.map(yearOf).sort().reverse());
+                byId('workFilters').hidden=false;
+                render();
+            }
 
-            rows.innerHTML = works.map(function (w) {
+            let page=1;
+            const filters=byId('workFilters');
+            function options(id,values){
+                const el=byId(id), value=el.value;
+                el.length=1;
+                for(const x of new Set(values.filter(Boolean)))el.add(new Option(x,x));
+                if(value&&!values.includes(value))el.add(new Option(value,value));
+                el.value=value;
+            }
+            const norm=text=>text.normalize('NFKC').toLowerCase();
+            const collator=new Intl.Collator('zh-CN',{numeric:true});
+            function render(focusSlug){
+                const words=norm(byId('query').value.trim()).split(/\s+/);
+                const cat=byId('categoryFilter').value, year=byId('yearFilter').value;
+                const status=byId('stateFilter').value,order=byId('order').value;
+                const list=works.filter(w=>{
+                    if(cat&&w.cat!==cat||year&&yearOf(w)!==year||status&&(w.status||'未标注')!==status)return false;
+                    const text=norm([w.mainTitle,w.title,w.subTitle,w.slug,w.cat,w.loc,w.tagline,w.desc,...(w.tags||[])].join(' '));
+                    return words.every(word=>text.includes(word));
+                }).sort((a,b)=>{
+                    const date=(b.period||0)-(a.period||0);
+                    if(order==='title')return collator.compare(a.mainTitle||a.title,b.mainTitle||b.title);
+                    if(order==='category')return collator.compare(a.cat,b.cat)||date;
+                    return order==='asc'?-date:date;
+                });
+                const n=Number(byId('size').value)||list.length||1;
+                const pages=Math.max(1,Math.ceil(list.length/n));
+                const index=list.findIndex(w=>w.slug===focusSlug);
+                if(index>=0)page=1+Math.floor(index/n);
+                page=Math.max(1,Math.min(page,pages));
+                const start=(page-1)*n;
+                byId('pager').hidden=!works.length;
+                byId('noMatch').hidden=!!list.length||!works.length;
+                byId('range').textContent=list.length?'第 '+(start+1)+'–'+Math.min(start+n,list.length)+' 件，共 '+list.length+' 件':'匹配 0 件';
+                byId('pageNo').textContent=page+' / '+pages;
+                byId('prevPage').disabled=page===1;
+                byId('nextPage').disabled=page===pages;
+                currentPage=list.slice(start,start+n);selection();
+                rows.innerHTML=currentPage.map(function(w){
                 var name = w.mainTitle || w.title || w.slug;
                 var sub = w.subTitle || (w.mainTitle && w.title !== name ? w.title : '');
                 return '<tr>' +
-                    '<td class="c-cover">' + (window.ALBUMS?.[w.slug]?.[0] ? '<img class="admin-cover" src="' + esc(window.ALBUMS[w.slug][0].thumb) + '" alt="">' : '—') + '</td>' +
+                    '<td class="c-cover"><input type="checkbox" aria-label="选择 ' + esc(name) + '" data-select="' + esc(w.slug) + '" '+(selected.has(w.slug)?'checked':'')+'> ' + (albums?.[w.slug]?.[0] ? '<img class="admin-cover" src="' + esc(albums[w.slug][0].thumb) + '" alt="">' : '—') + '</td>' +
                     '<td class="c-name"><div class="admin-name">' + esc(name) + '</div>' +
                         (sub ? '<div class="admin-sub">' + esc(sub) + '</div>' : '') +
                         '<div class="admin-slug">' + esc(w.slug) + '</div></td>' +
                     '<td class="c-cat admin-cat">' + esc(w.cat || '—') + '</td>' +
                     '<td class="c-year admin-year">' + yearOf(w) + '</td>' +
                     '<td class="c-status">' + pillHtml(w.status) + '</td>' +
-                    '<td class="c-act"><button type="button" class="admin-edit" data-slug="' + esc(w.slug) + '">编辑</button></td>' +
+                    '<td class="c-act">'+(w.visibility==='trash'?'待恢复':'<button type="button" class="admin-edit" data-slug="' + esc(w.slug) + '">编辑</button>')+
+                        (!w.visibility?' <button class="admin-chip" data-images="'+esc(w.slug)+'">图片</button>':'')+'</td>' +
                 '</tr>';
             }).join('');
             Array.prototype.forEach.call(rows.querySelectorAll('.admin-cover'), function (img) {
                 img.addEventListener('error', function () { img.classList.add('is-missing'); });
             });
 
+                return index>=0;
             }
+            rows.onchange=e=>{const id=e.target.dataset.select;if(id){selected[e.target.checked?'add':'delete'](id);selection()}};
+            rows.onclick=e=>{if(!busy&&e.target.dataset.images)images(e.target.dataset.images)};
+            function resetPage(){selected.clear();page=1;render()}
+            filters.onsubmit=e=>e.preventDefault();
+            filters.oninput=resetPage;
+            byId('clearFilters').onclick=()=>{filters.reset();resetPage()};
+            byId('size').onchange=resetPage;
+            for(const [id,delta] of [['prevPage',-1],['nextPage',1]])byId(id).onclick=()=>{
+                page+=delta;render();filters.scrollIntoView({block:'start'});
+            };
             var newBtn = document.getElementById('adminNew');
             if (newBtn) newBtn.addEventListener('click', function () {
                 openDrawer(null, 'create');
@@ -477,6 +675,8 @@
 
             function openDrawer(slug, nextMode) {
                 if(busy)return;
+                byId('draftField').hidden=nextMode!=='create';
+                byId('draft').checked=scope.value!=='public';
                 mode = nextMode === 'create' ? 'create' : 'edit';
                 if (busy || !drawer) return;
                 if (mode === 'create') {
@@ -498,7 +698,7 @@
                     if (titleEl) titleEl.textContent = '新建作品';
                     var saveBtn0 = document.getElementById('admSave');
                     if (saveBtn0) saveBtn0.textContent = '创建';
-                    hint.textContent = '创建后会写回 js/data.js 与 js/main.js，并自动生成作品详情页。';
+                    hint.textContent = '勾选草稿只保存本机资料。否则将生成详情页，仍需手动发布。';
                     hint.className = 'adm-hint';
                     drawer.classList.add('is-open');
                     drawer.setAttribute('aria-hidden', 'false');
@@ -510,7 +710,7 @@
                 if (!w) return;
                 current = w;slugInput.required=false;
                 if (slugField) slugField.style.display = 'none';
-                if (viewLink) viewLink.style.display = '';
+                if (viewLink) viewLink.style.display = w.visibility?'none':'';
                 if (titleEl) titleEl.textContent = '编辑作品';
                 var saveBtn1 = document.getElementById('admSave');
                 if (saveBtn1) saveBtn1.textContent = '保存';
@@ -525,7 +725,7 @@
                 form.elements.tags.value = (w.tags || []).join('，');
                 form.elements.desc.value = w.desc || '';
                 viewLink.href = 'project/' + slug + '.html';
-                hint.textContent = '保存会直接写回 js/data.js 与 js/main.js，刷新本机预览即可看到。';
+                hint.textContent = w.visibility?'仅更新本机资料，不加入公开列表。':'保存会直接写回 js/data.js 与 js/main.js，刷新本机预览即可看到。';
                 hint.className = 'adm-hint';
                 drawer.classList.add('is-open');
                 drawer.setAttribute('aria-hidden', 'false');
@@ -581,19 +781,21 @@
                 if (btn) { btn.disabled = true; btn.textContent = mode === 'create' ? '创建中…' : '保存中…'; }
                 var api = mode === 'create' ? '/api/work/new' : '/api/work';
 
-                busy=true;
+                busy=true;byId('manage').inert=true;
                 const lock=on=>{for(const e of form.elements)e.disabled=on;byId('admClose').disabled=on;};
                 lock(true);
                 hint.textContent='正在写入本机文件…';
-                request(api,{...payload,version}).then(async out=>{
+                request(api,{...payload,version,draft:byId("draft").checked}).then(async out=>{
                     if(!out.ok||out.slug!==targetSlug)throw Error('保存结果未确认，请刷新核对。');
                     written=true;
+                    if(mode==="create")scope.value=byId("draft").checked?"draft":"public";
                     await refresh();
                     if(version!==out.version || !works.some(w=>w.slug===targetSlug&&w.mainTitle===payload.fields.mainTitle))throw Error('未读到保存的作品，请刷新核对。');
                     busy=false;
                     closeDrawer();
                     toast.scrollIntoView({block:"nearest"});
-                    toast.textContent='已保存到本机 · '+payload.fields.mainTitle+'。尚未发布。';
+                    const visible=render(targetSlug);
+                    toast.textContent='已保存到本机 · '+payload.fields.mainTitle+'。尚未发布。'+(visible?'':'该作品不符合当前筛选条件。');
                 }).catch(err=>{
                     if(written){
                         busy=false;closeDrawer();
@@ -602,10 +804,10 @@
                     }
                     hint.textContent=(err instanceof TypeError||err.name==='TimeoutError')?'连接中断，请检查服务并刷新核对保存结果。':err.message;
                     hint.className='adm-hint adm-hint--err';
-                }).finally(()=>{busy=false;lock(false);btn.textContent=btnLabel;});
+                }).finally(()=>{busy=false;byId('manage').inert=false;selection();lock(false);btn.textContent=btnLabel;});
             });
             function readError(message){
-                count.textContent='—'; rows.replaceChildren();newBtn.disabled=true;
+                byId('manage').hidden=true;filters.hidden=true;byId('pager').hidden=true;byId('noMatch').hidden=true;count.textContent='—'; rows.replaceChildren();newBtn.disabled=true;
                 toast.textContent=message;byId('retryRead').hidden=false;
                 toast.scrollIntoView({block:'nearest'});
             }
@@ -627,7 +829,7 @@
         </button>
     </div>
 
-    <form class="adm-form" id="admForm">
+    <form class="adm-form" id="admForm"><label id="draftField"><input type="checkbox" id="draft"> 仅存为本机草稿</label>
         <label class="adm-field" id="admSlugField"><span>链接标识</span><input type="text" maxlength="80" name="slug" id="admSlugInput" autocomplete="off" spellcheck="false" placeholder="英文小写字母、数字、短横线，例如 new-project-01"></label>
         <label class="adm-field"><span>大标题</span><input type="text" required maxlength="150" name="mainTitle" autocomplete="off"></label>
         <label class="adm-field"><span>小标题</span><input type="text" maxlength="250" name="subTitle" autocomplete="off"></label>
