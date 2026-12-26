@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-nav="float" data-build="78def4f982" lang="zh-CN">
+<html class="chapter-grid contact-page" data-nav="float" data-build="78def4f982" lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -38,21 +38,57 @@
         } } catch (e) {}
     </script>
     <link rel="stylesheet" href="css/glass-buttons.css?v=2026122403">
+    <link rel="stylesheet" href="css/chapter.css?v=2026122314">
     <style>
-        #vibe-coding { font-size:var(--fs-body); line-height:1.75; color:var(--ink) }
-        #vibe-coding h2 { font-size:clamp(32px,4vw,60px); line-height:1.12; letter-spacing:-.04em; margin:0 0 18px }
-        #vibe-coding p { max-width:48em; margin:0 }
-        #vibe-coding a { display:inline-flex; align-items:center; min-height:48px; color:inherit; text-decoration:underline; text-underline-offset:5px }
-        #vibe-coding a:hover, #vibe-coding a:focus-visible { color:var(--accent) }
-        .dev-projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:16px; margin:24px 0 }
-        .dev-projects article { display:flex; flex-direction:column; padding:clamp(16px,2.2vw,32px); border:1px solid var(--line); border-radius:18px; background:color-mix(in srgb,currentColor 3%,transparent) }
+        .contact-page .sub-main { --gap:18px; display:flex; flex-direction:column; gap:var(--gap) }
+        .contact-page :is(.contact-column,#vibe-coding,.dev-projects) {
+            display:flex; flex-direction:column; gap:var(--gap); min-width:0
+        }
+        .contact-page .sub-main .cat-work {
+            padding:clamp(20px,2vw,34px); border-radius:15px; overflow:visible;
+            font-size:15px; line-height:1.7; color:var(--ink); justify-content:center;
+            overflow-wrap:anywhere; gap:10px; flex-shrink:0
+        }
+        .contact-page .sub-main :is(h2,h3) { font-size:22px; line-height:1.3; letter-spacing:-.02em }
+        .contact-page .sub-main :is(.contact-name,.about-name,#dev-title) {
+            font-size:clamp(32px,3.3vw,54px); line-height:1.15; letter-spacing:-.035em; margin:0 0 8px
+        }
+        .contact-page .sub-main :is(.contact-hero,.contact-section-label,.contact-eyebrow,.about-en,.cv) { margin:0; padding:0 }
+        .contact-page .contact-email-card { padding:16px 0 0; margin-top:10px }
+        .contact-page .contact-email { font-size:clamp(16px,4.6vw,24px); word-break:normal }
+        .contact-page .contact-info-grid { grid-template-columns:1.3fr 1fr; gap:18px 10px }
+        .contact-page .contact-info-value { font-size:15px }
+        .contact-page .sub-main a { display:inline-flex; align-items:center; min-height:48px; text-decoration:underline; text-underline-offset:5px }
+        #vibe-coding a:is(:hover,:focus-visible) { color:var(--accent) }
         .dev-projects small { font:13px monospace; letter-spacing:.08em }
-        .dev-projects h3 { font-size:1.45rem; margin:10px 0 4px; line-height:1.35 }
-        .dev-projects dl { display:grid; grid-template-columns:4em 1fr; gap:10px 14px; margin:22px 0; font-size:var(--fs-ui) }
+        .dev-projects dl { display:grid; grid-template-columns:4em 1fr; gap:12px 14px; margin:12px 0; font-size:14px }
         .dev-projects dt { font-weight:600 }
         .dev-projects dd { margin:0 }
-        .dev-links { margin-top:auto; padding-top:8px; border-top:1px solid var(--line); display:flex; gap:0 20px; flex-wrap:wrap; font-size:var(--fs-ui) }
-        #vibe-coding .dev-note { font-size:var(--fs-ui); margin-top:8px }
+        .dev-links { padding-top:8px; border-top:1px solid var(--line); display:flex; gap:0 20px; flex-wrap:wrap; font-size:14px }
+        .dev-note,.contact-page .sub-main .cv-row { font-size:14px; line-height:1.6 }
+        .contact-page.horizontal .sub-main { flex-direction:row }
+        .contact-page.horizontal :is(#vibe-coding,.dev-projects) { flex-direction:row; flex:none }
+        .contact-page.horizontal .contact-column { flex:none; width:min(82vw,clamp(450px,35vw,560px)) }
+        .contact-page.horizontal .contact-column > .cat-work { flex-grow:1 }
+        .contact-page.horizontal #vibe-coding { padding-left:var(--gap); border-left:1px solid #002a2055 }
+        .contact-page.horizontal .sub-main > * { min-height:min(660px,100%) }
+        .contact-page.horizontal .sub-main .cat-work { padding:clamp(18px,2.7dvh,30px) }
+        @media(max-height:820px) {
+            .contact-page.horizontal .sub-main .cat-work { font-size:14px; line-height:1.5; gap:6px }
+            .contact-page.horizontal .sub-main .cv-row { padding:5px 0 }
+            .contact-page.horizontal .contact-column { width:min(82vw,510px) }
+        }
+        html.contact-page .sub-main .cat-work :is(.about-lead,.contact-lead,.cv-row dd,.cv-row dt) { font:inherit; margin:0; letter-spacing:normal }
+        html.contact-page .sub-main .cv-row { grid-template-columns:88px 1fr; gap:8px; padding:6px 0 }
+        @media(max-height:900px) {
+            .contact-page.horizontal .sub-main .cat-work { gap:7px; padding:18px 22px; line-height:1.55 }
+            .contact-page.horizontal .contact-column { width:min(85vw,530px) }
+        }
+        @media(max-height:850px) {
+            .contact-page.horizontal .sub-main .cat-work { padding:14px 20px; gap:5px; font-size:14px; line-height:1.5 }
+            .contact-page.horizontal .sub-main .about-name { font-size:32px; margin:0 }
+            html.contact-page.horizontal .sub-main .cv-row { padding:4px 0 }
+        }
     </style>
 </head>
 <body class="subpage" data-base="" data-nav="contact">
@@ -331,7 +367,9 @@
         <a href="index.html">首页</a><span class="sep">›</span><span class="current">联系</span>
     </nav>
     <main class="container sub-main">
-        <header class="contact-hero">
+        <div class="contact-column">
+            <div class="work-card cat-work">
+            <header class="contact-hero">
             <span class="contact-eyebrow">CONTACT · 联系</span>
             <h1 class="contact-name">联系<span class="dot">.</span></h1>
             <p class="contact-lead">项目合作、全职机会或只是想聊聊设计方法，都欢迎写信。附上项目背景与时间预期，我通常会在两个工作日内回复。</p>
@@ -340,7 +378,8 @@
             <span class="contact-section-label">EMAIL · 邮箱</span>
             <a class="contact-email" href="mailto:dallasliu2000@icloud.com">dallasliu2000@icloud.com</a>
         </section>
-        <section class="contact-section contact-info" aria-label="其他联系方式">
+            </div>
+            <section class="work-card cat-work contact-info" aria-label="其他联系方式">
             <span class="contact-section-label contact-section-label--block">INFO · 其他</span>
             <div class="contact-info-grid">
                 <div class="contact-info-item">
@@ -361,19 +400,18 @@
                 </div>
             </div>
         </section>
-
-        <section class="contact-section contact-about" aria-label="关于我">
-            <span class="contact-section-label contact-section-label--block">ABOUT · 关于我</span>
-            <div class="about-cols">
-                <div class="about-text">
-                    <h2 class="about-name">刘业鹏<span class="dot">.</span></h2>
+        </div>
+        <section class="contact-column" aria-label="关于我">
+            <div class="work-card cat-work">
+                <span class="contact-section-label contact-section-label--block">ABOUT · 关于我</span>
+                <h2 class="about-name">刘业鹏<span class="dot">.</span></h2>
                     <span class="about-en">Liu Yepeng · 设计师</span>
                     <p class="about-lead">2000 年生，设计师，工作方向集中在建筑改造、商业展示与品牌视觉三条线上。做过工业遗存的城市更新研究，也做过 48 小时内完成整店迭代的零售空间；关心结构秩序、材料逻辑，以及人在空间里真实的行为路径。</p>
                     <h2>工作方式</h2>
                     <p>工作方式偏向研究驱动：先拆解问题，再建立可复用的系统——无论是一套展陈道具、一个品牌视觉规则，还是一次关于场景边界的公开工作坊。比起一次性给出答案，更在意把经验沉淀成下一次能直接调用的模块。</p>
                     <p>在空间之外，也持续把设计方法整理成可传播的内容：公开工作坊、方法手册、以及可被团队复用的视觉与布场规则。相信好的设计既能落地、也能被别人接着用下去。</p>
-                </div>
-                <aside class="about-aside">
+            </div>
+            <aside class="work-card cat-work">
                     <h2>履历</h2>
                     <dl class="cv">
                         <div class="cv-row"><dt>2024—2026</dt><dd>城市更新与商业展示方向设计实践</dd></div>
@@ -381,16 +419,25 @@
                         <div class="cv-row"><dt>2024</dt><dd>毕业设计 · 城市边缘地带公共性重建</dd></div>
                         <div class="cv-row"><dt>方向</dt><dd>建筑改造 / 展陈美陈 / 品牌视觉 / 研究写作</dd></div>
                     </dl>
-                </aside>
-            </div>
+                
+            </aside>
         </section>
-        <section id="vibe-coding" class="contact-section" aria-labelledby="dev-title">
-            <span class="contact-section-label">DEVELOPMENT · 开发与编程</span>
+        <section id="vibe-coding" aria-labelledby="dev-title">
+            <div class="contact-column">
+                <div class="work-card cat-work">
+                    <span class="contact-section-label">DEVELOPMENT · 开发与编程</span>
             <h2 id="dev-title">Vibe Coding<span class="dot">.</span></h2>
             <p>我从日常使用中遇到的问题出发，借助 AI 梳理需求，把功能、操作步骤和验收标准写进提示词。生成第一版代码后，我会在真实场景中试用，复现并调试问题，逐步迭代功能，最后整理安装文档和更新记录，让最初的想法变成别人也能运行的工具。</p>
             <p><a href="https://github.com/Dallas52020" target="_blank" rel="noopener noreferrer">GitHub · Dallas52020 ↗</a>　查看完整项目、代码仓库和更新记录。</p>
+                </div>
+                <div class="work-card cat-work">
+                    <h3>如何选择下载包</h3>
+            <p class="dev-note"><strong>首次使用 Wisland</strong>　完整安装包（.exe）通过安装向导部署。这里的个人版提供含运行环境的完整 ZIP，请在 Releases 的 Assets 中选择完整版附件，解压后运行。</p>
+            <p class="dev-note"><strong>已有运行环境</strong>　软件本体或源码 ZIP 不含运行环境。Wisland 的 Source code 需自行安装 Python 3.10 或更高版本，并运行 setup.bat 配置依赖。DSH 插件只能在宿主中使用。</p>
+                </div>
+            </div>
             <div class="dev-projects">
-                <article>
+                <article class="work-card cat-work contact-column">
                     <small>01 / WINDOWS</small>
                     <h3>Wisland · 灵动小鲸</h3>
                     <p>贴在屏幕边缘的桌面工具，鼠标悬停即可展开。</p>
@@ -406,7 +453,7 @@
                         <a href="https://github.com/Dallas52020/wisland/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">仅下载源码 ZIP ↗</a>
                     </div>
                 </article>
-                <article>
+                <article class="work-card cat-work contact-column">
                     <small>02 / WEB PLUGIN</small>
                     <h3>DSH 会话任务清单</h3>
                     <p>在 DeepSeek Harness 对话窗口中，随时查看当前会话的待办事项。</p>
@@ -422,9 +469,6 @@
                     </div>
                 </article>
             </div>
-            <h3>如何选择下载包</h3>
-            <p class="dev-note"><strong>首次使用 Wisland</strong>　完整安装包（.exe）通过安装向导部署。这里的个人版提供含运行环境的完整 ZIP，请在 Releases 的 Assets 中选择完整版附件，解压后运行。</p>
-            <p class="dev-note"><strong>已有运行环境</strong>　软件本体或源码 ZIP 不含运行环境。Wisland 的 Source code 需自行安装 Python 3.10 或更高版本，并运行 setup.bat 配置依赖。DSH 插件只能在宿主中使用。</p>
         </section>
     </main>
 <div class="dev-wheel" id="devWheel" hidden>
@@ -442,12 +486,13 @@
 </div>
     <script src="js/data.js?v=13475586634169"></script>
 
-    <script src="js/changelog.js?v=2026122601"></script>
+    <script src="js/changelog.js?v=2026122602"></script>
     <script src="js/nav.js?v=2026122403"></script>
 <script src="js/glass-buttons.js?v=2026122401"></script>
 <script src="js/nav-float.js?v=2026122314"></script>
     <script src="js/site.js?v=41497441681682"></script>
     <script src="js/update-note.js?v=92641328408501"></script>
 <script src="js/m-shell.js?v=165394921434841"></script>
+<script src="js/chapter.js?v=2026122602"></script>
 </body>
 </html>
