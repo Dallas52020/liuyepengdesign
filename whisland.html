@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14141e">
+<title>灵动小鲸 Whisland · Windows 桌面工具</title>
+<meta name="description" content="灵动小鲸是贴在 Windows 屏幕边缘的桌面工具。查看真实界面、音乐控制和双语字幕功能，下载适合你的版本。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14141e;color:#f7f7ff;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main,nav,footer{width:min(1180px,90%);margin:auto}
+a{color:inherit;text-underline-offset:5px;display:inline-flex;align-items:center;min-height:46px}
+a:hover{color:#bdbaff}
+a:focus-visible{outline:3px solid #bdbaff;outline-offset:4px}
+nav,footer,.row,.actions,.brand{display:flex;align-items:center;gap:20px;justify-content:space-between}
+nav,footer{font-size:14px;padding:18px 0}
+nav{border-bottom:1px solid #ffffff21}
+.brand{gap:10px;font-size:19px;letter-spacing:-.03em}
+.eyes{display:flex;gap:6px;background:#363550;padding:10px 12px;border-radius:24px}
+.eyes:before,.eyes:after{content:"";width:7px;height:11px;background:white;border-radius:8px;box-shadow:0 0 10px #9dafff}
+nav a,.btn{text-decoration:none}
+.hero{display:grid;grid-template-columns: .88fr 1.32fr;align-items:center;gap:4%;padding:clamp(60px,9vw,120px) 0}
+small{color:#bbb9ff;font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.08em}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(50px,6.3vw,84px);line-height:1.16;letter-spacing:-.055em;margin:16px 0 24px}
+p,footer{color:#c2c2d1}
+.hero p{font-size:18px;max-width:22em}
+.actions{margin-top:28px;justify-content:flex-start;flex-wrap:wrap;gap:12px 22px;font-size:15px}
+.btn{padding:12px 23px;background:#d1ceff;color:#191729;border-radius:40px;font-weight:650}
+.btn:hover{background:white;color:#201e34}
+figure{margin:0;position:relative}
+figure:before{content:"";position:absolute;inset:-15% -5%;background:radial-gradient(ellipse,#8681eb66,transparent 70%);z-index:-1}
+img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 18px 60px #03011566}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+article{background:#20202c;padding:26px;border-radius:20px}
+h3{font-size:21px;margin:14px 0 8px}
+#download{padding:84px 0 48px}
+h2{font-size:clamp(30px,4vw,48px);line-height:1.3;margin:8px 0 28px}
+.row,footer{border-top:1px solid #ffffff26}
+.row{padding:24px 0}
+.row h3{margin:0 0 6px}
+.row a{white-space:nowrap}
+aside{padding:20px 24px;background:#242337;border-radius:16px;font-size:15px}
+aside p+p{margin-top:8px}
+@media(max-width:900px){
+.hero,.features{grid-template-columns:1fr}
+.hero{gap:36px;padding:50px 0 32px}
+.hero p{max-width:32em}
+article{padding:22px}
+h3{margin-top:6px}
+#download{padding-top:54px}
+}
+@media(max-width:620px){
+.row{align-items:flex-start;flex-direction:column;gap:10px}
+img{border-radius:12px}
+.hero p{font-size:16px}
+nav,footer{gap:8px;font-size:13px;flex-wrap:wrap}
+.brand{font-size:16px}
+}
+</style>
+</head>
+<body>
+<nav aria-label="灵动小鲸"><b class="brand"><span class="eyes" aria-hidden="true"></span>Whisland</b><a href="contact.html#whisland">← 返回联系页</a></nav>
+<main>
+<header class="hero">
+<div>
+<small>WINDOWS 10 / 11 · x64</small>
+<h1>灵动小鲸</h1>
+<p>把音乐、字幕和常用工具放在屏幕边缘。鼠标移过去就能展开，离开时收回，把桌面留给手头的工作。</p>
+<div class="actions"><a class="btn" href="#download">选择下载包 ↓</a><a href="https://github.com/Dallas52020/wisland">GitHub 仓库 ↗</a></div>
+</div>
+<figure><a href="whisland.png" aria-label="查看灵动小鲸界面原图" style="display:block"><img src="whisland.png" width="1452" height="672" alt="灵动小鲸展开后的主页，左侧是音乐控制，中间是小鲸的双眼，右侧是保持展开、穿透、静音和实时字幕开关"></a></figure>
+</header>
+<section class="features" aria-label="主要功能">
+<article><small>01 / 桌面</small><h3>拖到顺手的位置</h3><p>松开鼠标，小鲸会吸附到最近的屏幕边缘。也可以选悬浮模式，或收成一条细边。</p></article>
+<article><small>02 / 音乐</small><h3>不切窗口也能换歌</h3><p>直接暂停、切歌或看滚动歌词。支持网易云音乐、QQ 音乐、Spotify 和浏览器播放。</p></article>
+<article><small>03 / 字幕</small><h3>日语原文与中文对照</h3><p>看日语视频时开启实时字幕。上面一行显示日语原文，下面一行显示中文翻译。</p></article>
+</section>
+<section id="download">
+<small>WHISLAND · v1.9.0</small>
+<h2>下载与安装</h2>
+<div class="row"><div><h3>第一次使用 · 完整包</h3><p>自带 Python 和运行依赖。解压到独立文件夹，双击「启动小鲸.bat」即可运行。</p></div><a class="btn" href="https://github.com/Dallas52020/wisland/releases/download/v1.9.0/Whisland_v1.9.0_20261226.zip">下载完整 ZIP · 约 270 MB ↓</a></div>
+<div class="row"><div><h3>已有运行环境 · 安装程序</h3><p>双击 EXE 按向导安装软件本体。需复用兼容的运行环境和模型。</p></div><a href="https://github.com/Dallas52020/wisland/releases/download/v1.9.0/Whisland-1.9.0-windows-x64-software-setup.exe">本体 EXE · 约 33 MB ↓</a></div>
+<div class="row"><div><h3>手动升级 · 软件本体</h3><p>仅含程序与资源。升级前退出小鲸，备份配置和数据，保留原有的 runtime 和 models 文件夹。</p></div><a href="https://github.com/Dallas52020/wisland/releases/download/v1.9.0/Whisland_v1.9.0_20261226_software.zip">本体 ZIP · 约 35 MB ↓</a></div>
+<aside><p>本体 EXE 和本体 ZIP 均不含运行环境。自行配置建议使用 64 位 Python 3.12，详见<a href="https://github.com/Dallas52020/wisland#readme">安装说明 ↗</a>。</p><p>首次使用实时字幕时，如本地缺少日语识别模型，程序会下载约 630 MB 的模型。使用 DeepSeek 中文翻译需自行配置 API Key。</p></aside>
+</section>
+</main>
+<footer><span>刘业鹏 · Whisland</span><a href="https://github.com/Dallas52020/wisland/releases">所有版本与更新记录 ↗</a></footer>
+</body>
+</html>

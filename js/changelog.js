@@ -5,9 +5,16 @@
 
 window.SITE_CHANGELOG = [
     {
-        version: '0.12.16',
+        version: '0.12.17',
         date: '2026-12-26',
         latest: true,
+        title: '灵动小鲸独立介绍页上线',
+        items: ['点击联系页的灵动小鲸卡片，查看软件界面、功能和安装说明。','按使用场景提供完整 ZIP、本体 EXE 和本体 ZIP 下载。'],
+    },
+    {
+        version: '0.12.16',
+        date: '2026-12-26',
+        latest: false,
         title: '修复联系页打开时的布局闪动',
         items: ['电脑和 iPad 打开联系页时直接横向排版，手机默认使用底部导航。','取消重复淡入，调整短屏卡片间距。'],
     },
