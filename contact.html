@@ -38,6 +38,22 @@
         } } catch (e) {}
     </script>
     <link rel="stylesheet" href="css/glass-buttons.css?v=2026122403">
+    <style>
+        #vibe-coding { font-size:var(--fs-body); line-height:1.75; color:var(--ink) }
+        #vibe-coding h2 { font-size:clamp(32px,4vw,60px); line-height:1.12; letter-spacing:-.04em; margin:0 0 18px }
+        #vibe-coding p { max-width:48em; margin:0 }
+        #vibe-coding a { display:inline-flex; align-items:center; min-height:48px; color:inherit; text-decoration:underline; text-underline-offset:5px }
+        #vibe-coding a:hover, #vibe-coding a:focus-visible { color:var(--accent) }
+        .dev-projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:16px; margin:24px 0 }
+        .dev-projects article { display:flex; flex-direction:column; padding:clamp(16px,2.2vw,32px); border:1px solid var(--line); border-radius:18px; background:color-mix(in srgb,currentColor 3%,transparent) }
+        .dev-projects small { font:13px monospace; letter-spacing:.08em }
+        .dev-projects h3 { font-size:1.45rem; margin:10px 0 4px; line-height:1.35 }
+        .dev-projects dl { display:grid; grid-template-columns:4em 1fr; gap:10px 14px; margin:22px 0; font-size:var(--fs-ui) }
+        .dev-projects dt { font-weight:600 }
+        .dev-projects dd { margin:0 }
+        .dev-links { margin-top:auto; padding-top:8px; border-top:1px solid var(--line); display:flex; gap:0 20px; flex-wrap:wrap; font-size:var(--fs-ui) }
+        #vibe-coding .dev-note { font-size:var(--fs-ui); margin-top:8px }
+    </style>
 </head>
 <body class="subpage" data-base="" data-nav="contact">
         <!-- ============ 左侧导航边栏（磨砂玻璃 · 图标 / 文字两档） ============ -->
@@ -368,6 +384,48 @@
                 </aside>
             </div>
         </section>
+        <section id="vibe-coding" class="contact-section" aria-labelledby="dev-title">
+            <span class="contact-section-label">DEVELOPMENT · 开发与编程</span>
+            <h2 id="dev-title">Vibe Coding<span class="dot">.</span></h2>
+            <p>我从日常使用中遇到的问题出发，借助 AI 梳理需求，把功能、操作步骤和验收标准写进提示词。生成第一版代码后，我会在真实场景中试用，复现并调试问题，逐步迭代功能，最后整理安装文档和更新记录，让最初的想法变成别人也能运行的工具。</p>
+            <p><a href="https://github.com/Dallas52020" target="_blank" rel="noopener noreferrer">GitHub · Dallas52020 ↗</a>　查看完整项目、代码仓库和更新记录。</p>
+            <div class="dev-projects">
+                <article>
+                    <small>01 / WINDOWS</small>
+                    <h3>Wisland · 灵动小鲸</h3>
+                    <p>贴在屏幕边缘的桌面工具，鼠标悬停即可展开。</p>
+                    <dl>
+                        <dt>主要功能</dt><dd>查看时间和天气、控制音乐播放、显示滚动歌词与实时字幕。</dd>
+                        <dt>技术方向</dt><dd>Python · PySide6 桌面交互</dd>
+                        <dt>适用场景</dt><dd>工作时切换歌曲，观看外语视频时查看双语字幕。</dd>
+                        <dt>运行环境</dt><dd>Windows 10 / 11 x64。完整版自带 Python 和依赖，首次使用字幕需下载语音模型。</dd>
+                    </dl>
+                    <div class="dev-links">
+                        <a href="https://github.com/Dallas52020/wisland" target="_blank" rel="noopener noreferrer">Wisland 仓库 ↗</a>
+                        <a href="https://github.com/Dallas52020/wisland/releases/latest" target="_blank" rel="noopener noreferrer">下载完整版 ZIP ↗</a>
+                        <a href="https://github.com/Dallas52020/wisland/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">仅下载源码 ZIP ↗</a>
+                    </div>
+                </article>
+                <article>
+                    <small>02 / WEB PLUGIN</small>
+                    <h3>DSH 会话任务清单</h3>
+                    <p>在 DeepSeek Harness 对话窗口中，随时查看当前会话的待办事项。</p>
+                    <dl>
+                        <dt>主要功能</dt><dd>自动汇总计划、按优先级分类、手动补充任务、拖动排序和勾选完成。</dd>
+                        <dt>技术方向</dt><dd>JavaScript · Web 插件与本地存储</dd>
+                        <dt>适用场景</dt><dd>在多步骤调研、写作或编程对话中跟踪进度，核对遗漏。</dd>
+                        <dt>运行环境</dt><dd>需安装 DSH Web GUI 和 pnpm。解压后按仓库说明挂载插件，安装依赖并重启 DSH。</dd>
+                    </dl>
+                    <div class="dev-links">
+                        <a href="https://github.com/Dallas52020/dsh-todo-board" target="_blank" rel="noopener noreferrer">DSH 插件仓库 ↗</a>
+                        <a href="https://github.com/Dallas52020/dsh-todo-board/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">下载插件本体 ZIP ↗</a>
+                    </div>
+                </article>
+            </div>
+            <h3>如何选择下载包</h3>
+            <p class="dev-note"><strong>首次使用 Wisland</strong>　完整安装包（.exe）通过安装向导部署。这里的个人版提供含运行环境的完整 ZIP，请在 Releases 的 Assets 中选择完整版附件，解压后运行。</p>
+            <p class="dev-note"><strong>已有运行环境</strong>　软件本体或源码 ZIP 不含运行环境。Wisland 的 Source code 需自行安装 Python 3.10 或更高版本，并运行 setup.bat 配置依赖。DSH 插件只能在宿主中使用。</p>
+        </section>
     </main>
 <div class="dev-wheel" id="devWheel" hidden>
 <div class="dev-wheel-ring" id="devWheelRing">
@@ -384,7 +442,7 @@
 </div>
     <script src="js/data.js?v=13475586634169"></script>
 
-    <script src="js/changelog.js?v=2026122403"></script>
+    <script src="js/changelog.js?v=2026122601"></script>
     <script src="js/nav.js?v=2026122403"></script>
 <script src="js/glass-buttons.js?v=2026122401"></script>
 <script src="js/nav-float.js?v=2026122314"></script>
