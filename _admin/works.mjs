@@ -50,6 +50,22 @@ function archive($,works,meta,work){
   $('.arc-stat-sub').eq(0).text('覆盖 '+new Set(works.map(w=>w.cat)).size+' 个板块，含进行中与归档')
   $('.arc-stat-sub').eq(1).text('跨越 '+years.length+' 个年份 · '+years.join('、'))
   $('.arc-stat-sub').eq(2).text('已建成 '+works.filter(x=>x.status==='已建成').length+' 项')
+  const label=w=>w.cat==='品牌与视觉'?w.cat:meta(w).label
+  const description='全部 '+works.length+' 个项目的统一时间线档案，按时间由新到旧排列并分段梳理。'
+  $('meta[name=description]').attr('content',description)
+  const notes=$('.arc-note ol').empty()
+  const note=text=>notes.append($('<li>').text(text))
+  if(ordered.length){
+    const describe=w=>date(w.start)+'《'+(w.title||w.mainTitle)+'》 · '+label(w)
+    note('最早记录　'+describe(ordered.at(-1)))
+    if(ordered.length>1)note('最新记录　'+describe(ordered[0]))
+    note('涉及板块　'+[...new Set(ordered.map(label))].join('、'))
+    note(['已建成','建设中','未标注'].map(k=>k+' '+works.filter(w=>(w.status||'未标注')===k).length+' 项').join('，'))
+  }else{
+    note('暂无公开作品。')
+    $('.arc-stat-sub').eq(1).text('暂无日期')
+    $('.arc-stat-sub').eq(0).text('暂无公开板块')
+  }
   $('.arc-index ul').empty()
   let template=$('.arc-stage').first().clone()
   if(!template.length)template=$('<section class="arc-stage"><header class="arc-stage-head"><span class="arc-stage-no"></span><h2 class="arc-stage-title"></h2><span class="arc-stage-en"></span><p class="arc-stage-sum"></p></header><ol class="arc-list"></ol></section>')
@@ -62,8 +78,8 @@ function archive($,works,meta,work){
     section.find('.arc-stage-no').text(key==='ongoing'?name:key)
     section.find('.arc-stage-title').attr('id',id+'-t').text(name)
     section.find('.arc-stage-en').text(key==='ongoing'?'In Progress':key)
-    if(!orig.length||orig.find('.arc-item').length!==list.length)
-      section.find('.arc-stage-sum').text(name+' · '+list.length+' 个项目')
+    const categories=[...new Set(list.map(label))]
+    section.find('.arc-stage-sum').text(name+'共 '+list.length+' 个项目，涉及'+categories.join('、')+'。')
     const ol=section.find('.arc-list').empty()
     for(const w of list){
       const href='../project/'+w.slug+'.html'
@@ -72,7 +88,7 @@ function archive($,works,meta,work){
         '<div class="arc-item-head"><span class="arc-item-time">'+date(w.start)+(w.status==='建设中'?' – 至今':'')+'</span>'+badge(w)+'</div>'+
         '<h3 class="arc-item-title">'+esc(w.mainTitle||w.title)+'</h3><p class="arc-item-tagline">'+esc(w.tagline)+'</p>'+
         (w.features?.length?'<p class="arc-item-plabel">关键内容与成果</p><ul class="arc-item-points">'+items(w.features)+'</ul>':'')+
-        '<div class="arc-item-foot"><span class="arc-item-cat">'+meta(w).label+'</span><span class="arc-item-loc">'+esc(w.loc)+'</span><ul class="arc-item-tags">'+items(w.tags)+'</ul></div></a></li>')
+        '<div class="arc-item-foot"><span class="arc-item-cat">'+esc(label(w))+'</span><span class="arc-item-loc">'+esc(w.loc)+'</span><ul class="arc-item-tags">'+items(w.tags)+'</ul></div></a></li>')
     }
     sections.push(section)
   }
@@ -104,7 +120,7 @@ export function build(root,s,w,create,files=new Map(),hidden=false,source=null){
   $('body').attr('data-cat',m.slug==='archive'?'其他作品':w.cat)
   $('.breadcrumb a').last().attr('href',url).text(m.label)
   $('.breadcrumb .current,.project-title').text(w.title)
-  $('.project-cat').text(m.label)
+  $('.project-cat').text(w.cat==='品牌与视觉'?w.cat:m.label)
   $('.project-meta').html('<span>'+esc(w.loc)+'</span>'+badge(w))
   $('.project-desc').text(w.desc)
   $('.project-nav .back').attr('href',url)
@@ -113,7 +129,7 @@ export function build(root,s,w,create,files=new Map(),hidden=false,source=null){
   }
   $('.project-hero img').attr('alt',w.title)
   $('.project-hero-link').attr('aria-label','查看'+w.title+'的图片')
-  ;[w.title,m.title,w.loc||'—',w.status||'状态未注明'].forEach((v,i)=>$('.project-info dd').eq(i).text(v))
+  ;[w.title,w.cat,w.loc||'—',w.status||'状态未注明'].forEach((v,i)=>$('.project-info dd').eq(i).text(v))
   const cover=s.albums?.[w.slug]?.[0]
   if(cover){
     $('.project-hero').remove()

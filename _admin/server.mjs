@@ -1,3 +1,4 @@
+import {inspectSite} from './inspect.mjs'
 import express from 'express'
 import {randomBytes, createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
@@ -84,6 +85,10 @@ export function start(root,port=8080,backups=join(homedir(),'.portfolio-backups'
   })
   app.use('/api',(req,res,next)=>req.allowed?next():res.status(401).json({error:'登录已失效。请刷新页面重新登录。'}))
   app.post('/api/logout',(req,res)=>{session='';res.clearCookie('portfolio').json({ok:true})})
+  app.get('/api/inspect',(req,res)=>{
+    const s=state()
+    res.json({...inspectSite(root,s),version:s.version})
+  })
   app.get('/api/works',(req,res)=>{
     const {version,works,local,albums}=state()
     res.json({version,works,albums,privateWorks:Object.values(local.items).map(x=>({...x.work,visibility:x.visibility})),

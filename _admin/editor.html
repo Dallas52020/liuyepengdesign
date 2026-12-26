@@ -375,7 +375,7 @@
                 <select id="scope" aria-label="作品可见范围"><option value="public">公开列表</option><option value="draft">草稿</option><option value="hidden">已隐藏</option><option value="trash">回收站</option></select>
                 <label><input type="checkbox" id="pickPage"> 本页全选</label>
                 <select id="action" aria-label="批量操作"></select>
-                <button id="apply" disabled>执行</button><button id="log">操作记录</button>
+                <button id="apply" disabled>执行</button><button id="log">操作记录</button><button id="inspect">发布前检查</button>
             </div>
             <dialog id="records"><button id="dismiss" style="float:right">关闭</button><h2 id="heading"></h2><p id="notice" role="status"></p><div id="entries"></div></dialog>
             <p class="admin-toast" id="adminToast" role="status" aria-live="polite"></p>
@@ -491,6 +491,23 @@
             }
             byId('dismiss').onclick=()=>{if(!busy)dialog.close()};
             dialog.oncancel=e=>{if(busy)e.preventDefault()};
+            byId('inspect').onclick=async()=>{
+                if(busy)return;
+                panel('发布前检查','正在检查本机文件…');
+                const button=byId('inspect');
+                button.disabled=true;
+                try{
+                    const data=await request('/api/inspect');
+                    if(!dialog.open||byId('heading').textContent!=='发布前检查')return;
+                    const stale=data.version!==version?'列表已变化，请刷新。':'';
+                    byId('notice').textContent=stale+'已检查 '+data.count+' 件公开作品、'+data.images+' 张图片。'+
+                        (data.issues.length?'发现 '+data.issues.length+' 项需要核对。':'未发现清单、页面链接或图片路径异常。');
+                    data.issues.forEach(text=>add(entries,'article',text));
+                    add(entries,'p','仅核对本机文件。不会上传、修改或发布作品。');
+                }catch{
+                    if(byId('heading').textContent==='发布前检查')byId('notice').textContent='检查未完成，请确认服务和登录状态后重试。';
+                }finally{button.disabled=false}
+            };
             byId('log').onclick=()=>{
                 panel('操作记录',historyItems.length?'仅恢复作品文字与分类等资料，图片和可见状态保持不变。':'暂无记录。');
                 historyItems.forEach((x,index)=>{

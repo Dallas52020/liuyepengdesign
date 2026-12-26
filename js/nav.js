@@ -29,6 +29,16 @@ window.portfolioFeedback = {
     var works = window.SITE_WORKS || [];
     var catMeta = window.SITE_CAT || {};
 
+    // 两套导航均从公开清单取数，档案覆盖全部分类。
+    if (Array.isArray(window.SITE_WORKS)) {
+        document.querySelectorAll('.sb-list [data-cat] .sb-count').forEach(function (badge) {
+            var item = badge.closest('[data-cat]');
+            var category = item.getAttribute('data-cat');
+            badge.textContent = item.getAttribute('data-nav') === 'archive'
+                ? works.length : works.filter(function (w) { return w.cat === category; }).length;
+        });
+    }
+
     // 在悬浮导航读取菜单前加入快捷入口。显隐偏好不参与服务端认证。
     (function () {
         const target = document.querySelector('.sb-list [data-nav="settings"]');
