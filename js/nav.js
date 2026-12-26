@@ -29,6 +29,29 @@ window.portfolioFeedback = {
     var works = window.SITE_WORKS || [];
     var catMeta = window.SITE_CAT || {};
 
+    // 在悬浮导航读取菜单前加入快捷入口。显隐偏好不参与服务端认证。
+    (function () {
+        const target = document.querySelector('.sb-list [data-nav="settings"]');
+        const list = target?.closest('.sb-list') || document.querySelector('.sb-list');
+        if (!list || list.querySelector('[data-nav="admin"]')) return;
+        const item = document.createElement('li');
+        item.className = 'sb-item';
+        item.dataset.nav = 'admin';
+        item.innerHTML = '<a class="sb-link" title="后台管理"><span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="8" width="14" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v3"/></svg></span><span class="sb-link-txt"><span class="sb-link-lb">后台管理</span></span></a>';
+        item.firstChild.href = BASE + 'admin.html';
+        list.append(item);
+        const style = document.createElement('style');
+        style.textContent = 'html.backend-hidden .lpf-root button[aria-label="后台管理"],html.backend-hidden .lpf-list>li:has(a[title="后台管理"]),html.backend-hidden .sb-item[data-nav="admin"]{display:none!important}';
+        document.head.append(style);
+        function sync() {
+            let on=false;
+            try { on=localStorage.getItem('lpf.dev.backend')==='1'; } catch {}
+            document.documentElement.classList.toggle('backend-hidden',!on);
+        }
+        sync();
+        window.addEventListener('storage',e=>{if(e.key==='lpf.dev.backend'||!e.key)sync()});
+    })();
+
     /* ---------- 悬浮版式：按需加载 Glisse 玻璃导航（js/nav-glass.js） ---------- */
     (function loadNavGlass() {
         var me = document.currentScript;
@@ -1277,9 +1300,6 @@ window.addEventListener('storage', function (e) {
             setWheelVisible(wheelSaved === '1');
         }
 
-        /* 后台入口开关：控制在左侧导航栏里是否出现「后台管理」入口。
-           后台页面还没加，这里先把状态落在 html.backend-hidden 上，
-           入口一旦挂上 data-nav="admin" 就自动受它控制。 */
         var devBackendSwitch = document.getElementById('devBackendSwitch');
         var BACKEND_KEY = 'lpf.dev.backend';
         function applyBackend(on) {

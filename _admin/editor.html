@@ -342,7 +342,7 @@
             </div>
 
             <p class="admin-toast" id="adminToast" role="status" aria-live="polite"></p>
-            <div class="admin-table-wrap">
+            <button class="admin-chip" id="retryRead" hidden>重新读取作品</button><div class="admin-table-wrap">
                 <table class="admin-table">
                     <thead>
                         <tr>
@@ -363,7 +363,7 @@
         <section class="admin-panel" id="panelFb" hidden>
           <h2>邮件反馈</h2>
           <p class="about-lead">访客通过「设置 → 意见反馈」打开邮件草稿，确认发送后，请在收件邮箱查看和处理。这里不会读取、统计或保存邮件。</p>
-          <p><strong>dallasliu2000@icloud.com</strong></p>
+          <p><a href="mailto:dallasliu2000@icloud.com">dallasliu2000@icloud.com</a>　<button type="button" id="copyMail" class="admin-chip">复制邮箱</button><span id="mailStatus" role="status"></span></p>
         </section>
         <script>
         window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
@@ -384,6 +384,10 @@
                 };
             }
             let version,works=[],busy=false;
+            byId('copyMail').onclick=async()=>{
+                try{await navigator.clipboard.writeText('dallasliu2000@icloud.com');byId('mailStatus').textContent=' 已复制';}
+                catch{byId('mailStatus').textContent=' 请手动复制邮箱地址';}
+            };
             async function request(path,body){
                 const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(30000),
                     ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
@@ -419,11 +423,14 @@
 
 
             async function refresh(){
+                byId('retryRead').hidden=true;
+                newBtn.disabled=true;
+                rows.inert=true;
                 toast.textContent='正在读取本机作品…';
                 const data=await request('/api/works');
                 if(!Array.isArray(data.works)||!data.version)throw Error('数据格式错误。');
                 works=data.works;version=data.version;
-                newBtn.disabled=false;
+                newBtn.disabled=false;rows.inert=false;
                 toast.textContent=works.length?'':'暂无作品，可以新建第一件作品。';
             works.sort(function (a, b) { return (b.period || 0) - (a.period || 0); });
             count.textContent = String(works.length);
@@ -469,6 +476,7 @@
             }
 
             function openDrawer(slug, nextMode) {
+                if(busy)return;
                 mode = nextMode === 'create' ? 'create' : 'edit';
                 if (busy || !drawer) return;
                 if (mode === 'create') {
@@ -561,6 +569,13 @@
                         desc: f.desc.value.trim()
                     }
                 };
+                let error='';
+                if(!payload.fields.mainTitle)error='请填写作品标题。';
+                else if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(targetSlug))error='链接标识请使用小写字母、数字或短横线，以字母或数字开头。';
+                else if(mode==='create'&&works.some(w=>w.slug===targetSlug))error='链接标识已存在，请换一个。';
+                else if(payload.fields.tags.length>30)error='标签不能超过 30 个。';
+                if(error){hint.textContent=error;hint.className='adm-hint adm-hint--err';return;}
+                let written=false;
                 var btn = document.getElementById('admSave');
                 var btnLabel = btn ? btn.textContent : '保存';
                 if (btn) { btn.disabled = true; btn.textContent = mode === 'create' ? '创建中…' : '保存中…'; }
@@ -572,6 +587,7 @@
                 hint.textContent='正在写入本机文件…';
                 request(api,{...payload,version}).then(async out=>{
                     if(!out.ok||out.slug!==targetSlug)throw Error('保存结果未确认，请刷新核对。');
+                    written=true;
                     await refresh();
                     if(version!==out.version || !works.some(w=>w.slug===targetSlug&&w.mainTitle===payload.fields.mainTitle))throw Error('未读到保存的作品，请刷新核对。');
                     busy=false;
@@ -579,11 +595,23 @@
                     toast.scrollIntoView({block:"nearest"});
                     toast.textContent='已保存到本机 · '+payload.fields.mainTitle+'。尚未发布。';
                 }).catch(err=>{
+                    if(written){
+                        busy=false;closeDrawer();
+                        readError('已写入本机，但未能确认最新列表。请重新读取，不要重复提交。');
+                        return;
+                    }
                     hint.textContent=(err instanceof TypeError||err.name==='TimeoutError')?'连接中断，请检查服务并刷新核对保存结果。':err.message;
                     hint.className='adm-hint adm-hint--err';
                 }).finally(()=>{busy=false;lock(false);btn.textContent=btnLabel;});
             });
-            refresh().catch(()=>{toast.textContent='读取失败，请检查本机服务后刷新页面。'});
+            function readError(message){
+                count.textContent='—'; rows.replaceChildren();newBtn.disabled=true;
+                toast.textContent=message;byId('retryRead').hidden=false;
+                toast.scrollIntoView({block:'nearest'});
+            }
+            function loadList(){refresh().catch(()=>readError('读取失败，请检查本机服务。若登录已过期，请刷新重新登录。'))}
+            byId('retryRead').onclick=loadList;
+            loadList();
         });
         </script>
     </main>
@@ -600,9 +628,9 @@
     </div>
 
     <form class="adm-form" id="admForm">
-        <label class="adm-field" id="admSlugField"><span>链接标识</span><input type="text" name="slug" id="admSlugInput" autocomplete="off" spellcheck="false" placeholder="英文小写字母、数字、短横线，例如 new-project-01"></label>
-        <label class="adm-field"><span>大标题</span><input type="text" required name="mainTitle" autocomplete="off"></label>
-        <label class="adm-field"><span>小标题</span><input type="text" name="subTitle" autocomplete="off"></label>
+        <label class="adm-field" id="admSlugField"><span>链接标识</span><input type="text" maxlength="80" name="slug" id="admSlugInput" autocomplete="off" spellcheck="false" placeholder="英文小写字母、数字、短横线，例如 new-project-01"></label>
+        <label class="adm-field"><span>大标题</span><input type="text" required maxlength="150" name="mainTitle" autocomplete="off"></label>
+        <label class="adm-field"><span>小标题</span><input type="text" maxlength="250" name="subTitle" autocomplete="off"></label>
         <label class="adm-field"><span>分类</span>
             <select name="cat">
                 <option>城市更新与建筑</option>
@@ -622,10 +650,10 @@
                 </select>
             </label>
         </div>
-        <label class="adm-field"><span>地点</span><input type="text" name="loc" autocomplete="off" placeholder="留空则不显示"></label>
-        <label class="adm-field"><span>一句话</span><input type="text" name="tagline" autocomplete="off"></label>
+        <label class="adm-field"><span>地点</span><input type="text" maxlength="150" name="loc" autocomplete="off" placeholder="留空则不显示"></label>
+        <label class="adm-field"><span>一句话</span><input type="text" maxlength="500" name="tagline" autocomplete="off"></label>
         <label class="adm-field"><span>标签</span><input type="text" name="tags" autocomplete="off" placeholder="用逗号分隔"></label>
-        <label class="adm-field"><span>简介</span><textarea name="desc" rows="6"></textarea></label>
+        <label class="adm-field"><span>简介</span><textarea maxlength="8000" name="desc" rows="6"></textarea></label>
 
         <div class="adm-actions">
             <a class="adm-view" id="admView" href="#" target="_blank" rel="noopener">查看页面</a>
@@ -634,7 +662,7 @@
                 <button type="submit" class="adm-save" id="admSave">保存</button>
             </div>
         </div>
-        <p class="adm-hint" id="admHint">保存会直接写回 js/data.js 与 js/main.js，刷新本机预览即可看到。</p>
+        <p class="adm-hint" id="admHint" role="status">保存会直接写回 js/data.js 与 js/main.js，刷新本机预览即可看到。</p>
     </form>
 </aside>
 

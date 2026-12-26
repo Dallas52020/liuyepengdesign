@@ -44,14 +44,19 @@ test('local access, versioned writes, regenerated pages and restart',async t=>{
   assert.equal(fresh.works.length,works.length+1)
   const page=name=>load(fs.readFileSync(join(root,name+'.html'),'utf8'))
   const card='a[href="../project/check-new-test.html"]'
+  assert.equal(page('category/urban')('.cat-cards a').first().attr('href'),'../project/check-new-test.html')
+  assert.equal(page('project/check-new-test')('.project-nav .prev').length,0)
+  assert.equal(page('project/check-new-test')('.project-nav .next').length,1)
   assert.equal(page('category/urban')(card+' .work-card__title').text(),'测试作品')
   assert.equal(page('project/check-new-test')('.project-title').text(),'测试作品')
   assert.equal(page('category/archive')('#stage-ongoing '+card).length,1)
-  const update={...data,version:fresh.version,fields:{...fields,mainTitle:'编辑后',cat:'研究与工作坊',status:'已建成'}}
+  const update={...data,version:fresh.version,fields:{...fields,mainTitle:'编辑后',year:'2001',cat:'研究与工作坊',status:'已建成'}}
   assert.equal((await call('/api/work',update)).status,200)
-  assert.equal(page('category/archive')('#stage-2030 '+card).length,1)
+  assert.equal(page('category/archive')('#stage-2001 '+card).length,1)
   assert.equal(page('category/urban')(card).length,0)
   assert.equal(page('category/research')(card).length,1)
+  assert.equal(page('category/research')('.cat-cards a').last().attr('href'),'../project/check-new-test.html')
+  assert.equal(page('project/check-new-test')('.project-nav .next').length,0)
   assert.equal(page('project/check-new-test')('.project-title').text(),'编辑后')
   assert.equal(fs.readdirSync(join(tmp,'backups')).length,2)
   const original=await list()

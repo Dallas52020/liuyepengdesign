@@ -114,6 +114,18 @@ export function build(root,s,w,create){
   $('.project-hero-link').attr('aria-label','查看'+w.title+'的图片')
   ;[w.title,m.title,w.loc||'—',w.status||'状态未注明'].forEach((v,i)=>$('.project-info dd').eq(i).text(v))
   files.set(path,$.html())
+  // Keep next/previous links in the same chronological order as the admin list.
+  const ordered=works.slice().sort((a,b)=>b.period-a.period)
+  for(const [i,x] of ordered.entries()){
+    const file='project/'+x.slug+'.html'
+    const src=files.get(file)||read(file)
+    const nav='<nav class="project-nav" aria-label="项目切换">'+
+      (i?'<a class="prev" href="../project/'+ordered[i-1].slug+'.html">← 上一项目</a>':'')+
+      '<a class="back" href="../category/'+meta(x).slug+'.html">返回目录</a>'+
+      (ordered[i+1]?'<a class="next" href="../project/'+ordered[i+1].slug+'.html">下一项目 →</a>':'')+'</nav>'
+    const next=src.replace(/<nav class="project-nav"[^>]*>[\s\S]*?<\/nav>/,()=>nav)
+    if(src!==next)files.set(file,next)
+  }
   const archiveName='category/archive.html',a=load(read(archiveName))
   archive(a,works,meta,w)
   files.set(archiveName,a.html())
@@ -134,6 +146,10 @@ export function build(root,s,w,create){
       el.find('img').attr('alt',w.title)
       el.find('.type-cover span').text(m.label)
     }
+    const periods=new Map(works.map(x=>['../project/'+x.slug+'.html',x.period]))
+    const cards=c('.cat-cards a.cat-work').toArray()
+    cards.sort((a,b)=>(periods.get(c(b).attr('href'))||0)-(periods.get(c(a).attr('href'))||0))
+    for(const card of cards)c('.cat-cards').append(card)
     files.set(name,c.html())
   }
   return files
