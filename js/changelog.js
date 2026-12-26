@@ -5,9 +5,16 @@
 
 window.SITE_CHANGELOG = [
     {
-        version: '0.12.12',
+        version: '0.12.13',
         date: '2026-12-26',
         latest: true,
+        title: '联系页改为横向卡片浏览',
+        items: ['电脑和 iPad 可横向浏览联系方式、个人履历与开发项目。','沿用章节页卡片和导航，手机保持纵向阅读。'],
+    },
+    {
+        version: '0.12.12',
+        date: '2026-12-26',
+        latest: false,
         title: '联系页新增 Vibe Coding 板块',
         items: ['集中展示开发项目、GitHub 仓库与下载入口。','标明完整版、源码和插件各自需要的运行环境。'],
     },
