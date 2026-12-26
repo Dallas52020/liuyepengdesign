@@ -90,7 +90,9 @@
     buttons[1].disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
   }
   function step(direction) {
-    const panels = contact ? [...rail.querySelectorAll(".contact-column")] : project
+    const panels = root.classList.contains('archive-page')
+      ? [hero,...rail.querySelectorAll('.arc-summary > *, .arc-stage-head, .arc-item')]
+      : contact ? [...rail.querySelectorAll(".contact-column")] : project
       ? [...rail.querySelectorAll('.project-head,.project-hero,.project-desc,.project-gallery figure:nth-child(odd),.project-info,.project-nav')]
       : [hero,...cards.filter((_,i)=>i%2===0)];
     const start = panels[0].getBoundingClientRect().left;

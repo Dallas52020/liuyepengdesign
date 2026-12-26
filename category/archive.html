@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-nav="float" data-build="78def4f982" lang="zh-CN">
+<html class="chapter-grid archive-page" data-nav="float" data-build="78def4f982" lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,6 +28,62 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
         } } catch (e) {}
     </script>
     <link rel="stylesheet" href="../css/glass-buttons.css?v=2026122403">
+    <link rel="stylesheet" href="../css/chapter.css?v=2026122314">
+    <style>
+        .archive-page .arc-index { margin:24px 0 0 }
+        .archive-page .arc-index a { min-height:44px; align-items:center; border-radius:24px; padding-inline:14px; color:var(--ink) }
+        .archive-page .arc-summary { margin:24px 0; padding:0; border:0; display:grid; gap:16px }
+        .archive-page .arc-stats { grid-template-columns:repeat(2,minmax(0,1fr)); border:0 }
+        .archive-page .arc-note { margin:0; border:0; padding:18px }
+        .archive-page .arc-h2 { margin:0 0 12px }
+        .archive-page .arc-stat { padding:12px }
+        .archive-page .arc-stat-sub { line-height:1.45 }
+        .archive-page .arc-list { display:grid; gap:16px; border:0 }
+        .archive-page .arc-item { padding:0; margin:0; min-width:0 }
+        .archive-page .arc-item::before { display:none }
+        .archive-page .cat-work { border-radius:15px; overflow:visible; color:var(--ink) }
+        .archive-page .arc-item-in { height:100%; display:flex; flex-direction:column; padding:20px; gap:9px }
+        .archive-page .arc-item-in > * { margin:0 }
+        .archive-page .arc-item-in .arc-item-foot { margin-top:auto; gap:7px 12px }
+        .archive-page .arc-item-tags { margin:0; width:100% }
+        .archive-page .arc-item-title { font-size:21px; line-height:1.3 }
+        .archive-page .arc-item-tagline { font-size:15px; line-height:1.5 }
+        .archive-page .arc-item-points li { font-size:14px; line-height:1.5 }
+        .archive-page .arc-stage-head { color:#101010; --ink-2:#002a20; --muted:#002a20; --red:#002a20 }
+        .archive-page .arc-stage-no { display:none }
+        .archive-page .arc-stage-title { font-size:34px; line-height:1.15 }
+        .archive-page.horizontal .arc-summary { flex:none; width:480px; margin:0 }
+        .archive-page.horizontal .arc-stage { display:flex; flex:none; align-items:center; gap:var(--gap); margin:0 }
+        .archive-page.horizontal .arc-stage-head { width:260px; margin:0 0 0 16px; padding:0; border:0 }
+        .archive-page.horizontal .arc-list {
+            grid-auto-flow:column; grid-auto-columns:clamp(390px,32vw,520px);
+            grid-template-rows:minmax(450px,auto); gap:var(--gap)
+        }
+        @media(min-height:760px) {
+            .archive-page.horizontal .arc-list { grid-template-rows:repeat(2,minmax(min(37dvh,420px),1fr)) }
+            .archive-page.horizontal .arc-item:only-child { grid-row:span 2; align-self:center; min-height:390px }
+        }
+        @media(max-height:980px) {
+            .archive-page.horizontal .arc-list { grid-auto-columns:460px }
+            .archive-page.horizontal .arc-item-in { padding:14px 18px; gap:5px }
+            .archive-page.horizontal .arc-item-points { gap:2px }
+            .archive-page.horizontal .arc-item-foot { padding-top:7px; gap:5px 12px }
+            .archive-page.horizontal .arc-stage-sum { line-height:1.65 }
+            .archive-page.horizontal .arc-note li { line-height:1.5 }
+        }
+        @media(max-height:800px) {
+            .archive-page.horizontal .arc-summary { display:flex; width:auto; align-items:center; gap:var(--gap) }
+            .archive-page.horizontal .arc-summary > * { width:440px }
+        }
+        @media(max-width:480px) {
+            .archive-page .arc-stats { grid-template-columns:1fr }
+        }
+        @media(max-height:805px) {
+            .archive-page.horizontal .arc-item-in { padding:12px 16px; gap:4px }
+            .archive-page.horizontal .arc-item-title { font-size:19px }
+            .archive-page.horizontal .arc-item-points li { line-height:1.4 }
+        }
+    </style>
 </head>
 <body class="subpage" data-base="../" data-cat="其他作品" data-nav="archive">
     <!-- ============ 左侧导航边栏（磨砂玻璃 · 图标 / 文字两档） ============ -->
@@ -313,11 +369,21 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             <h1 class="cat-title">档案</h1>
             <span class="cat-en">Archive · Complete Timeline</span>
             <p class="cat-desc">全部 26 个项目的统一档案：按时间由新到旧排列，进行中的项目置顶标注。每个条目包含起止时间、一句话定位、关键内容与成果、所属板块与标签，并按年份分段附阶段概述。</p>
+<nav class="arc-index" aria-label="阶段快速跳转">
+            <ul>
+                    <li><a href="#stage-ongoing">进行中<span class="arc-idx-n">1</span></a></li>
+                    <li><a href="#stage-2026">2026 年<span class="arc-idx-n">4</span></a></li>
+                    <li><a href="#stage-2025">2025 年<span class="arc-idx-n">9</span></a></li>
+                    <li><a href="#stage-2024">2024 年<span class="arc-idx-n">8</span></a></li>
+                    <li><a href="#stage-2023">2023 年<span class="arc-idx-n">3</span></a></li>
+                    <li><a href="#stage-2022">2022 年<span class="arc-idx-n">1</span></a></li>
+            </ul>
+        </nav>
         </header>
 
         <section class="arc-summary" aria-labelledby="arc-sum-t">
-            <h2 class="arc-h2" id="arc-sum-t">总体梳理</h2>
-            <div class="arc-stats">
+            <div><h2 class="arc-h2" id="arc-sum-t">总体梳理</h2>
+            <div class="arc-stats work-card cat-work" style="overflow:hidden">
                 <div class="arc-stat">
                     <span class="arc-stat-num">26</span>
                     <span class="arc-stat-lbl">项目总数</span>
@@ -339,7 +405,8 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     <span class="arc-stat-sub">按时间由新到旧排列</span>
                 </div>
             </div>
-            <div class="arc-note">
+            </div>
+            <div class="arc-note work-card cat-work">
                 <h3>发展脉络与主要变化</h3>
                 <ol>
                     <li>起点是 2022.09 的《始祖鸟商业展示设计》（展示｜美陈），当时的关键词是 零售空间、展陈道具。</li>
@@ -350,16 +417,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             </div>
         </section>
 
-        <nav class="arc-index" aria-label="阶段快速跳转">
-            <ul>
-                    <li><a href="#stage-ongoing">进行中<span class="arc-idx-n">1</span></a></li>
-                    <li><a href="#stage-2026">2026 年<span class="arc-idx-n">4</span></a></li>
-                    <li><a href="#stage-2025">2025 年<span class="arc-idx-n">9</span></a></li>
-                    <li><a href="#stage-2024">2024 年<span class="arc-idx-n">8</span></a></li>
-                    <li><a href="#stage-2023">2023 年<span class="arc-idx-n">3</span></a></li>
-                    <li><a href="#stage-2022">2022 年<span class="arc-idx-n">1</span></a></li>
-            </ul>
-        </nav>
+        
 
         <section class="arc-stage" id="stage-ongoing" aria-labelledby="stage-ongoing-t">
             <header class="arc-stage-head">
@@ -370,7 +428,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             </header>
             <ol class="arc-list">
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/qilong-mountain.html" aria-label="骑龙山度假小镇美食山建筑设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/qilong-mountain.html" aria-label="骑龙山度假小镇美食山建筑设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.07 – 至今</span>
                             <span class="status-badge status-building">建设中</span>
@@ -401,7 +459,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             </header>
             <ol class="arc-list">
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/robot-brand-identity.html" aria-label="银河通用机器人会议室设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/robot-brand-identity.html" aria-label="银河通用机器人会议室设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2026.07</span>
                             <span class="status-badge status-built">已建成</span>
@@ -422,7 +480,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/kaifeng-iqiyi-park.html" aria-label="河南开封爱奇艺乐园设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/kaifeng-iqiyi-park.html" aria-label="河南开封爱奇艺乐园设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2026.04</span>
                             <span class="status-badge status-built">已建成</span>
@@ -443,7 +501,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/cafa-visual.html" aria-label="中央美术学院视觉设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/cafa-visual.html" aria-label="中央美术学院视觉设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2026.03</span>
                             
@@ -464,7 +522,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/erbao-village-committee.html" aria-label="二堡茶话-二堡村委会改造 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/erbao-village-committee.html" aria-label="二堡茶话-二堡村委会改造 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2026.01</span>
                             <span class="status-badge status-built">已建成</span>
@@ -495,7 +553,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             </header>
             <ol class="arc-list">
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/shijiazhuang-beiguo-lights.html" aria-label="石家庄北国商城跨年灯饰设计方案 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/shijiazhuang-beiguo-lights.html" aria-label="石家庄北国商城跨年灯饰设计方案 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.11</span>
                             <span class="status-badge status-built">已建成</span>
@@ -516,7 +574,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/figure03-robot-visual.html" aria-label="Figure03机器人品牌视觉 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/figure03-robot-visual.html" aria-label="Figure03机器人品牌视觉 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.11</span>
                             
@@ -537,7 +595,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/emei-mountain.html" aria-label="峨眉山溪谷听泉·巨海智慧书院建筑设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/emei-mountain.html" aria-label="峨眉山溪谷听泉·巨海智慧书院建筑设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.10</span>
                             <span class="status-badge status-built">已建成</span>
@@ -558,7 +616,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/fanshe-apartment.html" aria-label="梵舍公寓改造项目 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/fanshe-apartment.html" aria-label="梵舍公寓改造项目 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.10</span>
                             <span class="status-badge status-built">已建成</span>
@@ -579,7 +637,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/mixed-scene-study.html" aria-label="复合功能场景研究-场景城市视域下滨河公共空间柔性边界的构建机制研究 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/mixed-scene-study.html" aria-label="复合功能场景研究-场景城市视域下滨河公共空间柔性边界的构建机制研究 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.10</span>
                             
@@ -600,7 +658,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/qianshou-guanyin-immersive.html" aria-label="千手观音沉浸式展演空间设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/qianshou-guanyin-immersive.html" aria-label="千手观音沉浸式展演空间设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.06</span>
                             
@@ -621,7 +679,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/zhuzhou-beidou-expo.html" aria-label="株洲北斗会展设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/zhuzhou-beidou-expo.html" aria-label="株洲北斗会展设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.06</span>
                             <span class="status-badge status-built">已建成</span>
@@ -642,7 +700,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/ai-workshop.html" aria-label="傀儡暗码-闽南提线木偶沉浸剧场 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/ai-workshop.html" aria-label="傀儡暗码-闽南提线木偶沉浸剧场 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.05</span>
                             
@@ -663,7 +721,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/langyuan-youyou-shop.html" aria-label="朗园呦呦商店改造 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/langyuan-youyou-shop.html" aria-label="朗园呦呦商店改造 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2025.04</span>
                             
@@ -694,7 +752,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             </header>
             <ol class="arc-list">
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/future-ruins.html" aria-label="未来遗迹之旅 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/future-ruins.html" aria-label="未来遗迹之旅 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2024.12</span>
                             
@@ -715,7 +773,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/taian-park.html" aria-label="泰园熙地——泰安潍百集团商业园区建筑设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/taian-park.html" aria-label="泰园熙地——泰安潍百集团商业园区建筑设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2024.11</span>
                             <span class="status-badge status-built">已建成</span>
@@ -736,7 +794,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/modular-homestay.html" aria-label="模块化民宿项目 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/modular-homestay.html" aria-label="模块化民宿项目 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2024.09</span>
                             
@@ -757,7 +815,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/weilai-zhixing-robot-expo.html" aria-label="未来之形机器人策展设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/weilai-zhixing-robot-expo.html" aria-label="未来之形机器人策展设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2024.09</span>
                             
@@ -778,7 +836,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/ziyue-mansion-interior.html" aria-label="紫悦首府室内设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/ziyue-mansion-interior.html" aria-label="紫悦首府室内设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2024.07</span>
                             <span class="status-badge status-built">已建成</span>
@@ -799,7 +857,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/metro-station.html" aria-label="深圳15号线地铁站空间设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/metro-station.html" aria-label="深圳15号线地铁站空间设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2024.06</span>
                             
@@ -820,7 +878,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/shouyuan-micro-museum.html" aria-label="根深叶茂·首院风华——北京首开首院企业文化微展馆 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/shouyuan-micro-museum.html" aria-label="根深叶茂·首院风华——北京首开首院企业文化微展馆 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2024.05</span>
                             <span class="status-badge status-built">已建成</span>
@@ -841,7 +899,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/graduation-project.html" aria-label="向沙漠学习 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/graduation-project.html" aria-label="向沙漠学习 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2024.05</span>
                             
@@ -872,7 +930,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             </header>
             <ol class="arc-list">
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/miyake.html" aria-label="三宅一生品牌叙事展示 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/miyake.html" aria-label="三宅一生品牌叙事展示 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2023.09</span>
                             
@@ -893,7 +951,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/mojiang-temple.html" aria-label="儒风滇南——云南墨江文庙展示设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/mojiang-temple.html" aria-label="儒风滇南——云南墨江文庙展示设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2023.05</span>
                             <span class="status-badge status-built">已建成</span>
@@ -914,7 +972,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
                     </a>
                 </li>
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/shougang-urban-renewal.html" aria-label="首钢中关村科幻创业产业中心改造 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/shougang-urban-renewal.html" aria-label="首钢中关村科幻创业产业中心改造 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2023.03</span>
                             
@@ -945,7 +1003,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
             </header>
             <ol class="arc-list">
                 <li class="arc-item">
-                    <a class="arc-item-in" href="../project/arcteryx-retail.html" aria-label="始祖鸟商业展示设计 — 查看项目详情">
+                    <a class="arc-item-in work-card cat-work" href="../project/arcteryx-retail.html" aria-label="始祖鸟商业展示设计 — 查看项目详情">
                         <div class="arc-item-head">
                             <span class="arc-item-time">2022.09</span>
                             
@@ -982,12 +1040,13 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
 </button>
 </div>
     <script src="../js/data.js?v=13475586634169"></script>
-    <script src="../js/changelog.js?v=2026122403"></script>
+    <script src="../js/changelog.js?v=2026122604"></script>
 <script src="../js/nav.js?v=2026122403"></script>
 <script src="../js/glass-buttons.js?v=2026122401"></script>
 <script src="../js/nav-float.js?v=2026122314"></script>
     <script src="../js/site.js?v=41497441681682"></script>
     <script src="../js/update-note.js?v=92641328408501"></script>
 <script src="../js/m-shell.js?v=165394921434841"></script>
+<script src="../js/chapter.js?v=2026122604"></script>
 </body>
 </html>
