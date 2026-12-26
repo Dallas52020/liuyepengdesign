@@ -5,9 +5,16 @@
 
 window.SITE_CHANGELOG = [
     {
-        version: '0.12.13',
+        version: '0.12.14',
         date: '2026-12-26',
         latest: true,
+        title: '联系页增加个人照片',
+        items: ['在「关于我」卡片中展示刘业鹏的个人照片。'],
+    },
+    {
+        version: '0.12.13',
+        date: '2026-12-26',
+        latest: false,
         title: '联系页改为横向卡片浏览',
         items: ['电脑和 iPad 可横向浏览联系方式、个人履历与开发项目。','沿用章节页卡片和导航，手机保持纵向阅读。'],
     },

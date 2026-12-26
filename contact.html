@@ -89,6 +89,10 @@
             .contact-page.horizontal .sub-main .about-name { font-size:32px; margin:0 }
             html.contact-page.horizontal .sub-main .cv-row { padding:4px 0 }
         }
+        .profile-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+        .profile-heading img { display:block; width:clamp(86px,10vw,128px); height:auto; border-radius:15px }
+        @media(max-height:850px) { .horizontal .profile-heading img { width:86px } }
+        @media(max-width:480px) { .profile-heading { flex-direction:column-reverse; align-items:flex-start } .profile-heading img { width:120px } }
     </style>
 </head>
 <body class="subpage" data-base="" data-nav="contact">
@@ -403,9 +407,12 @@
         </div>
         <section class="contact-column" aria-label="关于我">
             <div class="work-card cat-work">
-                <span class="contact-section-label contact-section-label--block">ABOUT · 关于我</span>
+                <div class="profile-heading">
+                    <div><span class="contact-section-label contact-section-label--block">ABOUT · 关于我</span>
                 <h2 class="about-name">刘业鹏<span class="dot">.</span></h2>
-                    <span class="about-en">Liu Yepeng · 设计师</span>
+                    <span class="about-en">Liu Yepeng · 设计师</span></div>
+                    <img src="images/liu-yepeng.webp" width="1080" height="1080" alt="刘业鹏个人照片">
+                </div>
                     <p class="about-lead">2000 年生，设计师，工作方向集中在建筑改造、商业展示与品牌视觉三条线上。做过工业遗存的城市更新研究，也做过 48 小时内完成整店迭代的零售空间；关心结构秩序、材料逻辑，以及人在空间里真实的行为路径。</p>
                     <h2>工作方式</h2>
                     <p>工作方式偏向研究驱动：先拆解问题，再建立可复用的系统——无论是一套展陈道具、一个品牌视觉规则，还是一次关于场景边界的公开工作坊。比起一次性给出答案，更在意把经验沉淀成下一次能直接调用的模块。</p>
@@ -486,7 +493,7 @@
 </div>
     <script src="js/data.js?v=13475586634169"></script>
 
-    <script src="js/changelog.js?v=2026122602"></script>
+    <script src="js/changelog.js?v=2026122603"></script>
     <script src="js/nav.js?v=2026122403"></script>
 <script src="js/glass-buttons.js?v=2026122401"></script>
 <script src="js/nav-float.js?v=2026122314"></script>
