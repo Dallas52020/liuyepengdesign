@@ -5,9 +5,16 @@
 
 window.SITE_CHANGELOG = [
     {
+        version: '0.12.12',
+        date: '2026-12-26',
+        latest: true,
+        title: '联系页新增 Vibe Coding 板块',
+        items: ['集中展示开发项目、GitHub 仓库与下载入口。','标明完整版、源码和插件各自需要的运行环境。'],
+    },
+    {
         version: '0.12.11',
         date: '2026-12-24',
-        latest: true,
+        latest: false,
         title: '统一 iPad 横竖屏悬浮导航',
         items: [
             'iPad 常用竖屏宽度下沿用桌面悬浮导航，横竖屏切换时保留展开状态。',
