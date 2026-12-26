@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>后台管理 · 刘业鹏作品集</title>
+<link rel="stylesheet" href="css/style.css?v=2026122401">
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100svh;padding:22px;background:#f4f1e9;color:#171815;font-family:var(--cjk),sans-serif}
+main{width:min(100%,520px);padding:clamp(24px,5vw,48px);border:1px solid #0001;border-radius:26px;background:#ffffffad;box-shadow:0 14px 52px #3136250a}
+small{font:12px monospace;letter-spacing:.12em}h1{margin:32px 0 12px;font-size:clamp(26px,5vw,42px);line-height:1.15}p{line-height:1.8;margin:15px 0 22px;color:#535650}
+a,button{display:inline-flex;align-items:center;min-height:46px;padding:0 19px;border-radius:30px;background:#1a1b18;color:white;text-decoration:none;border:0;cursor:pointer;font:inherit}
+a.back{background:none;color:inherit}input{font:inherit;width:100%;margin:6px 0 18px;padding:12px;border-radius:12px;border:1px solid #0003}#error{color:#9e3421}
+</style></head><body><main><small>LIU YEPENG　/　PORTFOLIO</small>
+<h1>本机后台</h1><p>输入启动窗口中显示的管理码。每次重启服务后，管理码都会更新。</p>
+<form><label>管理码<input type="password" autocomplete="off" required maxlength="64" autofocus></label>
+<button>登录</button><a href="/" class="back">预览网站</a><div role="alert" id="error"></div></form>
+<script>
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();
+ const btn=document.querySelector('button');btn.disabled=true;
+ try{
+ const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:document.querySelector('input').value.trim()})});
+ const d=await r.json();if(r.ok&&d.ok)location.reload();else document.querySelector('#error').textContent=d.error;
+ }catch{document.querySelector('#error').textContent='无法连接本机后台，请确认服务正在运行。'}
+ finally{btn.disabled=false}
+}
+</script></main></body></html>
