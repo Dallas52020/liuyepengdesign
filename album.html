@@ -7,7 +7,13 @@
     <meta name="description" content="作品图集：一张张连着看，左右翻页，可看原始尺寸。">
     <link rel="stylesheet" href="css/style.css?v=2026122401">
     <link rel="stylesheet" href="css/glass-buttons.css?v=2026122403">
-</head>
+<style>
+.album-caption{flex-wrap:wrap;justify-content:center;gap:4px 12px}
+#quality,#original{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#quality:empty{display:none}
+.album-figure:has(#quality:not(:empty)),.album-figure.hd{width:100%}
+.album-figure.hd img{width:100%;height:calc(100dvh - 250px);box-shadow:none}
+</style></head>
 <body class="album-page">
     <header class="album-bar">
         <a class="album-back" id="albumBack" href="index.html">← 返回</a>
@@ -23,6 +29,7 @@
         <figure class="album-figure">
             <img id="albumImage" alt="" decoding="async">
             <figcaption class="album-caption">
+                <button type="button" id="quality"></button><a id="original" target="_blank" rel="noopener">查看原图</a>
                 <span id="albumCaption"></span>
                 <span class="album-credit" id="albumCredit"></span>
             </figcaption>
@@ -35,7 +42,7 @@
     <p class="album-empty" id="albumEmpty" hidden>这个作品还没有图集。<a href="index.html">回到首页</a></p>
 
     <script src="js/data.js?v=4138c0bd02c3"></script>
-    <script src="js/albums.js?v=106476866614301"></script>
+    <script src="js/albums.js?v=2026122801"></script>
     <script>
     (function () {
         var params = new URLSearchParams(location.search);
@@ -88,15 +95,51 @@
         function writeHash() {
             try { history.replaceState(null, '', location.pathname + location.search + '#i=' + idx); } catch (e) {}
         }
-        function preload(n) {
-            var it = list[n];
-            if (!it) return;
-            var im = new Image();
-            im.src = it.src;
+        var pending, timer, activeURL, generation = 0;
+        var statusText = document.getElementById('quality');
+        function release() {
+            generation++;
+            clearTimeout(timer);
+            if (pending) pending.abort();
+            pending = null;
+            elImg.removeAttribute('src');
+            if (activeURL) URL.revokeObjectURL(activeURL);
+            activeURL = null;
         }
+        function show(it) {
+            release();
+            var token = generation;
+            elImg.src = it.hd ? it.thumb : it.src;
+            document.getElementById('original').href = it.src;
+            statusText.textContent = '';
+            if (!it.hd) return;
+            statusText.textContent = '高清加载中';
+            timer = setTimeout(async function () {
+                pending = new AbortController();
+                try {
+                    var response = await fetch(it.hd, { signal: pending.signal, cache: 'force-cache' });
+                    if (!response.ok) throw Error('HTTP ' + response.status);
+                    var blob = await response.blob();
+                    if (token !== generation) return;
+                    activeURL = URL.createObjectURL(blob);
+                    elImg.src = activeURL;
+                    await elImg.decode();
+                    if (token === generation) statusText.textContent = '';
+                } catch (error) {
+                    if (token !== generation) return;
+                    release();
+                    elImg.src = it.thumb;
+                    statusText.textContent = '高清加载失败，点击重试';
+                }
+            }, 100);
+        }
+        statusText.onclick = function () { show(list[idx]); };
+        window.addEventListener('pagehide', release);
+        window.addEventListener('pageshow', function (e) { if (e.persisted) render(); });
         function render() {
             var it = list[idx];
-            elImg.src = it.src;
+            elImg.parentElement.classList.toggle('hd', !!it.hd);
+            show(it);
             elImg.alt = it.caption || '';
             elCap.textContent = it.caption || '';
             elCredit.textContent = it.credit ? '© ' + it.credit : '';
@@ -108,8 +151,8 @@
             if (cur && cur.scrollIntoView) {
                 cur.scrollIntoView({ block: 'nearest', inline: 'center' });
             }
-            preload(idx + 1);
-            preload(idx - 1);
+
+
             writeHash();
         }
         function go(n) {
@@ -123,10 +166,11 @@
             b.className = 'album-thumb';
             b.setAttribute('aria-label', '第 ' + (i + 1) + ' 张');
             var im = document.createElement('img');
-            im.src = it.src;
+
             im.alt = '';
             im.loading = 'lazy';
             im.decoding = 'async';
+            im.src = it.thumb || it.src;
             b.appendChild(im);
             b.addEventListener('click', function () { go(i); });
             elStrip.appendChild(b);
@@ -134,7 +178,7 @@
 
         btnPrev.addEventListener('click', function () { go(idx - 1); });
         btnNext.addEventListener('click', function () { go(idx + 1); });
-        elImg.addEventListener('click', function () { window.open(list[idx].src, '_blank'); });
+        elImg.addEventListener('click', function () { if (!swiped) document.getElementById('original').click(); });
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
@@ -145,12 +189,14 @@
         });
 
         /* 触屏左右滑 */
-        var touchX = null;
-        document.getElementById('albumStage').addEventListener('pointerdown', function (e) { touchX = e.clientX; });
+        var touchX = null, swiped = false;
+        elImg.draggable = false;
+        document.getElementById('albumStage').onpointercancel = function () { touchX = null; };
+        document.getElementById('albumStage').addEventListener('pointerdown', function (e) { swiped = false; touchX = e.clientX; });
         document.getElementById('albumStage').addEventListener('pointerup', function (e) {
             if (touchX === null) return;
             var dx = e.clientX - touchX;
-            if (Math.abs(dx) > 40) { go(idx + (dx < 0 ? 1 : -1)); }
+            if (Math.abs(dx) > 40) { swiped = true; go(idx + (dx < 0 ? 1 : -1)); }
             touchX = null;
         });
 

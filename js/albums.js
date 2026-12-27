@@ -2,81 +2,120 @@ const ALBUMS = {
   "shougang-urban-renewal": [
     {
       "src": "images/projects/shougang-urban-renewal-bf76f1a056918877b2b3.png",
-      "thumb": "images/projects/shougang-urban-renewal-bf76f1a056918877b2b3.png",
+      "thumb": "images/projects/sg/01-thumb-ebb731b844.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/01-hd-ae0801ae48.webp",
+      "width": 1568,
+      "height": 1040
     },
     {
       "src": "images/projects/shougang-urban-renewal-9683629d8f7edc73767a.png",
-      "thumb": "images/projects/shougang-urban-renewal-9683629d8f7edc73767a.png",
+      "thumb": "images/projects/sg/02-thumb-59a2582b14.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/02-hd-9fe7fbd5cd.webp",
+      "width": 1568,
+      "height": 1040
     },
     {
       "src": "images/projects/shougang-urban-renewal-d546e1b04a426b3202da.png",
-      "thumb": "images/projects/shougang-urban-renewal-d546e1b04a426b3202da.png",
+      "thumb": "images/projects/sg/03-thumb-265131291e.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/03-hd-dbbccd5cb7.webp",
+      "width": 1568,
+      "height": 1040
     },
     {
       "src": "images/projects/shougang-urban-renewal-dd4988e5e5553e379da4.png",
-      "thumb": "images/projects/shougang-urban-renewal-dd4988e5e5553e379da4.png",
+      "thumb": "images/projects/sg/04-thumb-d059ad388b.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/04-hd-d46322d3ce.webp",
+      "width": 1568,
+      "height": 1040
     },
     {
       "src": "images/projects/shougang-urban-renewal-266a27cf8ea6df2615d7.png",
-      "thumb": "images/projects/shougang-urban-renewal-266a27cf8ea6df2615d7.png",
+      "thumb": "images/projects/sg/05-thumb-172a21c797.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/05-hd-12e7d06096.webp",
+      "width": 1568,
+      "height": 1040
     },
     {
       "src": "images/projects/shougang-urban-renewal-acac07ac8849ecbcf7ac.png",
-      "thumb": "images/projects/shougang-urban-renewal-acac07ac8849ecbcf7ac.png",
+      "thumb": "images/projects/sg/06-thumb-399ca41af8.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/06-hd-aff633f9ff.webp",
+      "width": 3000,
+      "height": 2000
     },
     {
       "src": "images/projects/shougang-urban-renewal-de774d15134a390556e8.jpg",
-      "thumb": "images/projects/shougang-urban-renewal-de774d15134a390556e8.jpg",
+      "thumb": "images/projects/sg/07-thumb-a36cddbbf4.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/07-hd-8e53705a7d.webp",
+      "width": 14804,
+      "height": 8708
     },
     {
       "src": "images/projects/shougang-urban-renewal-8a19e3be60c566abc02c.jpg",
-      "thumb": "images/projects/shougang-urban-renewal-8a19e3be60c566abc02c.jpg",
+      "thumb": "images/projects/sg/08-thumb-410fdba23d.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/08-hd-01052a3b63.webp",
+      "width": 14804,
+      "height": 8708
     },
     {
       "src": "images/projects/shougang-urban-renewal-74052b86119f202b0335.jpg",
-      "thumb": "images/projects/shougang-urban-renewal-74052b86119f202b0335.jpg",
+      "thumb": "images/projects/sg/09-thumb-8877d484f5.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/09-hd-dd7b60b9a7.webp",
+      "width": 14804,
+      "height": 8708
     },
     {
       "src": "images/projects/shougang-urban-renewal-6ce5cbebc368654be06b.png",
-      "thumb": "images/projects/shougang-urban-renewal-6ce5cbebc368654be06b.png",
+      "thumb": "images/projects/sg/10-thumb-b1e1fa0e7e.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/10-hd-adecc1703c.webp",
+      "width": 14803,
+      "height": 8711
     },
     {
       "src": "images/projects/shougang-urban-renewal-b5cc584963e69217a1ff.jpg",
-      "thumb": "images/projects/shougang-urban-renewal-b5cc584963e69217a1ff.jpg",
+      "thumb": "images/projects/sg/11-thumb-aa6762fc16.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/11-hd-42daa34ac5.webp",
+      "width": 9000,
+      "height": 5294
     },
     {
       "src": "images/projects/shougang-urban-renewal-d3c7e4c16576a792ea2f.png",
-      "thumb": "images/projects/shougang-urban-renewal-d3c7e4c16576a792ea2f.png",
+      "thumb": "images/projects/sg/12-thumb-eafbd266e0.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/12-hd-7cdcffa997.webp",
+      "width": 12087,
+      "height": 6681
     },
     {
       "src": "images/projects/shougang-urban-renewal-c84662eed96bce1c23c1.png",
-      "thumb": "images/projects/shougang-urban-renewal-c84662eed96bce1c23c1.png",
+      "thumb": "images/projects/sg/13-thumb-8000e9657e.webp",
       "caption": "夸父逐日",
-      "credit": "刘业鹏"
+      "credit": "刘业鹏",
+      "hd": "images/projects/sg/13-hd-290d0d9492.webp",
+      "width": 14806,
+      "height": 8713
     }
   ],
   "graduation-project": [

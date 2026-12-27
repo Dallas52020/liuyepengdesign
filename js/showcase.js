@@ -723,7 +723,7 @@
             '<span class="modal__cat">' + esc(c.label || '') + '</span>' +
             '<h2 class="modal__title" id="modalTitle">' + esc(w.title) + '</h2>' +
             '<p class="modal__meta"><span>' + esc(w.loc || '—') + '</span>' + statusBadge(w.status) + '</p>' +
-            (window.ALBUMS[w.slug] ? '<figure class="modal__figure"><img src="' + esc(window.ALBUMS[w.slug][0].src) + '" alt=""></figure>' : '') +
+            (window.ALBUMS[w.slug] ? '<figure class="modal__figure"><img src="' + esc((window.ALBUMS[w.slug][0].thumb || window.ALBUMS[w.slug][0].src)) + '" alt=""></figure>' : '') +
             '<p class="modal__tagline">' + esc(w.tagline || '') + '</p>' +
             '<p class="modal__desc">' + esc(w.desc || '项目详细介绍与案例资料正在整理中。') + '</p>' +
             (w.features && w.features.length

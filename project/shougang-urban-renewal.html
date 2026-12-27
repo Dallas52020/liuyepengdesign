@@ -27,7 +27,25 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
     </script>
     <link rel="stylesheet" href="../css/chapter.css?v=2026122314">
     <link rel="stylesheet" href="../css/glass-buttons.css?v=2026122403">
-</head>
+<style>
+.project-hero.sg-gallery{display:flex;flex-direction:column;gap:14px;margin:24px 0}
+.sg-bar{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.sg-bar span{opacity:.7;font-size:12px}
+.sg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sg-grid a{position:relative;background:rgba(127,127,127,.11);border-radius:12px;overflow:hidden;aspect-ratio:3/2}
+.sg-grid a:first-child{grid-column:span 2}
+.sg-grid a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.sg-grid span{position:absolute;bottom:6px;left:6px;padding:2px 7px;border-radius:10px;background:#000a;color:white;font:12px/1.4 monospace}
+html.project-page .project-hero.sg-gallery img{width:100%;height:100%;display:block;object-fit:contain;border-radius:0;max-width:100%}
+html.horizontal .sg-panel{display:flex;flex-direction:column;gap:16px;flex:0 0 min(calc(100vw - var(--start) - var(--gutter)),125vh);min-width:460px;height:100%}
+html.horizontal .sg-panel .project-head{flex:none;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+html.horizontal .sg-panel .project-title{font-size:clamp(19px,2vw,32px);margin:0}
+html.horizontal .sg-panel .project-meta{display:none}
+html.horizontal .project-hero.sg-gallery{margin:0;width:100%;max-width:none;min-height:0;flex:1}
+.horizontal .sg-grid{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.horizontal .sg-grid a{aspect-ratio:auto;min-height:0}
+.horizontal .sg-grid a:first-child{grid-row:span 2}
+</style></head>
 <body class="subpage" data-base="../" data-cat="商业展示与美陈">
     <!-- ============ 左侧导航边栏（磨砂玻璃 · 图标 / 文字两档） ============ -->
     <aside class="sidebar" id="sidebar">
@@ -306,11 +324,27 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
         <a href="../index.html">首页</a><span class="sep">›</span><a href="../category/retail.html">商业｜展示</a><span class="sep">›</span><span class="current">首钢中关村科幻创业产业中心改造</span>
     </nav>
     <main class="container sub-main">
-        <header class="project-head">
+        <div class="sg-panel"><header class="project-head">
             <span class="project-cat">商业｜展示</span>
             <h1 class="project-title">首钢中关村科幻创业产业中心改造</h1>
             <div class="project-meta"><span></span></div>
-        </header><figure class="project-hero" data-album="1"><a class="project-hero-link" href="../album.html?slug=shougang-urban-renewal#i=0"><img src="../images/projects/shougang-urban-renewal-bf76f1a056918877b2b3.png" alt="首钢中关村科幻创业产业中心改造"></a></figure>
+        </header><section class="project-hero sg-gallery" aria-label="项目图集">
+<div class="sg-bar"><strong>项目图集 · 13 张</strong><span>点击图片查看大图</span></div>
+<div class="sg-grid">
+<a href="../album.html?slug=shougang-urban-renewal#i=0" aria-label="第 1 张，夸父逐日"><img src="../images/projects/sg/01-thumb-ebb731b844.webp" alt="夸父逐日" decoding="async" fetchpriority="high"><span>01</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=1" aria-label="第 2 张，夸父逐日"><img src="../images/projects/sg/02-thumb-59a2582b14.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>02</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=2" aria-label="第 3 张，夸父逐日"><img src="../images/projects/sg/03-thumb-265131291e.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>03</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=3" aria-label="第 4 张，夸父逐日"><img src="../images/projects/sg/04-thumb-d059ad388b.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>04</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=4" aria-label="第 5 张，夸父逐日"><img src="../images/projects/sg/05-thumb-172a21c797.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>05</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=5" aria-label="第 6 张，夸父逐日"><img src="../images/projects/sg/06-thumb-399ca41af8.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>06</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=6" aria-label="第 7 张，夸父逐日"><img src="../images/projects/sg/07-thumb-a36cddbbf4.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>07</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=7" aria-label="第 8 张，夸父逐日"><img src="../images/projects/sg/08-thumb-410fdba23d.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>08</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=8" aria-label="第 9 张，夸父逐日"><img src="../images/projects/sg/09-thumb-8877d484f5.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>09</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=9" aria-label="第 10 张，夸父逐日"><img src="../images/projects/sg/10-thumb-b1e1fa0e7e.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>10</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=10" aria-label="第 11 张，夸父逐日"><img src="../images/projects/sg/11-thumb-aa6762fc16.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>11</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=11" aria-label="第 12 张，夸父逐日"><img src="../images/projects/sg/12-thumb-eafbd266e0.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>12</span></a>
+<a href="../album.html?slug=shougang-urban-renewal#i=12" aria-label="第 13 张，夸父逐日"><img src="../images/projects/sg/13-thumb-8000e9657e.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>13</span></a>
+</div></section></div>
         
         <div class="project-body">
             <div>
@@ -345,7 +379,7 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
 </button>
 </div>
     <script src="../js/data.js?v=4138c0bd02c3"></script>
-    <script src="../js/changelog.js?v=2026122403"></script>
+    <script src="../js/changelog.js?v=2026122801"></script>
 <script src="../js/nav.js?v=2026122403"></script>
 <script src="../js/glass-buttons.js?v=2026122401"></script>
 <script src="../js/nav-float.js?v=2026122314"></script>
