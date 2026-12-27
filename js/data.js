@@ -708,6 +708,14 @@
         },
     };
 
+    /* category-display:start */
+    Object.defineProperty(catMeta,'品牌与视觉',{value:{slug:'archive',label:'品牌与视觉',title:'品牌与视觉',customBrand:true},enumerable:false});
+    [["城市更新与建筑","建筑｜室内"],["商业展示与美陈","商业｜展示"],["品牌与视觉","品牌｜视觉"],["研究与工作坊","研究｜工作坊"]].forEach(function(pair){
+        var item=catMeta[pair[0]];
+        item.title=item.label=pair[1]; item.custom=true;
+    });
+    Object.defineProperty(catMeta,'revision',{value:'4138c0bd02c3',enumerable:false});
+    /* category-display:end */
     var api = { works: works, catMeta: catMeta };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof window !== 'undefined') { window.SITE_WORKS = works; window.SITE_CAT = catMeta; }

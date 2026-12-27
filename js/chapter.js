@@ -29,7 +29,7 @@
   const menu = document.createElement('details');
   menu.innerHTML = '<summary aria-label="切换篇章，当前为'+current.textContent+'">'+current.textContent+
     '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><div class="chapter-links"></div>';
-  for (const [slug,label] of [['urban','城市｜建筑'],['retail','展示｜美陈'],['research','研究｜工作坊']]) {
+  for (const [slug,label] of [["urban","建筑｜室内"],["retail","商业｜展示"],["research","研究｜工作坊"]]) {
     const link = document.createElement('a');
     link.href = '../category/'+slug+'.html';
     link.textContent = label;
