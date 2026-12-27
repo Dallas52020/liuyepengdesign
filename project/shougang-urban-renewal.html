@@ -28,23 +28,32 @@ try { if (localStorage.getItem('lpf.sb.collapsed') === '1' &&
     <link rel="stylesheet" href="../css/chapter.css?v=2026122314">
     <link rel="stylesheet" href="../css/glass-buttons.css?v=2026122403">
 <style>
-.project-hero.sg-gallery{display:flex;flex-direction:column;gap:14px;margin:24px 0}
-.sg-bar{display:flex;align-items:center;justify-content:space-between;font-size:14px}
-.sg-bar span{opacity:.7;font-size:12px}
-.sg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.sg-grid a{position:relative;background:rgba(127,127,127,.11);border-radius:12px;overflow:hidden;aspect-ratio:3/2}
-.sg-grid a:first-child{grid-column:span 2}
-.sg-grid a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-.sg-grid span{position:absolute;bottom:6px;left:6px;padding:2px 7px;border-radius:10px;background:#000a;color:white;font:12px/1.4 monospace}
-html.project-page .project-hero.sg-gallery img{width:100%;height:100%;display:block;object-fit:contain;border-radius:0;max-width:100%}
-html.horizontal .sg-panel{display:flex;flex-direction:column;gap:16px;flex:0 0 min(calc(100vw - var(--start) - var(--gutter)),125vh);min-width:460px;height:100%}
-html.horizontal .sg-panel .project-head{flex:none;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-html.horizontal .sg-panel .project-title{font-size:clamp(19px,2vw,32px);margin:0}
-html.horizontal .sg-panel .project-meta{display:none}
-html.horizontal .project-hero.sg-gallery{margin:0;width:100%;max-width:none;min-height:0;flex:1}
-.horizontal .sg-grid{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
-.horizontal .sg-grid a{aspect-ratio:auto;min-height:0}
-.horizontal .sg-grid a:first-child{grid-row:span 2}
+.sg-lead{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.sg-lead .project-title{margin:0;text-wrap:balance}
+.sg-lead .project-desc,.sg-note p{font-size:clamp(16px,1.25vw,21px);line-height:1.8;margin:0;text-wrap:pretty}
+.sg-index,.sg-no{font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:.06em;opacity:.75}
+.sg-story .work-card__body{flex-direction:row;align-items:center;justify-content:space-between}
+.sg-story .cat-work{min-width:0;min-height:0}
+.sg-note{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 5%}
+.sg-note h2{font-size:clamp(22px,2vw,34px);line-height:1.25;margin:0}
+html.horizontal .sub-main .sg-lead{flex:0 0 clamp(255px,23vw,390px)}
+html.horizontal .sg-lead .project-title{font-size:clamp(30px,min(3.3vw,5vh),54px);margin:0}
+html.horizontal .sub-main .sg-story{grid-auto-columns:clamp(310px,45dvh,580px);grid-template-columns:none;min-height:0;max-height:none}
+.horizontal .sg-lead .project-title span{display:block}
+html.horizontal .sg-story .sg-note{min-width:0;min-height:0}
+html.horizontal .sg-story .sg-note p{max-width:23em}
+@media(max-height:550px){html.horizontal .sub-main .sg-story{grid-template-rows:minmax(0,1fr)}}
+@media(min-height:1000px) and (max-width:1000px){html.horizontal .sub-main .sg-story{max-height:78dvh;grid-auto-columns:51vw}}
+html body .sg-story .work-card:nth-child(n+9) .work-card__thumb img{object-fit:contain}
+@media(max-height:650px){
+.horizontal .sg-note{gap:5px}.horizontal .sg-note p{font-size:15px;line-height:1.5}
+.horizontal .sg-story .work-card__body{padding:8px 14px}
+.horizontal .sg-lead{gap:10px}
+}
+html:not(.horizontal) .sg-story{display:flex;overflow-x:auto;gap:16px;scroll-snap-type:x mandatory;padding:12px 0 22px;margin:6px 0 24px}
+html:not(.horizontal) .sg-story>*{flex:none;width:min(82vw,500px);scroll-snap-align:start}
+html:not(.horizontal) .sg-story .work-card__thumb{aspect-ratio:3/2}
+html:not(.horizontal) .sg-note{box-sizing:border-box}
 </style></head>
 <body class="subpage" data-base="../" data-cat="商业展示与美陈">
     <!-- ============ 左侧导航边栏（磨砂玻璃 · 图标 / 文字两档） ============ -->
@@ -324,35 +333,57 @@ html.horizontal .project-hero.sg-gallery{margin:0;width:100%;max-width:none;min-
         <a href="../index.html">首页</a><span class="sep">›</span><a href="../category/retail.html">商业｜展示</a><span class="sep">›</span><span class="current">首钢中关村科幻创业产业中心改造</span>
     </nav>
     <main class="container sub-main">
-        <div class="sg-panel"><header class="project-head">
-            <span class="project-cat">商业｜展示</span>
-            <h1 class="project-title">首钢中关村科幻创业产业中心改造</h1>
-            <div class="project-meta"><span></span></div>
-        </header><section class="project-hero sg-gallery" aria-label="项目图集">
-<div class="sg-bar"><strong>项目图集 · 13 张</strong><span>点击图片查看大图</span></div>
-<div class="sg-grid">
-<a href="../album.html?slug=shougang-urban-renewal#i=0" aria-label="第 1 张，夸父逐日"><img src="../images/projects/sg/01-thumb-ebb731b844.webp" alt="夸父逐日" decoding="async" fetchpriority="high"><span>01</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=1" aria-label="第 2 张，夸父逐日"><img src="../images/projects/sg/02-thumb-59a2582b14.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>02</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=2" aria-label="第 3 张，夸父逐日"><img src="../images/projects/sg/03-thumb-265131291e.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>03</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=3" aria-label="第 4 张，夸父逐日"><img src="../images/projects/sg/04-thumb-d059ad388b.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>04</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=4" aria-label="第 5 张，夸父逐日"><img src="../images/projects/sg/05-thumb-172a21c797.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>05</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=5" aria-label="第 6 张，夸父逐日"><img src="../images/projects/sg/06-thumb-399ca41af8.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>06</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=6" aria-label="第 7 张，夸父逐日"><img src="../images/projects/sg/07-thumb-a36cddbbf4.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>07</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=7" aria-label="第 8 张，夸父逐日"><img src="../images/projects/sg/08-thumb-410fdba23d.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>08</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=8" aria-label="第 9 张，夸父逐日"><img src="../images/projects/sg/09-thumb-8877d484f5.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>09</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=9" aria-label="第 10 张，夸父逐日"><img src="../images/projects/sg/10-thumb-b1e1fa0e7e.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>10</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=10" aria-label="第 11 张，夸父逐日"><img src="../images/projects/sg/11-thumb-aa6762fc16.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>11</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=11" aria-label="第 12 张，夸父逐日"><img src="../images/projects/sg/12-thumb-eafbd266e0.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>12</span></a>
-<a href="../album.html?slug=shougang-urban-renewal#i=12" aria-label="第 13 张，夸父逐日"><img src="../images/projects/sg/13-thumb-8000e9657e.webp" alt="夸父逐日" decoding="async" loading="lazy"><span>13</span></a>
-</div></section></div>
-        
-        <div class="project-body">
-            <div>
-                <p class="project-desc">以首钢工业遗存为基底的城市更新研究。保留高炉、料仓与管廊的原始结构秩序，用轻介入的钢构步道把分散的工业片段串成一条可漫游的公共动线，让重工业遗址重新成为城市日常的一部分。</p>
-                
-                <ul class="project-features"><li>保留高炉、料仓与管廊的原始结构秩序，最小干预</li><li>1.2 公里可漫游钢构步道，串联分散的工业片段</li><li>分时段植入公共活动场地，让遗址回到城市日常</li></ul>
-            </div>
-            <aside class="project-info">
+        <header class="project-head sg-lead">
+<span class="project-cat">商业｜展示</span>
+<h1 class="project-title"><span>首钢中关村</span><span>科幻创业</span><span>产业中心改造</span></h1>
+<p class="project-desc">以首钢工业遗存为基底，保留高炉、料仓与管廊原有的结构秩序。沿一条钢构步道，穿行于厂房、光廊与广场之间。</p>
+<span class="sg-index">夸父逐日　/　13 张　→</span>
+</header>
+<section class="cat-cards sg-story" aria-label="夸父逐日 · 向右浏览，点击图片查看大图">
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=0" aria-label="查看第 1 张，广场夜景">
+<span class="work-card__thumb"><img src="../images/projects/sg/01-thumb-ebb731b844.webp" alt="广场夜景" fetchpriority="high" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">广场夜景</span><span class="sg-no">01 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=1" aria-label="查看第 2 张，入口与人群">
+<span class="work-card__thumb"><img src="../images/projects/sg/02-thumb-59a2582b14.webp" alt="入口与人群" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">入口与人群</span><span class="sg-no">02 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=2" aria-label="查看第 3 张，光井下的步道">
+<span class="work-card__thumb"><img src="../images/projects/sg/03-thumb-265131291e.webp" alt="光井下的步道" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">光井下的步道</span><span class="sg-no">03 / 13</span></span></a>
+<article class="sg-note"><h2>沿着光，走进厂房</h2><p>广场上，红日悬在入口上方。走进厂房，光从混凝土梁柱之间落下，沿白色曲墙延伸到长廊深处。</p></article>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=3" aria-label="查看第 4 张，追日长廊">
+<span class="work-card__thumb"><img src="../images/projects/sg/04-thumb-d059ad388b.webp" alt="追日长廊" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">追日长廊</span><span class="sg-no">04 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=4" aria-label="查看第 5 张，光带与楼梯">
+<span class="work-card__thumb"><img src="../images/projects/sg/05-thumb-172a21c797.webp" alt="光带与楼梯" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">光带与楼梯</span><span class="sg-no">05 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=5" aria-label="查看第 6 张，穿出厂房的光廊">
+<span class="work-card__thumb"><img src="../images/projects/sg/06-thumb-399ca41af8.webp" alt="穿出厂房的光廊" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">穿出厂房的光廊</span><span class="sg-no">06 / 13</span></span></a>
+<article class="sg-note"><h2>穿行于工业遗存之间</h2><p>1.2 公里的钢构步道串联起分散的工业片段。步道以轻介入的方式接入原有结构，在厂房之间形成连续的公共动线。</p></article>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=6" aria-label="查看第 7 张，场地入口">
+<span class="work-card__thumb"><img src="../images/projects/sg/07-thumb-a36cddbbf4.webp" alt="场地入口" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">场地入口</span><span class="sg-no">07 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=7" aria-label="查看第 8 张，步道轴测">
+<span class="work-card__thumb"><img src="../images/projects/sg/08-thumb-410fdba23d.webp" alt="步道轴测" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">步道轴测</span><span class="sg-no">08 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=8" aria-label="查看第 9 张，红日装置">
+<span class="work-card__thumb"><img src="../images/projects/sg/09-thumb-8877d484f5.webp" alt="红日装置" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">红日装置</span><span class="sg-no">09 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=9" aria-label="查看第 10 张，转角与视线">
+<span class="work-card__thumb"><img src="../images/projects/sg/10-thumb-b1e1fa0e7e.webp" alt="转角与视线" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">转角与视线</span><span class="sg-no">10 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=10" aria-label="查看第 11 张，场地流线">
+<span class="work-card__thumb"><img src="../images/projects/sg/11-thumb-aa6762fc16.webp" alt="场地流线" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">场地流线</span><span class="sg-no">11 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=11" aria-label="查看第 12 张，立面构成">
+<span class="work-card__thumb"><img src="../images/projects/sg/12-thumb-eafbd266e0.webp" alt="立面构成" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">立面构成</span><span class="sg-no">12 / 13</span></span></a>
+<a class="work-card cat-work" href="../album.html?slug=shougang-urban-renewal#i=12" aria-label="查看第 13 张，光廊形态">
+<span class="work-card__thumb"><img src="../images/projects/sg/13-thumb-8000e9657e.webp" alt="光廊形态" loading="lazy" decoding="async"></span>
+<span class="work-card__body"><span class="work-card__title">光廊形态</span><span class="sg-no">13 / 13</span></span></a>
+<article class="sg-note"><h2>从厂房到公共空间</h2><p>步道连接厂房与广场，也为人们留出停下来的地方。不同时间安排不同的公共活动，让工业遗址重新成为城市日常的一部分。</p></article>
+</section>
+<aside class="project-info">
                 <h2>项目资料</h2>
                 <dl>
                     <dt>项目名称</dt><dd>首钢中关村科幻创业产业中心改造</dd>
@@ -362,7 +393,6 @@ html.horizontal .project-hero.sg-gallery{margin:0;width:100%;max-width:none;min-
                 </dl>
 
             </aside>
-        </div>
         <nav class="project-nav" aria-label="项目切换"><a class="prev" href="../project/mojiang-temple.html">← 上一项目</a><a class="back" href="../category/retail.html">返回目录</a><a class="next" href="../project/arcteryx-retail.html">下一项目 →</a></nav>
     </main>
 <div class="dev-wheel" id="devWheel" hidden="">
@@ -379,13 +409,13 @@ html.horizontal .project-hero.sg-gallery{margin:0;width:100%;max-width:none;min-
 </button>
 </div>
     <script src="../js/data.js?v=4138c0bd02c3"></script>
-    <script src="../js/changelog.js?v=2026122801"></script>
+    <script src="../js/changelog.js?v=2026122802"></script>
 <script src="../js/nav.js?v=2026122403"></script>
 <script src="../js/glass-buttons.js?v=2026122401"></script>
 <script src="../js/nav-float.js?v=2026122314"></script>
     <script src="../js/site.js?v=41497441681682"></script>
     <script src="../js/update-note.js?v=92641328408501"></script>
 <script src="../js/m-shell.js?v=4138c0bd02c3"></script>
-<script src="../js/chapter.js?v=4138c0bd02c3"></script>
+<script src="../js/chapter.js?v=2026122802"></script>
 
 </body></html>
