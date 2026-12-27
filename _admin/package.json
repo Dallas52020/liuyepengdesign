@@ -1,1 +1,0 @@
-{"name":"portfolio-admin","private":true,"type":"module","engines":{"node":">=22.16"},"scripts":{"start":"node server.mjs","test":"node --test check.test.mjs"},"dependencies":{"cheerio":"^1.1.2","express":"^5.2.1"}}
