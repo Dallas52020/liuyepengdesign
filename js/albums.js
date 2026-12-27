@@ -1,11 +1,82 @@
-/* 自动生成：build-pages.js 扫描 images/album/<slug>/ 与 images/projects/<slug>*.jpg 生成，勿手改 */
 const ALBUMS = {
   "shougang-urban-renewal": [
     {
-      "src": "images/projects/shougang-urban-renewal.jpg",
-      "caption": "首钢中关村科幻创业产业中心改造",
-      "credit": "刘业鹏",
-      "thumb": "images/projects/card/shougang-urban-renewal.jpg"
+      "src": "images/projects/shougang-urban-renewal-bf76f1a056918877b2b3.png",
+      "thumb": "images/projects/shougang-urban-renewal-bf76f1a056918877b2b3.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-9683629d8f7edc73767a.png",
+      "thumb": "images/projects/shougang-urban-renewal-9683629d8f7edc73767a.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-d546e1b04a426b3202da.png",
+      "thumb": "images/projects/shougang-urban-renewal-d546e1b04a426b3202da.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-dd4988e5e5553e379da4.png",
+      "thumb": "images/projects/shougang-urban-renewal-dd4988e5e5553e379da4.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-266a27cf8ea6df2615d7.png",
+      "thumb": "images/projects/shougang-urban-renewal-266a27cf8ea6df2615d7.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-acac07ac8849ecbcf7ac.png",
+      "thumb": "images/projects/shougang-urban-renewal-acac07ac8849ecbcf7ac.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-de774d15134a390556e8.jpg",
+      "thumb": "images/projects/shougang-urban-renewal-de774d15134a390556e8.jpg",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-8a19e3be60c566abc02c.jpg",
+      "thumb": "images/projects/shougang-urban-renewal-8a19e3be60c566abc02c.jpg",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-74052b86119f202b0335.jpg",
+      "thumb": "images/projects/shougang-urban-renewal-74052b86119f202b0335.jpg",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-6ce5cbebc368654be06b.png",
+      "thumb": "images/projects/shougang-urban-renewal-6ce5cbebc368654be06b.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-b5cc584963e69217a1ff.jpg",
+      "thumb": "images/projects/shougang-urban-renewal-b5cc584963e69217a1ff.jpg",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-d3c7e4c16576a792ea2f.png",
+      "thumb": "images/projects/shougang-urban-renewal-d3c7e4c16576a792ea2f.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
+    },
+    {
+      "src": "images/projects/shougang-urban-renewal-c84662eed96bce1c23c1.png",
+      "thumb": "images/projects/shougang-urban-renewal-c84662eed96bce1c23c1.png",
+      "caption": "夸父逐日",
+      "credit": "刘业鹏"
     }
   ],
   "graduation-project": [
