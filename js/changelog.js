@@ -5,7 +5,12 @@
 
 window.SITE_CHANGELOG = [
     {
-        version: '0.12.24', date: '2026-12-28', latest: true,
+        version: '0.12.25', date: '2026-12-28', latest: true,
+        title: '灵动小鲸更新至 v1.10.0',
+        items: ['联系页提供完整安装包，独立页面可选便携版、本体升级包或源码，并可下载校验清单。'],
+    },
+    {
+        version: '0.12.24', date: '2026-12-28', latest: false,
         title: '首钢项目恢复横向图文浏览',
         items: ['沿横向卡片阅读项目说明、夜景效果与空间分析，点击任一图片可直接查看大图。'],
     },
